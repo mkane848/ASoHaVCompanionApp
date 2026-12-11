@@ -118,7 +118,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         await wait(RETRY_DELAY_MS);
         continue;
       }
-      throw new ApiError(0, 'Could not reach the server. Check your connection and try again.');
+      throw new ApiError(0, "Couldn't reach the server. Check your connection and try again.");
     }
     if (!res.ok) {
       const restarting = RESTARTING_STATUSES.has(res.status);

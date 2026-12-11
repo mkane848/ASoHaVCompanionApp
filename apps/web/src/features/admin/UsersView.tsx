@@ -3,6 +3,7 @@ import type { AdminUserRow } from '@asohav/shared';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
 import shared from './adminShared.module.css';
 import styles from './UsersView.module.css';
+import { Timestamp } from '../../components/Timestamp.js';
 
 /** Account management: list Supabase Auth users joined with their `profiles` row, grant or revoke
  * content-admin, and trigger a password reset. Your own row has no admin toggle — the server
@@ -32,7 +33,7 @@ export function UsersView({
       const link = await onResetPassword(id);
       setLinkFor({ id, link });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not generate a reset link.');
+      setError(err instanceof Error ? err.message : "Couldn't generate a reset link. Try again.");
     } finally {
       setBusyId(null);
     }
@@ -45,7 +46,7 @@ export function UsersView({
     try {
       await onSetAdmin(u.Id, !u.IsAdmin);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not change admin status.');
+      setError(err instanceof Error ? err.message : "Couldn't change admin status. Try again.");
     } finally {
       setBusyId(null);
     }
@@ -70,7 +71,7 @@ export function UsersView({
               {u.IsAdmin && <span className={styles.adminBadge}>Content admin</span>}
               <span className={`wrap-anywhere ${styles.email}`}>{u.Email}</span>
               <span className={styles.meta}>
-                Last sign-in: {u.LastSignInAt ? new Date(u.LastSignInAt).toLocaleString() : 'never'}
+                Last sign-in: {u.LastSignInAt ? <Timestamp value={u.LastSignInAt} mode="relative" /> : 'never'}
               </span>
             </div>
             {u.Id !== currentUserId && (

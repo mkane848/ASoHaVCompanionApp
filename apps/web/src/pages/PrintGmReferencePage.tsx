@@ -6,6 +6,7 @@ import { PrintGmReference } from '../features/print/PrintGmReference.js';
 // The toolbar, message and paper styles are the character sheet's, not a copy of them.
 import styles from './PrintSheetPage.module.css';
 import { Loading } from '../components/Loading.js';
+import { formatTimestamp } from '../components/Timestamp.js';
 
 /**
  * `/c/:campaignId/gm-reference/print` — the GM Reference laid out for paper, read-only.
@@ -100,7 +101,7 @@ export default function PrintGmReferencePage() {
           library={library}
           campaignName={boot.campaign.Name}
           hidden={hidden}
-          printedOn={new Date().toLocaleDateString()}
+          printedOn={formatTimestamp(new Date(), 'date')}
         />
       </div>
     );

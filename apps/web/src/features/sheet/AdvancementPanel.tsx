@@ -8,6 +8,7 @@ import { HistoryModal, type HistoryEntry } from '../../components/HistoryModal.j
 import { GlossaryText } from '../../components/GlossaryText.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import styles from './AdvancementPanel.module.css';
+import { Timestamp } from '../../components/Timestamp.js';
 /** Party History holds several kinds of entry, told apart by `Action`: a Party advance (`took`),
  *  Rapport spent on Aid (`spent`), a Party Tag used on a roll (`declared`), a Camp Asset used
  *  (`used`), and a note — Keep Watch, or a change to the GM's Drama (`noted`, revised V0.6
@@ -80,7 +81,7 @@ export function AdvancementPanel({
             />
           </div>
           <p className={styles.rapportNote}>
-            One pool for the whole party, and it updates for everyone at once. Last edited {new Date(party.UpdatedAt).toLocaleString()}.
+            One pool for the whole party, and it updates for everyone at once. Last edited <Timestamp value={party.UpdatedAt} mode="relative" />.
           </p>
           {playLocked && <PlayLockedNote />}
           {/* V0.7: Rapport holds at most the track length (marking at 5 just stops), and a full track is

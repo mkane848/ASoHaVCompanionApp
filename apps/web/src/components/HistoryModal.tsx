@@ -4,6 +4,7 @@ import { GlossaryText } from './GlossaryText.js';
 import modal from '../styles/modal.module.css';
 import styles from './HistoryModal.module.css';
 import { backdropClose } from '../lib/backdropClose.js';
+import { Timestamp } from './Timestamp.js';
 
 export interface HistoryEntry {
   label: string;
@@ -49,7 +50,7 @@ export function HistoryModal({
             <div key={i} className={styles.row}>
               <span className={styles.label}>{e.label}</span>
               {e.detail && <span className={styles.meta}><GlossaryText text={e.detail} matcher={matcher} /></span>}
-              <span className={styles.meta}>{new Date(e.when).toLocaleString()}</span>
+              <span className={styles.meta}><Timestamp value={e.when} mode="relative" /></span>
             </div>
           ))}
           {entries.length === 0 && <p className={styles.empty}>Nothing here yet.</p>}

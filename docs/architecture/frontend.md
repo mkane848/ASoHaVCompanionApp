@@ -70,6 +70,14 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   `<input>` (other than checkbox, radio and file) or `<textarea>` outside `components/`; a
   deliberate exception takes an `eslint-disable-next-line` comment saying why (the Moves drawer's
   search box).
+- **Empty notes, status pills, callouts and times have one look each (`0.91.0`, #234/#240/#241).**
+  "Nothing here yet" composes `empty` (in a panel, modal or drawer) or `emptyOnGround` (on the page)
+  from `styles/typography.module.css`. A status pill composes a tone from `styles/badge.module.css`
+  (`badge`, `badgeGold`, `badgeSolid`, `badgeDanger`). A tinted note composes `callout from global`.
+  A call site adds only its own margin or alignment. A time is `<Timestamp>` or `formatTimestamp`
+  (`components/Timestamp.tsx`), never `toLocaleString`, and never shows seconds. A failure message
+  reads "Couldn't X. Try again." (or names a different next step), never "Could not" or "Failed
+  to".
 - **Short player-authored text is tap-to-edit, never a permanently-live input** — `InlineEdit`
   (`apps/web/src/components/`), and `TagList` for a list of them. This is not only a visual
   preference: the responsive smoke test requires every `button, a, input, select, textarea` to hold

@@ -14,7 +14,7 @@ function deliveryMessage(delivery: InviteDelivery, email: string): { text: strin
     const via = delivery.via === 'supabase' ? 'Supabase' : 'Resend';
     return { text: `Invite emailed to ${email} (via ${via}).`, tone: 'status' };
   }
-  return { text: `Couldn't email ${email} automatically${delivery.error ? ` (${delivery.error})` : ''} — share the code or link by hand.`, tone: 'error' };
+  return { text: `Couldn't email ${email} automatically${delivery.error ? ` (${delivery.error})` : ''}. Share the code or link by hand.`, tone: 'error' };
 }
 
 export function InvitesPanel({
@@ -43,7 +43,7 @@ export function InvitesPanel({
       await navigator.clipboard.writeText(inviteLink(invite));
       setToast({ text: `Link copied for ${invite.Email}.`, tone: 'status' });
     } catch {
-      setToast({ text: "Couldn't copy the link — copy it from the address bar after opening it, or share the code instead.", tone: 'error' });
+      setToast({ text: "Couldn't copy the link. Copy it from the address bar after opening it, or share the code instead.", tone: 'error' });
     }
   }
 
@@ -57,7 +57,7 @@ export function InvitesPanel({
       setToast(deliveryMessage(delivery, trimmed));
     } catch (err) {
       // The address stays in the field so the GM can correct it and send again.
-      setToast({ text: err instanceof Error && err.message ? err.message : "Couldn't send the invite — try again.", tone: 'error' });
+      setToast({ text: err instanceof Error && err.message ? err.message : "Couldn't send the invite. Try again.", tone: 'error' });
     } finally {
       setSending(false);
     }

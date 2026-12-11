@@ -194,7 +194,7 @@ function CreateCharacterForm({
       ]);
       navigate(`/c/${campaignId}/sheet`);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Could not create your character.');
+      setSubmitError(err instanceof Error ? err.message : "Couldn't create your character. Try again.");
     }
   }
 

@@ -23,10 +23,8 @@
   }
 
   .empty {
-    font-size: var(--fs-body);
-    color: var(--ink-text-muted);
-    font-style: italic;
-    margin: 4px 0 12px;
+    composes: empty from '../../styles/typography.module.css';
+    margin: var(--sp-1) 0 var(--sp-3);
   }
 
   .conditions {

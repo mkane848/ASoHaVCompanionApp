@@ -30,6 +30,22 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.91.0] — 2026-12-11T22:20:00Z
+
+**One look for empty notes, status pills, callouts and times, and one way to say something failed.** MINOR: a new component and visible style changes. No migration, no seed change. The last of five PRs from the UI consistency review; fixes #234, #240 and #241, and completes #242.
+
+- **Empty notes (#234).** The 24 "nothing here yet" rules, which had 17 different styles, now compose one of two shared roles: `empty` inside a panel, modal or drawer, and `emptyOnGround` on the page. No literal pixel margins remain in them.
+- **Status pills (#240).** ARCHIVED, a campaign phase, DEFEATED, CRUMBLED, RESOLVED, CONCLUDED, ADMIN, and a Clock's or Adventure's kind now use four shared tones in `styles/badge.module.css`, with one padding and one type treatment.
+  - A reached state (a phase, Resolved, Concluded) is a gold fill with ink text; Resolved and Concluded were white on bright gold.
+  - The red pills use the same light text in both appearances.
+  - The three identical "ready" notes (Advancement, Quest, Motif) compose a shared `.callout`.
+- **Times (#241).** A new `Timestamp` replaces the date formatting at 12 call sites.
+  - Seconds are gone everywhere.
+  - History lists (Bonds, a Clock's or sheet's history, Content Admin's change log, Users' last sign-in) read "just now", "5 minutes ago" or "yesterday at 9:05 PM", with the full time in the tooltip.
+  - The sheet's save note, Combat's log and the printed sheets use the same short formats.
+- **Failure messages.** About 35 client-side messages now read "Couldn't X. Try again.", replacing "Could not…", "…— try again." and bare "Could not X." A message with a different next step keeps that step.
+- **Tests:** jsdom tests for `Timestamp` with a fixed clock.
+
 ## [0.90.0] — 2026-12-11T21:20:00Z
 
 **Every typed field is a shared form component, and Creating the World reads like the sheet.** MINOR: a new component, a new lint rule and visible changes. No migration, no seed change. Fourth of five PRs from the UI consistency review (tracking #242); fixes #243 and addresses #143.

@@ -92,14 +92,14 @@ export default function CampaignPage({ me }: { me: MeResponse }) {
   }
 
   function setStatus(status: 'Active' | 'Archived') {
-    return api.campaign.setStatus(campaignId!, status).then(invalidate, refused("Couldn't change the campaign's status — try again."));
+    return api.campaign.setStatus(campaignId!, status).then(invalidate, refused("Couldn't change the campaign's status. Try again."));
   }
 
   function setPhase(next: CampaignPhase) {
     setPhaseBusy(true);
     return api.campaign
       .setPhase(campaignId!, next)
-      .then(invalidate, refused("Couldn't change the campaign's phase — try again."))
+      .then(invalidate, refused("Couldn't change the campaign's phase. Try again."))
       .finally(() => setPhaseBusy(false));
   }
 
@@ -168,7 +168,7 @@ export default function CampaignPage({ me }: { me: MeResponse }) {
             archived={isArchived}
             onInvite={(email) => api.campaign.invite(campaignId!, email).then((r) => { invalidate(); return r.delivery; })}
             onResend={(inviteId) => api.campaign.resendInvite(campaignId!, inviteId).then((r) => r.delivery)}
-            onRevoke={(id) => api.campaign.revokeInvite(campaignId!, id).then(invalidate).catch((err: unknown) => showToast(err instanceof Error && err.message ? err.message : "Couldn't revoke the invite — try again."))}
+            onRevoke={(id) => api.campaign.revokeInvite(campaignId!, id).then(invalidate).catch((err: unknown) => showToast(err instanceof Error && err.message ? err.message : "Couldn't revoke the invite. Try again."))}
           />
         ) : (
           <PlayerView
@@ -180,7 +180,7 @@ export default function CampaignPage({ me }: { me: MeResponse }) {
             me={me}
             campaignId={campaignId!}
             library={library}
-            onSetReady={(ready) => api.campaign.setReady(campaignId!, ready).then(invalidate, refused("Couldn't update your ready status — try again."))}
+            onSetReady={(ready) => api.campaign.setReady(campaignId!, ready).then(invalidate, refused("Couldn't update your ready status. Try again."))}
           />
         )}
       </div>
@@ -241,7 +241,7 @@ function GmView({
   function changeReplacement(action: Promise<unknown>) {
     setReplacementBusy(true);
     return action
-      .catch((err: unknown) => showToast(err instanceof Error && err.message ? err.message : "Couldn't change the replacement Hero — try again."))
+      .catch((err: unknown) => showToast(err instanceof Error && err.message ? err.message : "Couldn't change the replacement Hero. Try again."))
       .then(() => qc.invalidateQueries({ queryKey: ['bootstrap', campaignId] }))
       .finally(() => setReplacementBusy(false));
   }

@@ -1,0 +1,48 @@
+/* Status pills (0.91.0, GitHub #240): ARCHIVED, a campaign phase, DEFEATED, RESOLVED, a Clock's
+ * kind, ADMIN, a tree's node type. Thirteen local rules had drifted into five paddings, three
+ * text treatments and two inks for the same red pill. A call site composes one tone and may add
+ * only its own margin or alignment:
+ *
+ *   composes: badgeDanger from '../../styles/badge.module.css';
+ *
+ * - badge (neutral): an attribute, outlined in faint ink.
+ * - badgeGold: an attribute worth noticing, outlined in gold.
+ * - badgeSolid: a state reached (a phase, Resolved, Concluded), gold fill.
+ * - badgeDanger: a state that stops play (Archived, Defeated, Crumbled), red fill.
+ *
+ * Not for counts (PendingBondBadge is a round count bubble) or for a callout box (surfaces.css
+ * `.callout`). */
+@layer components {
+  .badge {
+    display: inline-block;
+    padding: 2px var(--sp-2);
+    border: 1px solid var(--ink-25);
+    font-family: var(--font-body);
+    font-size: var(--fs-label);
+    font-weight: 400;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--ink-text-faint);
+  }
+
+  .badgeGold {
+    composes: badge;
+    border-color: var(--gold-line);
+    color: var(--gold-dark);
+  }
+
+  .badgeSolid {
+    composes: badge;
+    border-color: var(--gold-fill);
+    background: var(--gold-fill);
+    color: var(--ink);
+  }
+
+  .badgeDanger {
+    composes: badge;
+    border-color: var(--danger);
+    background: var(--danger);
+    color: var(--ink-on-dark);
+  }
+}

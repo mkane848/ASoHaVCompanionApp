@@ -20,7 +20,7 @@ export function CharactersAdminView({ characters, onDelete }: { characters: Admi
       await onDelete(pending.CampaignId, pending.Id);
       setPending(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not delete that character.');
+      setError(err instanceof Error ? err.message : "Couldn't delete that character. Try again.");
     } finally {
       setBusy(false);
     }

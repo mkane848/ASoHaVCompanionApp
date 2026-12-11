@@ -42,7 +42,7 @@ export default function HomePage({ me }: { me: MeResponse }) {
       setName('');
       navigate(`/c/${campaign.Id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not create the campaign.');
+      setError(err instanceof Error ? err.message : "Couldn't create the campaign. Try again.");
     } finally {
       setCreating(false);
     }

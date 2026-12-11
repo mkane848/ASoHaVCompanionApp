@@ -4,12 +4,13 @@ import { queryClient } from '../../lib/queryClient.js';
 import { api } from '../../lib/api.js';
 import { PHASE_LABEL } from '../../lib/phaseLabels.js';
 import styles from './CampaignTile.module.css';
+import { formatTimestamp } from '../../components/Timestamp.js';
 
 type MembershipOverview = MeResponse['memberships'][number];
 
 function formatLastPlayed(iso: string | null): string {
   if (!iso) return 'Never played';
-  return `Last played ${new Date(iso).toLocaleDateString()}`;
+  return `Last played ${formatTimestamp(iso, 'date')}`;
 }
 
 // Same key/queryFn as useBootstrap.ts, so a real click's useQuery call dedupes into this

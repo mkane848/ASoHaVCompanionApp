@@ -29,21 +29,11 @@
   }
 
   .archivedBadge {
-    font-size: var(--fs-label);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--ink-on-dark);
-    background: var(--danger);
-    padding: 3px 8px;
+    composes: badgeDanger from '../../styles/badge.module.css';
   }
 
   .phaseBadge {
-    font-size: var(--fs-label);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--ink);
-    background: var(--gold-fill);
-    padding: 3px 8px;
+    composes: badgeSolid from '../../styles/badge.module.css';
   }
 
   .waitingHint {

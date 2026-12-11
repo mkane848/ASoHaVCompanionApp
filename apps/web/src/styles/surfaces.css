@@ -89,6 +89,18 @@
      --ink-on-ground-muted. Same look as the sheet's Panel (Panel.module.css): --panel fill,
      1px --rule border, panel padding. Compose it (`composes: surface from global`) or add the
      class; it carries no margins, so the layout around it stays the caller's. */
+  /* A tinted note inside a panel that says "this is ready" or "this needs you" (0.91.0, #240):
+     the Advancement, Quest and Motif ready notes. Compose it; add only margin or alignment. */
+  .callout {
+    display: block;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--gold-tint);
+    border: 1px solid var(--gold-line);
+    border-radius: 8px;
+    color: var(--gold-dark);
+    font-size: var(--fs-meta);
+  }
+
   .surface {
     background: var(--panel);
     border: 1px solid var(--rule);

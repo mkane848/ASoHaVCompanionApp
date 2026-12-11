@@ -1,9 +1,7 @@
 @layer components {
   .empty {
-    font-size: var(--fs-body);
-    color: var(--ink-on-ground-muted);
-    font-style: italic;
-    margin: 8px 0 16px;
+    composes: emptyOnGround from '../../styles/typography.module.css';
+    margin: var(--sp-2) 0 var(--sp-4);
   }
 
   /* Renders directly on the bare page background, same as CombatPanel's own .startForm — its
@@ -110,19 +108,11 @@
   }
 
   .badge {
-    font-size: var(--fs-label);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    padding: 2px 7px;
-    color: var(--ink-text-faint);
-    border: 1px solid var(--ink-25);
+    composes: badge from '../../styles/badge.module.css';
   }
 
   .resolvedBadge {
-    composes: badge;
-    color: var(--panel);
-    background: var(--gold);
-    border-color: var(--gold);
+    composes: badgeSolid from '../../styles/badge.module.css';
   }
 
   .trackRow {

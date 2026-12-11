@@ -7,6 +7,7 @@ import { MarkBondModal } from '../../components/MarkBondModal.js';
 import { GlossaryText } from '../../components/GlossaryText.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import styles from './CampaignBonds.module.css';
+import { Timestamp } from '../../components/Timestamp.js';
 
 const TYPE_LABELS: Record<BondChangeType, string> = {
   MarkBond: 'proposes +1 Bond',
@@ -174,7 +175,7 @@ export function CampaignBonds({
                       <div key={i} className={styles.historyRow}>
                         <span>{(who ? who.Name : 'Someone')} {e.Action} {(TYPE_LABELS[e.Type] || e.Type).replace('proposes ', '')}</span>
                         {e.Note && <span className={styles.historyNote}><GlossaryText text={e.Note} matcher={matcher} /></span>}
-                        <span className={styles.historyWhen}>{new Date(e.At).toLocaleString()}</span>
+                        <span className={styles.historyWhen}><Timestamp value={e.At} mode="relative" /></span>
                       </div>
                     );
                   })}

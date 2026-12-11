@@ -75,8 +75,6 @@
   }
 
   .empty {
-    font-size: var(--fs-body);
-    font-style: italic;
-    color: var(--ink-text-muted);
+    composes: empty from './typography.module.css';
   }
 }

@@ -38,9 +38,7 @@
 
 
   .empty {
-    font-size: var(--fs-body);
-    color: var(--ink-text-muted);
-    font-style: italic;
+    composes: empty from '../../styles/typography.module.css';
   }
 
   .cancel {

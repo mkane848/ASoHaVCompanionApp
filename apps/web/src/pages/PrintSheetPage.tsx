@@ -5,6 +5,7 @@ import { useLibrary } from '../lib/useLibrary.js';
 import { PrintSheet, type MovesMode } from '../features/print/PrintSheet.js';
 import styles from './PrintSheetPage.module.css';
 import { Loading } from '../components/Loading.js';
+import { formatTimestamp } from '../components/Timestamp.js';
 
 /** The Moves reference cycles summary, then full, then off. */
 const NEXT_MOVES: Record<MovesMode, MovesMode> = { summary: 'full', full: 'off', off: 'summary' };
@@ -76,7 +77,7 @@ export default function PrintSheetPage() {
           bonds={blank ? [] : (boot?.bonds ?? [])}
           characters={blank ? [] : (boot?.characters ?? [])}
           moves={moves}
-          printedOn={new Date().toLocaleDateString()}
+          printedOn={formatTimestamp(new Date(), 'date')}
         />
       </div>
     );
