@@ -72,6 +72,28 @@ module.exports = tseslint.config(
     },
   },
   {
+    // 0.90.0, GitHub #243: a typed field outside components/ uses the shared form components
+    // (TextInput, NumberInput, TextArea, ProseField, InlineEdit), which carry the label wiring,
+    // the 16px touch size and one look. 111 raw fields had drifted into 30-odd local styles.
+    // Checkboxes, radios and file pickers are not typed fields and stay raw. A deliberate
+    // exception takes an eslint-disable-next-line comment that says why.
+    files: ['apps/web/src/**/*.tsx'],
+    ignores: ['apps/web/src/components/**', 'apps/web/src/**/*.test.tsx', 'apps/web/src/harness.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name='textarea']",
+          message: 'Use TextArea or ProseField from components/form (GitHub #243).',
+        },
+        {
+          selector: "JSXOpeningElement[name.name='input']:not(:has(JSXAttribute[name.name='type'][value.value=/^(checkbox|radio|file)$/]))",
+          message: 'Use TextInput or NumberInput from components/form, or InlineEdit for short player text (GitHub #243).',
+        },
+      ],
+    },
+  },
+  {
     // require() is the only way a CommonJS file (this one) loads its own tooling — the rule
     // exists to steer application code toward `import`, which doesn't apply to a build/lint
     // config that runs before any bundler does.

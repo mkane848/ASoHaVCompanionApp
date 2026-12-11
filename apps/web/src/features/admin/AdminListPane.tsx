@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CollectionDef, FieldDef, Library } from '@asohav/shared';
 import { rowsOf, subtitleFor, type LibRow } from './adminHelpers.js';
 import styles from './AdminListPane.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 type SortKey = 'name' | 'nameDesc' | 'recent';
 
@@ -95,7 +96,7 @@ export function AdminListPane({
           New
         </button>
       </div>
-      <input
+      <TextInput
         className={`tap-inline ${styles.search}`}
         value={search}
         onChange={(e) => setSearch(e.target.value)}

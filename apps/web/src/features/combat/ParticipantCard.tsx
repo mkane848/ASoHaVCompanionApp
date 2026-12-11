@@ -6,6 +6,7 @@ import { AidTagMenu } from '../roll/AidTagMenu.js';
 import { DisabledHint } from '../../components/DisabledHint.js';
 import { Stepper } from '../../components/Stepper.js';
 import styles from './ParticipantCard.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** The name/badges/Range/AP/status-badges/remove-confirm chrome every participant card shares,
  *  regardless of which of the three variants below it is. `canControl` stays a real prop here
@@ -485,8 +486,7 @@ export function EnemyCard({
                 {negatingHitId === hit.Id ? (
                   <>
                   <div className={styles.negateForm}>
-                    <input
-                      type="text"
+                    <TextInput
                       className={styles.negateInput}
                       placeholder="Describe the lasting wound"
                       value={negatingNote}

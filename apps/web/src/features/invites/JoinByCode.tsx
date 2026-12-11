@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { api } from '../../lib/api.js';
 import { Toast } from '../../components/Toast.js';
 import styles from './JoinByCode.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** Split out of the old InviteInbox (0.23.0) — see PendingInvites.tsx. This half moved into the
  *  home screen's bottom row, sharing a line with "Start a new campaign". Prefills `code` from a
@@ -47,7 +48,7 @@ export function JoinByCode() {
     <div className={styles.panel}>
       <div className={styles.label}>Join a campaign</div>
       <div className={`tap-row ${styles.joinRow}`}>
-        <input
+        <TextInput
           className={styles.joinInput}
           value={code}
           onChange={(e) => setCode(e.target.value)}

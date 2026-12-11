@@ -16,7 +16,8 @@ import { BackgroundPanel } from '../features/sheet/BackgroundPanel.js';
 import { LoadPanel } from '../features/sheet/LoadPanel.js';
 import { AdvancementPanel } from '../features/sheet/AdvancementPanel.js';
 import { ConnectionsPanel } from '../features/sheet/ConnectionsPanel.js';
-import { EndSessionModal } from '../features/sheet/EndSessionModal.js';
+// Lazy since 0.90.0, like the other sheet dialogs: it opens only at a session's end.
+const EndSessionModal = lazy(() => import('../features/sheet/EndSessionModal.js').then((m) => ({ default: m.EndSessionModal })));
 const SpendHoldModal = lazy(() => import('../features/sheet/SpendHoldModal.js').then((m) => ({ default: m.SpendHoldModal })));
 import { useClockActions } from '../lib/mutations.js';
 
@@ -269,6 +270,7 @@ export default function CharacterSheetPage() {
           />
         )}
       </Suspense>
+      <Suspense fallback={null}>
       {endingSession && (
         <EndSessionModal
           sheet={sheet}
@@ -282,6 +284,7 @@ export default function CharacterSheetPage() {
           onClose={() => setEndingSession(false)}
         />
       )}
+      </Suspense>
       <Suspense fallback={null}>
         {takingCampActions && (
           <CampActionsModal

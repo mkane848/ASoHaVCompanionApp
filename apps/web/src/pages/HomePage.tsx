@@ -9,6 +9,7 @@ import { CampaignTile } from '../features/campaign/CampaignTile.js';
 import { useLibrary } from '../lib/useLibrary.js';
 import { useLiveHome } from '../lib/useLiveHome.js';
 import styles from './HomePage.module.css';
+import { TextInput } from '../components/form/TextInput.js';
 
 export default function HomePage({ me }: { me: MeResponse }) {
   const [name, setName] = useState('');
@@ -85,7 +86,7 @@ export default function HomePage({ me }: { me: MeResponse }) {
         <div className={styles.createCard}>
           <div className={styles.createLabel}>Start a new campaign</div>
           <div className={`tap-row ${styles.createRow}`}>
-            <input
+            <TextInput
               className={styles.createInput}
               value={name}
               onChange={(e) => setName(e.target.value)}

@@ -63,6 +63,13 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   player wrote asks first** (owner rule, #238); pass `null` only for something nobody typed or a row
   that is still empty. `Loading` (`page`, `section`, `inline`) is the only "Loading…", a
   `role="status"` in on-ground ink; `LoadFailed` is its failure counterpart.
+- **A typed field is a form component (`0.90.0`, #243).** `TextInput`, `NumberInput`, `TextArea`
+  (`components/form/`) for a form or modal, `ProseField` for prose that should read as
+  glossary-linked text, `InlineEdit` for a short value on a living page. Every field has a visible
+  label; a placeholder is a hint, never the label. ESLint's `no-restricted-syntax` rejects a raw
+  `<input>` (other than checkbox, radio and file) or `<textarea>` outside `components/`; a
+  deliberate exception takes an `eslint-disable-next-line` comment saying why (the Moves drawer's
+  search box).
 - **Short player-authored text is tap-to-edit, never a permanently-live input** — `InlineEdit`
   (`apps/web/src/components/`), and `TagList` for a list of them. This is not only a visual
   preference: the responsive smoke test requires every `button, a, input, select, textarea` to hold

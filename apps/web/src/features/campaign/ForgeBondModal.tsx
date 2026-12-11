@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useModalA11y } from '../../lib/useModalA11y.js';
 import modal from '../../styles/modal.module.css';
 import styles from './ForgeBondModal.module.css';
+import { TextArea } from '../../components/form/TextArea.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** Forge a Bond (revised V0.6 slice 5): "reducing your Bond Track by 5 and then Gain a Connection
  *  Improvement. You may then rewrite or update your Connection Tag." The one Forge dialog. Since V0.7
@@ -47,7 +49,7 @@ export function ForgeBondModal({ partnerName, currentTag, onSubmit, onClose }: F
         <div className={modal.body}>
           <div className={styles.field}>
             <label htmlFor="forge-improvement" className={styles.label}>Connection Improvement</label>
-            <textarea
+            <TextArea
               id="forge-improvement"
               className={modal.textarea}
               value={improvement}
@@ -61,9 +63,8 @@ export function ForgeBondModal({ partnerName, currentTag, onSubmit, onClose }: F
           <div className={styles.field}>
             <label htmlFor="forge-tag" className={styles.label}>Connection Tag</label>
             <p className={styles.tagInfo}>Current: {currentTag ? `"${currentTag}"` : 'none yet'}</p>
-            <input
+            <TextInput
               id="forge-tag"
-              type="text"
               className={`tap-inline ${styles.tagInput}`}
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}

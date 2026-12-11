@@ -23,6 +23,7 @@ import { api } from '../lib/api.js';
 import { replacementOpenForMe } from '../lib/replacementHero.js';
 import styles from './CreateCharacterPage.module.css';
 import { Loading } from '../components/Loading.js';
+import { TextInput } from '../components/form/TextInput.js';
 
 function formatArray(arr: readonly number[]): string {
   return [...arr]
@@ -222,17 +223,17 @@ function CreateCharacterForm({
       <div className={styles.card}>
         <label className={styles.fieldLabel}>
           Character name
-          <input className={styles.input} {...register('name')} placeholder="Their name…" />
+          <TextInput className={styles.input} {...register('name')} placeholder="Their name…" />
         </label>
         {errors.name && <p className={styles.error}>{errors.name.message}</p>}
         <label className={styles.fieldLabel}>
           Pronouns
-          <input className={styles.input} {...register('pronouns')} placeholder="e.g. she/her, they/them…" />
+          <TextInput className={styles.input} {...register('pronouns')} placeholder="e.g. she/her, they/them…" />
         </label>
         {errors.pronouns && <p className={styles.error}>{errors.pronouns.message}</p>}
         <label className={styles.fieldLabel}>
           Player name
-          <input className={styles.input} {...register('playerName')} placeholder="Your name…" />
+          <TextInput className={styles.input} {...register('playerName')} placeholder="Your name…" />
         </label>
         {errors.playerName && <p className={styles.error}>{errors.playerName.message}</p>}
       </div>
@@ -242,7 +243,7 @@ function CreateCharacterForm({
         <p className={styles.cardHint}>A few phrases describing how your character appears.</p>
         {looks.map((look, i) => (
           <div key={i} className={styles.looksRow}>
-            <input className={styles.input} value={look} onChange={(e) => updateLook(i, e.target.value)} placeholder="A look…" />
+            <TextInput className={styles.input} value={look} onChange={(e) => updateLook(i, e.target.value)} placeholder="A look…" />
             {looks.length > 1 && (
               <button
                 type="button"
@@ -337,28 +338,28 @@ function CreateCharacterForm({
                   ))}
                 </select>
               </div>
-              <input
+              <TextInput
                 className={styles.input}
                 value={m.name}
                 onChange={(e) => updateMotif(i, { name: e.target.value })}
                 placeholder="Name this Motif…"
                 aria-label={`Motif ${i + 1} name`}
               />
-              <input
+              <TextInput
                 className={styles.input}
                 value={m.skillTag}
                 onChange={(e) => updateMotif(i, { skillTag: e.target.value })}
                 placeholder="One Skill Tag…"
                 aria-label={`Motif ${i + 1} Skill Tag`}
               />
-              <input
+              <TextInput
                 className={styles.input}
                 value={m.flawTag}
                 onChange={(e) => updateMotif(i, { flawTag: e.target.value })}
                 placeholder="One Flaw Tag…"
                 aria-label={`Motif ${i + 1} Flaw Tag`}
               />
-              <input
+              <TextInput
                 className={styles.input}
                 value={m.quest}
                 onChange={(e) => updateMotif(i, { quest: e.target.value })}

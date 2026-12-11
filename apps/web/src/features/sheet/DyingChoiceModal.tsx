@@ -6,6 +6,7 @@ import modal from '../../styles/modal.module.css';
 import styles from './DyingChoiceModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
 import { TierChoiceRow } from './TierChoiceRow.js';
+import { TextArea } from '../../components/form/TextArea.js';
 
 type Choice = 'Scar' | 'RiskDeath' | 'BlazeOfGlory';
 
@@ -113,7 +114,7 @@ export function DyingChoiceModal({
           {needsText || (choice === 'RiskDeath' && tier === 'Tier1') ? (
             <>
               <label className={styles.label} htmlFor="dying-text">{textLabel}</label>
-              <textarea id="dying-text" className={modal.textarea} rows={3} maxLength={MAX_DEATH_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
+              <TextArea id="dying-text" className={modal.textarea} rows={3} maxLength={MAX_DEATH_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
             </>
           ) : null}
 
@@ -121,7 +122,7 @@ export function DyingChoiceModal({
             <>
               <p className={styles.warn}>This would be {heroName}&rsquo;s fourth Scar. It is recorded as the final one and {heroName} is Retired. Work out a fitting ending with the table.</p>
               <label className={styles.label} htmlFor="dying-note">Retirement note (optional)</label>
-              <textarea id="dying-note" className={modal.textarea} rows={2} maxLength={MAX_DEATH_TEXT} value={note} onChange={(e) => setNote(e.target.value)} />
+              <TextArea id="dying-note" className={modal.textarea} rows={2} maxLength={MAX_DEATH_TEXT} value={note} onChange={(e) => setNote(e.target.value)} />
             </>
           )}
 

@@ -4,6 +4,7 @@ import { braceForcedMovement, shiftRange } from '@asohav/shared';
 import { SectionHead } from '../../components/SectionHead.js';
 import { log } from './encounterLog.js';
 import styles from './EncounterView.module.css';
+import { NumberInput } from '../../components/form/NumberInput.js';
 
 /** The viewer's own Reactions outside their turn. Always mounted, so a half-entered push survives
  *  re-renders. */
@@ -70,9 +71,8 @@ export function ReactionsSection({
       {myParticipant &&
         (bracing ? (
           <div className={styles.offerRow}>
-            <input
+            <NumberInput
               className={styles.initiativeInput}
-              type="number"
               min={1}
               value={pushBandsInput}
               onChange={(e) => setPushBandsInput(e.target.value)}

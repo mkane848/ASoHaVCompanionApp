@@ -13,6 +13,8 @@ import styles from './PartyPage.module.css';
 import typography from '../styles/typography.module.css';
 import { LoadFailed } from '../components/LoadFailedLazy.js';
 import { Loading } from '../components/Loading.js';
+import { TextArea } from '../components/form/TextArea.js';
+import { TextInput } from '../components/form/TextInput.js';
 
 const QUEST_KIND_DESCRIPTIONS: Record<PartyQuestKind, string> = {
   Vision: 'A shared way the Party wants to change their world for the better.',
@@ -232,7 +234,7 @@ export default function PartyPage() {
 
         <div className={styles.field}>
           <label className={styles.fieldLabel} htmlFor="party-motif-name">Party Motif name</label>
-          <input
+          <TextInput
             id="party-motif-name"
             key={party.Motif}
             className={`tap-inline ${styles.fieldInput}`}
@@ -398,8 +400,7 @@ export default function PartyPage() {
                         <option value={library.connectionTags.length}>Write our own…</option>
                       </select>
                       {selectedTagIndex === library.connectionTags.length && (
-                        <input
-                          type="text"
+                        <TextInput
                           className={`tap-inline ${styles.customTagInput}`}
                           value={customTag}
                           onChange={(e) => setCustomTag(e.target.value)}
@@ -532,7 +533,7 @@ export default function PartyPage() {
               <div className={styles.customImprovementForm}>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="party-improvement-name">Improvement name</label>
-                  <input
+                  <TextInput
                     id="party-improvement-name"
                     className={`tap-inline ${styles.fieldInput}`}
                     value={customImprovementName}
@@ -544,7 +545,7 @@ export default function PartyPage() {
                 </div>
                 <div className={styles.field}>
                   <label className={styles.fieldLabel} htmlFor="party-improvement-effect">Improvement effect</label>
-                  <textarea
+                  <TextArea
                     id="party-improvement-effect"
                     className={`tap-inline ${styles.fieldTextarea}`}
                     value={customImprovementEffect}

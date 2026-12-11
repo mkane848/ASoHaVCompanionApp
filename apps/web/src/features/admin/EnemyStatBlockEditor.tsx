@@ -4,6 +4,9 @@ import { ENEMY_PROFILE_DEFAULTS, defaultStatBlock } from '@asohav/shared';
 import { useLibrary } from '../../lib/useLibrary.js';
 import shared from './adminShared.module.css';
 import styles from './EnemyStatBlockEditor.module.css';
+import { NumberInput } from '../../components/form/NumberInput.js';
+import { TextArea } from '../../components/form/TextArea.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 interface EnemyStatBlockEditorProps {
   fieldId: string;
@@ -44,10 +47,9 @@ function EnemyAttackRow({
       <label htmlFor={`${idPrefix}-${field}`} className={shared.hint}>
         {label}
       </label>
-      <input
+      <NumberInput
         id={`${idPrefix}-${field}`}
         className={styles.number}
-        type="number"
         value={attack[field]}
         min="0"
         onChange={(e) => onChange({ ...attack, [field]: parseInt(e.target.value, 10) || 0 })}
@@ -59,7 +61,7 @@ function EnemyAttackRow({
       <label htmlFor={`${idPrefix}-${field}`} className={shared.hint}>
         {label}
       </label>
-      <input
+      <TextInput
         id={`${idPrefix}-${field}`}
         className={styles.input}
         value={attack[field]}
@@ -251,9 +253,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-threat`} className={shared.hint}>
             Threat
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-threat`}
-            type="number"
             className={styles.number}
             value={value.Threat}
             step="0.5"
@@ -266,9 +267,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-speed`} className={shared.hint}>
             Speed
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-speed`}
-            type="number"
             className={styles.number}
             value={value.Speed}
             min="0"
@@ -280,9 +280,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-range`} className={shared.hint}>
             Range
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-range`}
-            type="number"
             className={styles.number}
             value={value.Range}
             min="0"
@@ -294,9 +293,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-guard`} className={shared.hint}>
             Guard
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-guard`}
-            type="number"
             className={styles.number}
             value={value.Guard}
             min="0"
@@ -310,9 +308,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-strain`} className={shared.hint}>
             Strain Boxes
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-strain`}
-            type="number"
             className={styles.number}
             value={value.StrainBoxes}
             min="1"
@@ -324,9 +321,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-statusSlots`} className={shared.hint}>
             Status Slots
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-statusSlots`}
-            type="number"
             className={styles.number}
             value={value.StatusSlots}
             min="0"
@@ -338,9 +334,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-conditionSlots`} className={shared.hint}>
             Condition Slots
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-conditionSlots`}
-            type="number"
             className={styles.number}
             value={value.ConditionSlots}
             min="0"
@@ -352,9 +347,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
           <label htmlFor={`${fieldId}-gambit`} className={shared.hint}>
             Gambit Charges
           </label>
-          <input
+          <NumberInput
             id={`${fieldId}-gambit`}
-            type="number"
             className={styles.number}
             value={value.GambitCharges}
             min="0"
@@ -402,9 +396,8 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
             <label htmlFor={`${fieldId}-lastStand`} className={shared.hint}>
               Last Stand (N)
             </label>
-            <input
+            <NumberInput
               id={`${fieldId}-lastStand`}
-              type="number"
               className={styles.number}
               value={value.LastStandBoxes}
               min="0"
@@ -518,7 +511,7 @@ export function EnemyStatBlockEditor({ fieldId, value, onChange }: EnemyStatBloc
         <label htmlFor={`${fieldId}-abilities`} className={shared.hint}>
           Abilities
         </label>
-        <textarea
+        <TextArea
           id={`${fieldId}-abilities`}
           className={styles.textarea}
           value={value.Abilities}

@@ -108,6 +108,16 @@ function measure() {
     if (el.value) continue;
     check(el, getComputedStyle(el, '::placeholder').color, el.getAttribute('placeholder'), 'placeholder');
   }
+  // A control's own value is not a text node the walker sees: a select shows its chosen option's
+  // label, an input or textarea its typed value. 0.90.0 found a World card's Place type select
+  // drawing light page ink on the light card in Notice Board, which none of the checks above saw.
+  for (const el of document.querySelectorAll('select')) {
+    const label = el.selectedOptions[0]?.textContent?.trim();
+    if (label) check(el, getComputedStyle(el).color, label, 'value');
+  }
+  for (const el of document.querySelectorAll('input:not([type]), input[type="text"], input[type="number"], input[type="email"], input[type="search"], textarea')) {
+    if (el.value) check(el, getComputedStyle(el).color, el.value, 'value');
+  }
   return failures;
 }
 

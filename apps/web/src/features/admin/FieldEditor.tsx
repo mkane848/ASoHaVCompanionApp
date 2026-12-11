@@ -3,6 +3,9 @@ import { TIER_LABELS, TIER_ORDER } from '@asohav/shared';
 import shared from './adminShared.module.css';
 import styles from './FieldEditor.module.css';
 import { EnemyStatBlockEditor } from './EnemyStatBlockEditor.js';
+import { NumberInput } from '../../components/form/NumberInput.js';
+import { TextArea } from '../../components/form/TextArea.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const EMPTY_MOVE_RESULT: MoveResult = { Description: '', Options: [], ChooseCount: 0 };
 const EMPTY_MOVE_RESULTS: MoveResults = { Tier3: EMPTY_MOVE_RESULT, Tier2: EMPTY_MOVE_RESULT, Tier1: EMPTY_MOVE_RESULT };
@@ -21,9 +24,9 @@ function MoveResultTierEditor({ fieldId, result, onChange }: { fieldId: string; 
     <div className={styles.tierGroup}>
       <div className={styles.tierLabel}>{tier.label}</div>
       <label htmlFor={descId} className={shared.hint}>Description</label>
-      <textarea id={descId} className={styles.textarea} rows={2} value={result.Description} onChange={(e) => onChange({ ...result, Description: e.target.value })} />
+      <TextArea id={descId} className={styles.textarea} rows={2} value={result.Description} onChange={(e) => onChange({ ...result, Description: e.target.value })} />
       <label htmlFor={optsId} className={shared.hint}>Options (one per line)</label>
-      <textarea
+      <TextArea
         id={optsId}
         className={styles.textarea}
         rows={3}
@@ -32,9 +35,8 @@ function MoveResultTierEditor({ fieldId, result, onChange }: { fieldId: string; 
         onBlur={(e) => onChange({ ...result, Options: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) })}
       />
       <label htmlFor={countId} className={shared.hint}>Choose count</label>
-      <input
+      <NumberInput
         id={countId}
-        type="number"
         className={styles.number}
         value={result.ChooseCount}
         onChange={(e) => onChange({ ...result, ChooseCount: parseInt(e.target.value, 10) || 0 })}
@@ -91,15 +93,14 @@ export function FieldEditor({
         {field.required && <span className={styles.required} aria-hidden="true"> *</span>}
       </label>
 
-      {field.type === 'text' && <input id={fieldId} className={styles.input} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />}
+      {field.type === 'text' && <TextInput id={fieldId} className={styles.input} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />}
 
-      {field.type === 'textarea' && <textarea id={fieldId} className={styles.textarea} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} rows={3} />}
+      {field.type === 'textarea' && <TextArea id={fieldId} className={styles.textarea} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} rows={3} />}
 
       {field.type === 'int' && (
-        <input
+        <NumberInput
           id={fieldId}
           className={styles.number}
-          type="number"
           value={value === null || value === undefined ? '' : String(value)}
           onChange={(e) => onChange(e.target.value === '' ? null : parseInt(e.target.value, 10))}
         />
@@ -122,7 +123,7 @@ export function FieldEditor({
 
       {field.type === 'enum' && field.allowCustom && (
         <>
-          <input
+          <TextInput
             id={fieldId}
             className={styles.input}
             list={`${fieldId}-options`}
@@ -167,7 +168,7 @@ export function FieldEditor({
       )}
 
       {field.type === 'taglist' && (
-        <input
+        <TextInput
           id={fieldId}
           value={Array.isArray(value) ? (value as string[]).join(', ') : (value as string) ?? ''}
           onChange={(e) => onChange(e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
@@ -199,7 +200,7 @@ export function FieldEditor({
       )}
 
       {field.type === 'json' && (
-        <textarea
+        <TextArea
           id={fieldId}
           value={jsonText ?? (value == null ? '' : JSON.stringify(value, null, 2))}
           onChange={(e) => onChangeJsonText?.(e.target.value)}

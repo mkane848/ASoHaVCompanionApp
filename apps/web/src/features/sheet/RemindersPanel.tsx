@@ -4,6 +4,7 @@ import { newId } from '@asohav/shared';
 import { Panel, PanelHeader, sheetWriter, type SheetWriteProps } from './Panel.js';
 import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './RemindersPanel.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const VALUE_CHOICES = [3, 2, 1, -1, -2, -3];
 
@@ -82,7 +83,7 @@ export function RemindersPanel(props: { sheet: CharacterSheet } & SheetWriteProp
 
       {!readOnly && (
         <div className={styles.form}>
-          <input
+          <TextInput
             className={`tap-inline ${styles.input} ${styles.wide}`}
             value={text}
             placeholder="What it's for — e.g. acting on what you learned"
@@ -98,7 +99,7 @@ export function RemindersPanel(props: { sheet: CharacterSheet } & SheetWriteProp
             <option value="Forward">Forward</option>
             <option value="Ongoing">Ongoing</option>
           </select>
-          <input
+          <TextInput
             className={`tap-inline ${styles.input} ${styles.wide}`}
             value={source}
             placeholder="From (optional) — e.g. Consult the Past"

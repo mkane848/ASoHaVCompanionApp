@@ -30,6 +30,20 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.90.0] — 2026-12-11T21:20:00Z
+
+**Every typed field is a shared form component, and Creating the World reads like the sheet.** MINOR: a new component, a new lint rule and visible changes. No migration, no seed change. Fourth of five PRs from the UI consistency review (tracking #242); fixes #243 and addresses #143.
+
+- **Creating the World** (#243, #143). Its 21 always-live inputs that saved on blur are gone.
+  - Names and the Starting Place answers read as text and become an input when tapped (`InlineEdit`), like the sheet's Looks and tags.
+  - The CATS answers and every card description are `ProseField`, so glossary terms link there.
+  - Every card field has a visible label (Description, A truth or rumor, Type, Significant event), not only a placeholder.
+  - A field left unchanged no longer rewrites the whole World.
+- **The rest of the app's typed fields** (about 95 across 35 files: Quests, Create Character, the Party page, Camp Actions, Downtime, Camp Assets, Combat, Content Admin's editors, sign-in and invites) are now `TextInput`, `NumberInput` or the new `TextArea`. They share one box and the 16px touch size, and each keeps its own layout class.
+- **New lint rule:** a raw `<input>` (other than a checkbox, radio or file picker) or `<textarea>` outside `components/` is an ESLint error. The Moves drawer's search box is the one marked exception.
+- **Fixed:** in Notice Board, a World card's Place type dropdown showed light text on the light card. The contrast check missed it because it did not read a control's own value. It now checks a dropdown's chosen option and typed text too, on all 184 screens.
+- **Bundle:** `EndSessionModal` is now lazy-loaded like the other sheet dialogs; first-load JS is 218.29 kB gzip of the 220.00 kB budget, 1.8 kB under where it was.
+
 ## [0.89.0] — 2026-12-11T20:05:00Z
 
 **One counter, one ×, one loading message, and removing what a player wrote always asks first.** MINOR: three shared components and a behaviour change. No migration, no seed change. Third of five PRs from the UI consistency review (tracking #242); fixes #236, #238 and #239.

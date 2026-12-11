@@ -11,6 +11,7 @@ import modal from '../../styles/modal.module.css';
 import styles from './TakeStrainModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
 import { TierChoiceRow } from './TierChoiceRow.js';
+import { NumberInput } from '../../components/form/NumberInput.js';
 
 
 const SEVERITIES: StatusSeverity[] = ['Minor', 'Major', 'Severe'];
@@ -89,10 +90,9 @@ export function TakeStrainModal({
         </div>
         <div className={modal.body}>
           <label className={styles.label} htmlFor="take-strain-amount">Incoming Strain</label>
-          <input
+          <NumberInput
             id="take-strain-amount"
             className={styles.input}
-            type="number"
             min={1}
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}

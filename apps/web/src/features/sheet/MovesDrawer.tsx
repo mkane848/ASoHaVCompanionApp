@@ -117,7 +117,8 @@ export function MovesDrawer({
           </button>
         </div>
         <div className={styles.body}>
-          <input className={styles.search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search moves…" />
+          {/* eslint-disable-next-line no-restricted-syntax -- a drawer's search box, styled like the Glossary's, not a form field (#243) */}
+          <input className={styles.search} aria-label="Search moves" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search moves…" />
 
           <div className={`tap-row ${styles.filterRow}`}>
             <button
