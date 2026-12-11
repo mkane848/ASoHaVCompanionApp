@@ -5,11 +5,6 @@
      tint here specifically (a single accent color can't hold contrast against both a light paper
      and a dark board at once) — legibility wins over the semantic red for this one loose-text
      spot; --danger itself is untouched everywhere it's used against a `.panel` background. */
-  .loading {
-    padding: 20px;
-    color: var(--ink-on-ground);
-  }
-
   .page {
     composes: page-shell-split from global;
     padding: 24px 20px 60px;

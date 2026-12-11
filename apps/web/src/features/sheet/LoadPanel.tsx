@@ -7,6 +7,7 @@ import { usePanelCollapseStore } from '../../store/panelCollapseStore.js';
 import { GlossaryText } from '../../components/GlossaryText.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import { InlineEdit } from '../../components/InlineEdit.js';
+import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './LoadPanel.module.css';
 
 const itemCollapseKey = (itemId: string) => `load-item-${itemId}`;
@@ -158,15 +159,11 @@ export function LoadPanel(props: { sheet: CharacterSheet; library: Library; play
                   >
                     {w.Persistent ? 'Persistent' : 'Ordinary'}
                   </button>
-                  <button
-                    type="button"
-                    className={`tap-inline ${styles.remove}`}
-                    onClick={() => removeWildcard(w.Id)}
-                    title="Remove this item"
-                    aria-label={`Remove wildcard item: ${w.Text || 'unnamed'}`}
-                  >
-                    &times;
-                  </button>
+                  <RemoveButton
+                    label={`Remove wildcard item: ${w.Text || 'unnamed'}`}
+                    onRemove={() => removeWildcard(w.Id)}
+                    confirm={w.Text.trim() ? { title: 'Remove this item?', body: `"${w.Text.trim()}" will be removed from your Load.` } : null}
+                  />
                 </div>
               ),
             )}

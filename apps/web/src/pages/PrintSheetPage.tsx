@@ -4,6 +4,7 @@ import { useBootstrap } from '../lib/useBootstrap.js';
 import { useLibrary } from '../lib/useLibrary.js';
 import { PrintSheet, type MovesMode } from '../features/print/PrintSheet.js';
 import styles from './PrintSheetPage.module.css';
+import { Loading } from '../components/Loading.js';
 
 /** The Moves reference cycles summary, then full, then off. */
 const NEXT_MOVES: Record<MovesMode, MovesMode> = { summary: 'full', full: 'off', off: 'summary' };
@@ -55,7 +56,7 @@ export default function PrintSheetPage() {
 
   let body;
   if (libLoading || !library || (!blank && bootLoading)) {
-    body = <p className={styles.message}>Loading…</p>;
+    body = <Loading className={styles.message} />;
   } else if (!blank && (!boot || !sheet)) {
     body = (
       <p className={styles.message}>

@@ -12,6 +12,7 @@ import { useGlossaryMatcher } from '../lib/useGlossaryMatcher.js';
 import styles from './PartyPage.module.css';
 import typography from '../styles/typography.module.css';
 import { LoadFailed } from '../components/LoadFailedLazy.js';
+import { Loading } from '../components/Loading.js';
 
 const QUEST_KIND_DESCRIPTIONS: Record<PartyQuestKind, string> = {
   Vision: 'A shared way the Party wants to change their world for the better.',
@@ -45,7 +46,7 @@ export default function PartyPage() {
     return <LoadFailed what="this campaign" onRetry={() => { void refetch(); void refetchLibrary(); }} />;
   }
   if (isLoading || libLoading || !boot || !library || !campaignId) {
-    return <div className={styles.loading}>Loading…</div>;
+    return <Loading />;
   }
 
   const { campaign, party } = boot;

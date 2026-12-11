@@ -1,11 +1,4 @@
 @layer components {
-  /* Same shape as CombatPage.module.css — renders straight on the page background, no card
-     behind it, so --ink-on-ground throughout rather than --ink/--ink-55/--danger. */
-  .loading {
-    padding: 20px;
-    color: var(--ink-on-ground);
-  }
-
   /* page-shell (1280px), not page-shell-form (640px) — Adventure Prep is a multi-section working
      surface (Concept/Type/Hook, a Villain picker, NPC/Location ref-lists, Secrets, a Countdown),
      not a single-column form like Create Character or the Combat deep link. A 640px cap left every

@@ -10,6 +10,7 @@ import { SectionHead } from '../../components/SectionHead.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import { NumberInput } from '../../components/form/NumberInput.js';
 import { useDraftInt } from '../../lib/useDraftInt.js';
+import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './ClocksPanel.module.css';
 
 const TIER_BUTTONS = TIER_ORDER.map((tier) => ({ tier, label: TIER_LABELS[tier] }));
@@ -152,7 +153,6 @@ function ClockCard({
   const [risk, setRisk] = useState<1 | 2 | 3 | null>(null);
   const [tickAmount, setTickAmount] = useState('1');
   const tickN = Math.abs(parseInt(tickAmount, 10) || 0);
-  const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [confirmingResolve, setConfirmingResolve] = useState(false);
   const [justAddedDevId, setJustAddedDevId] = useState<string | null>(null);
 
@@ -217,9 +217,11 @@ function ClockCard({
         {clock.Status === 'Open' && isClockFull(clock) && clock.Kind !== 'Opposition' && <span className={styles.badge}>Full</span>}
         {clock.Status === 'Resolved' && <span className={styles.resolvedBadge}>{clock.ResolvedAs ?? 'Resolved'}</span>}
         {isGM && (
-          <button className={`tap-inline ${styles.removeButton}`} onClick={() => setConfirmingRemove(true)} aria-label={`Remove ${clock.Title}`}>
-            &times;
-          </button>
+          <RemoveButton
+            label={`Remove ${clock.Title}`}
+            onRemove={onRemove}
+            confirm={{ title: 'Remove this Clock?', body: `${clock.Title} will be removed. This can't be undone from here.` }}
+          />
         )}
       </div>
 
@@ -297,14 +299,11 @@ function ClockCard({
                     >
                       {dev.Triggered ? 'Triggered' : 'Not yet'}
                     </button>
-                    <button
-                      type="button"
-                      className={`tap-inline ${styles.removeButton}`}
-                      onClick={() => removeDevelopment(dev.Id)}
-                      aria-label="Remove this Development"
-                    >
-                      &times;
-                    </button>
+                    <RemoveButton
+                      label="Remove this Development"
+                      onRemove={() => removeDevelopment(dev.Id)}
+                      confirm={dev.Text.trim() ? { title: 'Remove this Development?', body: `"${dev.Text.trim()}" will be removed from ${clock.Title}.` } : null}
+                    />
                   </>
                 ) : (
                   dev.Triggered && <span className={styles.badge}>Triggered</span>
@@ -412,16 +411,6 @@ function ClockCard({
             ))}
           </div>
         </div>
-      )}
-
-      {confirmingRemove && (
-        <ConfirmModal
-          title="Remove this Clock?"
-          body={`${clock.Title} will be removed. This can't be undone from here.`}
-          confirmLabel="Remove"
-          onConfirm={() => { onRemove(); setConfirmingRemove(false); }}
-          onCancel={() => setConfirmingRemove(false)}
-        />
       )}
 
       {confirmingResolve && (

@@ -12,6 +12,7 @@ import {
   SAFETY_TOOLKIT_LICENCE,
 } from '../features/safety/safetyToolsContent.js';
 import styles from './SafetyToolsPage.module.css';
+import { Loading } from '../components/Loading.js';
 
 /** The "Safety Tools" chapter of `Ruleset-V0.7.md`, as a page every campaign member can open (V0.7
  *  slice 11). Static reference content: no server route, no stored state, so nothing here is gated
@@ -23,7 +24,7 @@ export default function SafetyToolsPage() {
   const { data: boot, isLoading } = useBootstrap(campaignId);
 
   if (isLoading || !boot || !campaignId) {
-    return <div className={styles.loading}>Loading…</div>;
+    return <Loading />;
   }
 
   return (

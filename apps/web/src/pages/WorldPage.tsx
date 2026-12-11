@@ -3,6 +3,7 @@ import { useBootstrap } from '../lib/useBootstrap.js';
 import { WorldPanel } from '../features/world/WorldPanel.js';
 import styles from './WorldPage.module.css';
 import { LoadFailed } from '../components/LoadFailedLazy.js';
+import { Loading } from '../components/Loading.js';
 
 /** Creating the World (V0.6 slice 8) — CATS plus the five-step (really six-section) collaborative
  *  map build, `Ruleset-V0.6.md`'s new chapter. Unlike Adventure Prep, this surface is for every
@@ -18,7 +19,7 @@ export default function WorldPage() {
     return <LoadFailed what="this campaign" onRetry={() => { void refetch(); }} />;
   }
   if (isLoading || !boot || !campaignId) {
-    return <div className={styles.loading}>Loading…</div>;
+    return <Loading />;
   }
 
   return (

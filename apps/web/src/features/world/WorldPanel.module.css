@@ -117,15 +117,6 @@
     margin-top: 6px;
   }
 
-  .remove {
-    min-height: var(--tap-min);
-    min-width: var(--tap-min);
-    background: transparent;
-    border: none;
-    color: var(--ink-text-faint);
-    font-size: var(--fs-title);
-  }
-
   .addButton {
     composes: btnSecondary from '../../styles/buttons.module.css';
     min-height: var(--tap-min);

@@ -1,11 +1,4 @@
 @layer components {
-  /* Same shape as WorldPage.module.css: renders straight on the page background with no card
-     behind it, so --ink-on-ground throughout. */
-  .loading {
-    padding: var(--sp-5);
-    color: var(--ink-on-ground);
-  }
-
   /* A reading page, not a working surface: a narrow measure keeps the line length comfortable. */
   .page {
     composes: page-shell-form from global;

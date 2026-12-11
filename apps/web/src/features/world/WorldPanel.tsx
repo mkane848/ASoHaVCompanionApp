@@ -5,6 +5,7 @@ import { TagList } from '../../components/TagList.js';
 import { Field } from '../../components/form/Field.js';
 import { Select } from '../../components/form/Select.js';
 import { SectionHead } from '../../components/SectionHead.js';
+import { RemoveButton, type RemoveConfirm } from '../../components/RemoveButton.js';
 import styles from './WorldPanel.module.css';
 
 const PLACE_TYPES: { key: PlaceOfInterestType; label: string }[] = [
@@ -12,6 +13,16 @@ const PLACE_TYPES: { key: PlaceOfInterestType; label: string }[] = [
   { key: 'Settlement', label: 'Settlement' },
   { key: 'Landmark', label: 'Landmark' },
 ];
+
+/** Removing a World entry anyone has written in asks first (owner rule, #238); an untouched
+ *  blank one goes at once. */
+function worldRemoveConfirm(kind: string, name: string, fields: (string | undefined)[]): RemoveConfirm | null {
+  if (!fields.some((f) => f?.trim())) return null;
+  return {
+    title: `Remove this ${kind}?`,
+    body: `${name.trim() ? `"${name.trim()}"` : `This ${kind}`} and everything written about it will be removed from the World for everyone.`,
+  };
+}
 
 function RegionCard({ region, readOnly, onSave, onRemove }: { region: WorldRegion; readOnly: boolean; onSave: (r: WorldRegion) => void; onRemove: () => void }) {
   return (
@@ -26,9 +37,11 @@ function RegionCard({ region, readOnly, onSave, onRemove }: { region: WorldRegio
           onBlur={(e) => onSave({ ...region, Name: e.target.value })}
         />
         {!readOnly && (
-          <button type="button" className={`tap-inline ${styles.remove}`} onClick={onRemove} aria-label={`Remove ${region.Name || 'this region'}`}>
-            &times;
-          </button>
+          <RemoveButton
+            label={`Remove ${region.Name || 'this region'}`}
+            onRemove={onRemove}
+            confirm={worldRemoveConfirm('region', region.Name, [region.Name, region.Description, region.Note])}
+          />
         )}
       </div>
       <textarea
@@ -64,9 +77,11 @@ function PlaceCard({ place, readOnly, onSave, onRemove }: { place: PlaceOfIntere
           onBlur={(e) => onSave({ ...place, Name: e.target.value })}
         />
         {!readOnly && (
-          <button type="button" className={`tap-inline ${styles.remove}`} onClick={onRemove} aria-label={`Remove ${place.Name || 'this place'}`}>
-            &times;
-          </button>
+          <RemoveButton
+            label={`Remove ${place.Name || 'this place'}`}
+            onRemove={onRemove}
+            confirm={worldRemoveConfirm('place', place.Name, [place.Name, place.Description])}
+          />
         )}
       </div>
       <Select aria-label="Place type" value={place.Type} disabled={readOnly} onChange={(e) => onSave({ ...place, Type: e.target.value as PlaceOfInterestType })}>
@@ -99,9 +114,11 @@ function PersonalPlaceCard({ place, readOnly, onSave, onRemove }: { place: Perso
           onBlur={(e) => onSave({ ...place, Name: e.target.value })}
         />
         {!readOnly && (
-          <button type="button" className={`tap-inline ${styles.remove}`} onClick={onRemove} aria-label={`Remove ${place.Name || 'this place'}`}>
-            &times;
-          </button>
+          <RemoveButton
+            label={`Remove ${place.Name || 'this place'}`}
+            onRemove={onRemove}
+            confirm={worldRemoveConfirm('personal place', place.Name, [place.Name, place.Event])}
+          />
         )}
       </div>
       <textarea
@@ -129,9 +146,11 @@ function ConnectorCard({ connector, readOnly, onSave, onRemove }: { connector: C
           onBlur={(e) => onSave({ ...connector, Name: e.target.value })}
         />
         {!readOnly && (
-          <button type="button" className={`tap-inline ${styles.remove}`} onClick={onRemove} aria-label={`Remove ${connector.Name || 'this connector'}`}>
-            &times;
-          </button>
+          <RemoveButton
+            label={`Remove ${connector.Name || 'this connector'}`}
+            onRemove={onRemove}
+            confirm={worldRemoveConfirm('connector', connector.Name, [connector.Name, connector.Description])}
+          />
         )}
       </div>
       <textarea

@@ -323,30 +323,11 @@
     margin-top: 10px;
   }
 
-  .minionStepper {
+  /* A labelled Stepper in the GM's action row: Minions, Gambit. */
+  .counter {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-
-  .minionCount {
-    font-size: var(--fs-meta);
-    font-weight: 600;
-    min-width: 30px;
-    text-align: center;
-  }
-
-  .gambitStepper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .gambitLabel {
-    font-size: var(--fs-meta);
-    font-weight: 600;
-    min-width: 70px;
-    text-align: center;
   }
 
   .baneRemoval {

@@ -21,7 +21,8 @@ import { Pips } from './Pips.js';
 import { ArmorSection } from './ArmorSection.js';
 import type { TakenStatus } from './TakeStrainModal.js';
 import type { CampAdvanceContext } from './CampAdvanceSteps.js';
-import { ConfirmModal } from '../../components/ConfirmModal.js';
+import { Stepper } from '../../components/Stepper.js';
+import { RemoveButton } from '../../components/RemoveButton.js';
 import { DisabledHint } from '../../components/DisabledHint.js';
 import { InlineEdit } from '../../components/InlineEdit.js';
 import { TagList } from '../../components/TagList.js';
@@ -95,9 +96,7 @@ export function StatusesPanel(props: {
   const [confirmingCamp, setConfirmingCamp] = useState(false);
   const [takingStrain, setTakingStrain] = useState(false);
   const [recuperating, setRecuperating] = useState(false);
-  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   const heroName = props.heroName ?? 'This Hero';
-  const [removingScar, setRemovingScar] = useState<{ id: string; text: string } | null>(null);
   /** The Status just added via an empty slot's "+ Add" — opens straight into its own name editor,
    *  same one-tap convention `TagList` already established for a freshly appended tag. */
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
@@ -268,27 +267,11 @@ export function StatusesPanel(props: {
       <div className={`action-grid ${styles.resourceRow}`}>
         <div className={styles.resource}>
           <span className={styles.resourceLabel}>Wealth</span>
-          {readOnly ? (
-            <span className={styles.resourceValue}>{sheet.Wealth ?? 0}</span>
-          ) : (
-            <div className={styles.stepper}>
-              <button className={`tap-inline ${styles.step}`} disabled={playLocked} onClick={() => adjustWealth(-1)} aria-label="Decrease Wealth">&minus;</button>
-              <span className={styles.resourceValue}>{sheet.Wealth ?? 0}</span>
-              <button className={`tap-inline ${styles.step}`} disabled={playLocked} onClick={() => adjustWealth(1)} aria-label="Increase Wealth">+</button>
-            </div>
-          )}
+          <Stepper label="Wealth" value={sheet.Wealth ?? 0} onChange={(n) => adjustWealth(n - (sheet.Wealth ?? 0))} disabled={playLocked} readOnly={readOnly} />
         </div>
         <div className={styles.resource}>
           <span className={styles.resourceLabel}>Treasure</span>
-          {readOnly ? (
-            <span className={styles.resourceValue}>{sheet.Treasure ?? 0}</span>
-          ) : (
-            <div className={styles.stepper}>
-              <button className={`tap-inline ${styles.step}`} disabled={playLocked} onClick={() => adjustTreasure(-1)} aria-label="Decrease Treasure">&minus;</button>
-              <span className={styles.resourceValue}>{sheet.Treasure ?? 0}</span>
-              <button className={`tap-inline ${styles.step}`} disabled={playLocked} onClick={() => adjustTreasure(1)} aria-label="Increase Treasure">+</button>
-            </div>
-          )}
+          <Stepper label="Treasure" value={sheet.Treasure ?? 0} onChange={(n) => adjustTreasure(n - (sheet.Treasure ?? 0))} disabled={playLocked} readOnly={readOnly} />
         </div>
         <div className={styles.resource}>
           <span className={styles.resourceLabel}>Hold</span>
@@ -326,15 +309,7 @@ export function StatusesPanel(props: {
         <div className={styles.trackSection}>
           <div className={styles.groupLabel}>Temporary Strain</div>
           <div className={styles.tempRow}>
-            {readOnly ? (
-              <span className={styles.resourceValue}>{tempStrain}</span>
-            ) : (
-              <div className={styles.stepper}>
-                <button className={`tap-inline ${styles.step}`} disabled={playLocked || tempStrain <= 0} onClick={() => setTempStrain(tempStrain - 1)} aria-label="Remove a Temporary Strain box">&minus;</button>
-                <span className={styles.resourceValue} aria-live="polite">{tempStrain}</span>
-                <button className={`tap-inline ${styles.step}`} disabled={playLocked} onClick={() => setTempStrain(tempStrain + 1)} aria-label="Add a Temporary Strain box">+</button>
-              </div>
-            )}
+            <Stepper label="Temporary Strain" value={tempStrain} max={99} onChange={setTempStrain} disabled={playLocked} readOnly={readOnly} />
             <span className={styles.tempHelp}>Extra boxes marked first, one per hit; each disappears once checked. All removed at Make Camp.</span>
           </div>
         </div>
@@ -389,15 +364,13 @@ export function StatusesPanel(props: {
                           startEditing={s.Id === justAddedId}
                           onCommit={(next) => renameStatus(s.Id, next)}
                         />
-                        <button
-                          className={`tap-inline ${styles.remove}`}
+                        <RemoveButton
+                          label={`Remove status: ${s.Name || 'unnamed'}`}
                           disabled={!canRecover}
-                          onClick={() => setRemoving({ id: s.Id, name: s.Name || 'this Status' })}
-                          aria-describedby={canRecover ? undefined : 'recuperate-hint'}
-                          aria-label={`Remove status: ${s.Name || 'unnamed'}`}
-                        >
-                          &times;
-                        </button>
+                          describedBy={canRecover ? undefined : 'recuperate-hint'}
+                          onRemove={() => removeStatus(s.Id)}
+                          confirm={{ title: 'Remove this Status?', body: `${s.Name || 'This Status'} will be removed from this sheet.` }}
+                        />
                       </div>
                       <InlineEdit
                         className={styles.description}
@@ -475,9 +448,11 @@ export function StatusesPanel(props: {
             <div key={s.Id} className={styles.scar}>
               <span>{s.Text}</span>
               {death && !ended && (
-                <button type="button" className={`tap-inline ${styles.remove}`} onClick={() => setRemovingScar({ id: s.Id, text: s.Text })} aria-label={`Remove Scar: ${s.Text}`}>
-                  Remove
-                </button>
+                <RemoveButton
+                  label={`Remove Scar: ${s.Text}`}
+                  onRemove={() => { void death.removeScar(s.Id); }}
+                  confirm={{ title: 'Remove this Scar?', body: `"${s.Text}" will be removed from this Hero. Use this when the table agrees the Scar has been reversed.` }}
+                />
               )}
             </div>
           ))}
@@ -525,25 +500,6 @@ export function StatusesPanel(props: {
         )}
       </Suspense>
 
-      {removingScar && death && (
-        <ConfirmModal
-          title="Remove this Scar?"
-          body={`"${removingScar.text}" will be removed from this Hero. Use this when the table agrees the Scar has been reversed.`}
-          confirmLabel="Remove"
-          onConfirm={() => { void death.removeScar(removingScar.id); setRemovingScar(null); }}
-          onCancel={() => setRemovingScar(null)}
-        />
-      )}
-
-      {removing && (
-        <ConfirmModal
-          title="Remove this Status?"
-          body={`${removing.name} will be removed from this sheet.`}
-          confirmLabel="Remove"
-          onConfirm={() => { removeStatus(removing.id); setRemoving(null); }}
-          onCancel={() => setRemoving(null)}
-        />
-      )}
     </Panel>
   );
 }

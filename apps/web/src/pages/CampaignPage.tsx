@@ -19,6 +19,7 @@ import { useToastStore } from '../store/toastStore.js';
 import styles from './CampaignPage.module.css';
 import { LoadFailed } from '../components/LoadFailedLazy.js';
 import { gmReplacementState, myCurrentCharacter, replacementOpenForMe } from '../lib/replacementHero.js';
+import { Loading } from '../components/Loading.js';
 
 // Lazy from here too, not just from CombatPage's own route-level lazy() in App.tsx — CampaignPage
 // is a core route every player loads, so importing CombatPanel (which pulls in EncounterView and
@@ -66,7 +67,7 @@ export default function CampaignPage({ me }: { me: MeResponse }) {
     return <LoadFailed what="this campaign" onRetry={() => { void refetch(); void refetchLibrary(); }} />;
   }
   if (isLoading || libLoading || !boot || !library) {
-    return <div className={styles.loading}>Loading…</div>;
+    return <Loading />;
   }
 
   const gm = boot.users.find((u) => u.Id === boot.campaign.GmUserId);
@@ -295,20 +296,20 @@ function GmView({
 
       {playing && (
         <SectionHead title="Combat" spaced collapseId="campaign.combat">
-          <Suspense fallback={<div className={styles.panelLoading}>Loading…</div>}>
+          <Suspense fallback={<Loading variant="inline" />}>
             <CombatPanel me={me} campaignId={campaignId} boot={boot} library={library} />
           </Suspense>
         </SectionHead>
       )}
 
       <SectionHead title="Clocks" spaced collapseId="campaign.clocks">
-        <Suspense fallback={<div className={styles.panelLoading}>Loading…</div>}>
+        <Suspense fallback={<Loading variant="inline" />}>
           <ClocksPanel campaignId={campaignId} boot={boot} />
         </Suspense>
       </SectionHead>
 
       <SectionHead title="Invites" spaced collapseId="campaign.invites">
-        <Suspense fallback={<div className={styles.panelLoading}>Loading…</div>}>
+        <Suspense fallback={<Loading variant="inline" />}>
           <InvitesPanel invites={boot.invites} onSend={onInvite} onResend={onResend} onRevoke={onRevoke} />
         </Suspense>
       </SectionHead>
@@ -351,7 +352,7 @@ function PlayerView({
       {playing && (
         <SectionHead title="Combat" collapseId="campaign.combat">
           {boot.encounter ? (
-            <Suspense fallback={<div className={styles.panelLoading}>Loading…</div>}>
+            <Suspense fallback={<Loading variant="inline" />}>
               <CombatPanel me={me} campaignId={campaignId} boot={boot} library={library} />
             </Suspense>
           ) : (
@@ -362,7 +363,7 @@ function PlayerView({
 
       <SectionHead title="Clocks" spaced={playing} collapseId="campaign.clocks">
         {boot.clocks.length > 0 ? (
-          <Suspense fallback={<div className={styles.panelLoading}>Loading…</div>}>
+          <Suspense fallback={<Loading variant="inline" />}>
             <ClocksPanel campaignId={campaignId} boot={boot} />
           </Suspense>
         ) : (

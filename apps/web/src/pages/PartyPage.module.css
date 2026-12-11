@@ -1,9 +1,4 @@
 @layer components {
-  .loading {
-    padding: 20px;
-    color: var(--ink-on-ground);
-  }
-
   .page {
     composes: page-shell from global;
     padding: 24px 20px 60px;

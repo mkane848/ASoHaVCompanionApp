@@ -50,31 +50,6 @@
     color: var(--ink-text-faint);
   }
 
-  .stepper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .step {
-    min-width: 32px;
-    background: transparent;
-    border: 1px solid var(--rule-field);
-    color: var(--ink-70);
-    font-size: var(--fs-body);
-    font-weight: 600;
-    line-height: 1;
-    padding: 6px 0;
-  }
-
-  .resourceValue {
-    min-width: 20px;
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: var(--fs-title);
-    font-weight: 700;
-  }
-
   .resourceReadout {
     display: flex;
     align-items: center;
@@ -194,15 +169,6 @@
     text-align: left;
   }
 
-  .remove {
-    flex: 0 0 auto;
-    background: transparent;
-    border: none;
-    color: var(--ink-text-faint);
-    font-size: var(--fs-lead);
-    line-height: 1;
-    padding: 2px 4px;
-  }
 
   .addSlot {
     width: 100%;
@@ -274,7 +240,6 @@
      same way. The panel's PlayLockedNote says why once, rather than a hint under each. */
   .camp:disabled,
   .actionButton:disabled,
-  .step:disabled,
   .holdSpend:disabled,
   .addSlot:disabled {
     opacity: 0.4;

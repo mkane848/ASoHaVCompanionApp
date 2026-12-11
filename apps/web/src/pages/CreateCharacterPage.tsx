@@ -22,6 +22,7 @@ import { ImprovementTreePicker } from '../features/sheet/ImprovementTreePicker.j
 import { api } from '../lib/api.js';
 import { replacementOpenForMe } from '../lib/replacementHero.js';
 import styles from './CreateCharacterPage.module.css';
+import { Loading } from '../components/Loading.js';
 
 function formatArray(arr: readonly number[]): string {
   return [...arr]
@@ -45,7 +46,7 @@ export default function CreateCharacterPage({ me }: { me: MeResponse }) {
   const { data: library, isLoading: libLoading } = useLibrary();
 
   if (bootLoading || libLoading || !library) {
-    return <div className={styles.centered}>Loading…</div>;
+    return <Loading variant="page" />;
   }
   if (!boot) {
     return <div className={styles.centered}>Couldn't load that campaign.</div>;

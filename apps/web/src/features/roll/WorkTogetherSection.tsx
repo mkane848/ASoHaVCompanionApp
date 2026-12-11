@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import builderStyles from './HeroRollBuilder.module.css';
+import { Stepper } from '../../components/Stepper.js';
 import styles from './WorkTogetherSection.module.css';
 
 /** Work Together (revised V0.6 slice 8, an Adventure Move): "the GM may ask for the Party to make a
@@ -73,26 +74,7 @@ export function WorkTogetherSection({
           <div className={`${builderStyles.tagBlockLabel} ${styles.expandedLabel}`}>
             Other Heroes' Flaw Tags that affect the roll:
           </div>
-          <div className={styles.stepper} role="group" aria-label="Other Heroes' Flaw Tags that affect the roll">
-            <button
-              type="button"
-              className={`tap-inline ${styles.stepperButton}`}
-              disabled={otherFlawTags <= 0}
-              onClick={() => onOtherFlawTagsChange(Math.max(0, otherFlawTags - 1))}
-              aria-label="Decrease other Heroes' Flaw Tags"
-            >
-              &minus;
-            </button>
-            <span className={styles.stepperValue} aria-live="polite">{otherFlawTags}</span>
-            <button
-              type="button"
-              className={`tap-inline ${styles.stepperButton}`}
-              onClick={() => onOtherFlawTagsChange(otherFlawTags + 1)}
-              aria-label="Increase other Heroes' Flaw Tags"
-            >
-              &#43;
-            </button>
-          </div>
+          <Stepper label="other Heroes' Flaw Tags" value={otherFlawTags} onChange={onOtherFlawTagsChange} className={styles.stepper} />
           <div className={builderStyles.holdConfirmed}>
             Each Hero whose Flaw Tag applies marks Potential on their own sheet, as a Flaw Tag
             normally does outside Combat — the app can only write the roller's sheet.
