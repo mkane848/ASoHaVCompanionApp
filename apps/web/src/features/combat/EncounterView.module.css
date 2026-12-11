@@ -262,9 +262,7 @@
   }
 
   .empty {
-    font-size: var(--fs-body);
-    color: var(--ink-on-ground-muted);
-    font-style: italic;
+    composes: emptyOnGround from '../../styles/typography.module.css';
   }
 
   /* A short explanatory line under a control — same treatment CombatMoveModal.module.css's own

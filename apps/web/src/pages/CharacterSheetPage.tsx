@@ -39,6 +39,7 @@ import { GlossaryDrawer } from '../components/GlossaryDrawer.js';
 import { useGlossaryUiStore } from '../store/glossaryUiStore.js';
 import { ConfirmModal } from '../components/ConfirmModal.js';
 import { Loading } from '../components/Loading.js';
+import { formatTimestamp } from '../components/Timestamp.js';
 
 export default function CharacterSheetPage() {
   const { campaignId } = useParams<{ campaignId: string }>();
@@ -108,12 +109,12 @@ export default function CharacterSheetPage() {
   function wrappedCommit(mutator: (d: CharacterSheet) => void) {
     if (heroOut) return;
     commitSheet(mutator);
-    setSaveNote(`Saved ${new Date().toLocaleTimeString()}`);
+    setSaveNote(`Saved ${formatTimestamp(new Date(), 'time')}`);
   }
 
   function wrappedCommitParty(mutator: (d: Party) => void) {
     commitParty(mutator);
-    setSaveNote(`Saved ${new Date().toLocaleTimeString()}`);
+    setSaveNote(`Saved ${formatTimestamp(new Date(), 'time')}`);
   }
 
   function doExport() {

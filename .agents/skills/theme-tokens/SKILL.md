@@ -64,6 +64,11 @@ The scales:
 size + tracking + transform + color for the forty-fifth time. Override one property at the call
 site when a role needs a different color; don't copy the recipe.
 
+The same goes for three more roles (`0.91.0`): an empty note composes `empty` or `emptyOnGround`
+from `typography.module.css`, a status pill composes `badge`, `badgeGold`, `badgeSolid` or
+`badgeDanger` from `styles/badge.module.css`, and a tinted note composes `callout from global`
+(`surfaces.css`). Add only margin or alignment at the call site.
+
 Two literals that are still correct, so don't flag them: a **hit-area** number derived from
 `--tap-min` (44px and the arithmetic around it — see `.pipsCell`/`.rowHead` in
 `StatusesPanel.module.css`), and a **container-query threshold**, which is a measured property of

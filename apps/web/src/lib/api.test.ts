@@ -59,7 +59,7 @@ describe('request()', () => {
   it('maps any other fetch rejection to a generic unreachable-server ApiError(0, ...)', async () => {
     vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'));
 
-    await expect(api.auth.me()).rejects.toMatchObject(new ApiError(0, 'Could not reach the server. Check your connection and try again.'));
+    await expect(api.auth.me()).rejects.toMatchObject(new ApiError(0, "Couldn't reach the server. Check your connection and try again."));
   });
 
   it('attaches no Authorization header when there is no session', async () => {

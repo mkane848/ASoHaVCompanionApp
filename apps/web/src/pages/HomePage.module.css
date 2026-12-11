@@ -46,8 +46,7 @@
   }
 
   .empty {
-    font-style: italic;
-    color: var(--ink-on-ground-muted);
+    composes: emptyOnGround from '../styles/typography.module.css';
   }
 
   /* "Join a campaign" and "Start a new campaign" as a two-up row below the tile grid — an

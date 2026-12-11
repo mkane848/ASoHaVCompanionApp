@@ -90,8 +90,7 @@
   }
 
   .empty {
-    font-size: var(--fs-meta);
-    color: var(--ink-text-faint);
+    composes: empty from '../../styles/typography.module.css';
     margin: var(--sp-2) 0 0;
   }
 

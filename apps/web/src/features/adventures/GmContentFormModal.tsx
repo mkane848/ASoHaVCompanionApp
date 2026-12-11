@@ -94,7 +94,7 @@ export function GmContentFormModal({
       });
       onSaved(saved, false);
     } catch (err) {
-      setServerError(err instanceof Error && err.message ? err.message : `Could not save this ${noun}. Try again.`);
+      setServerError(err instanceof Error && err.message ? err.message : `Couldn't save this ${noun}. Try again.`);
       setBusy(false);
     }
   }
@@ -109,7 +109,7 @@ export function GmContentFormModal({
       onDeleted?.(entry.Id);
       onClose();
     } catch (err) {
-      setServerError(err instanceof Error && err.message ? err.message : `Could not delete this ${noun}. Try again.`);
+      setServerError(err instanceof Error && err.message ? err.message : `Couldn't delete this ${noun}. Try again.`);
       setBusy(false);
     }
   }

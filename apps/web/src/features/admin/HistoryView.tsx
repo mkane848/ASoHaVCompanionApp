@@ -2,6 +2,7 @@ import type { ChangeLogEntry, Library } from '@asohav/shared';
 import { rowsOf } from './adminHelpers.js';
 import shared from './adminShared.module.css';
 import styles from './HistoryView.module.css';
+import { Timestamp } from '../../components/Timestamp.js';
 
 type Entry = ChangeLogEntry & { Diffs: { field: string; before: string; after: string }[] };
 
@@ -39,7 +40,7 @@ export function HistoryView({
               <span className={styles.objectName}>{h.ObjectName}</span>
               <span className={styles.collection}>{h.Collection}</span>
               <span className={styles.who}>
-                {h.Who} &middot; {new Date(h.At).toLocaleString()}
+                {h.Who} &middot; <Timestamp value={h.At} mode="relative" />
               </span>
               {restorable &&
                 (live ? (

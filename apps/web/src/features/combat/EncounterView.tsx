@@ -56,6 +56,7 @@ import { DefiantGoals } from './DefiantGoals.js';
 import { log } from './encounterLog.js';
 import { useDrama } from '../../lib/useDrama.js';
 import styles from './EncounterView.module.css';
+import { Timestamp } from '../../components/Timestamp.js';
 
 const RECUPERATE_SEGMENTS: Record<RollTier, number> = { Tier3: 3, Tier2: 2, Tier1: 1 };
 
@@ -689,7 +690,7 @@ export function EncounterView({
               <ul className={styles.historyList}>
                 {encounter.History.map((h) => (
                   <li key={h.Id} className={styles.historyItem}>
-                    <span className={styles.historyTime}>{new Date(h.At).toLocaleTimeString()}</span>
+                    <span className={styles.historyTime}><Timestamp value={h.At} mode="time" /></span>
                     <span>{h.Text}</span>
                   </li>
                 ))}

@@ -3,6 +3,7 @@ import type { AdminCampaignRow } from '@asohav/shared';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
 import shared from './adminShared.module.css';
 import styles from './PlayDataAdminView.module.css';
+import { Timestamp } from '../../components/Timestamp.js';
 
 /** Content-admin-only campaign deletion — cascades characters, sheets, memberships, party, bonds,
  * and invites (see supabase/migrations/20260802163411_init.sql). Distinct from a GM archiving their own
@@ -20,7 +21,7 @@ export function CampaignsAdminView({ campaigns, onDelete }: { campaigns: AdminCa
       await onDelete(pending.Id);
       setPending(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not delete that campaign.');
+      setError(err instanceof Error ? err.message : "Couldn't delete that campaign. Try again.");
     } finally {
       setBusy(false);
     }
@@ -39,7 +40,7 @@ export function CampaignsAdminView({ campaigns, onDelete }: { campaigns: AdminCa
             <div className={styles.identity}>
               <span className={styles.name}>{c.Name}</span>
               <span className={styles.meta}>
-                GM: {c.GmName} &middot; {c.MemberCount} member{c.MemberCount === 1 ? '' : 's'} &middot; created {new Date(c.CreatedAt).toLocaleDateString()}
+                GM: {c.GmName} &middot; {c.MemberCount} member{c.MemberCount === 1 ? '' : 's'} &middot; created <Timestamp value={c.CreatedAt} mode="date" />
               </span>
             </div>
             <button className={`tap-inline ${styles.deleteButton}`} onClick={() => setPending(c)}>

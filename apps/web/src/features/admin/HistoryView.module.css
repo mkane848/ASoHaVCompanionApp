@@ -91,8 +91,6 @@
   }
 
   .empty {
-    font-size: var(--fs-body);
-    color: var(--ink-text-faint);
-    font-style: italic;
+    composes: empty from '../../styles/typography.module.css';
   }
 }

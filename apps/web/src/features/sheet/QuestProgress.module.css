@@ -31,15 +31,9 @@
   }
 
   .readyBadge {
-    display: block;
+    composes: callout from global;
     width: 100%;
     margin: var(--sp-2) 0 0;
-    padding: var(--sp-2) var(--sp-3);
-    background: var(--gold-tint);
-    border: 1px solid var(--gold-line);
-    border-radius: 8px;
-    color: var(--gold-dark);
-    font-size: var(--fs-meta);
     text-align: center;
   }
 

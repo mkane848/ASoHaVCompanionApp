@@ -62,9 +62,7 @@
   }
 
   .empty {
-    font-size: var(--fs-meta);
-    color: var(--ink-text-faint);
-    font-style: italic;
+    composes: empty from '../../styles/typography.module.css';
   }
 
   @media (pointer: coarse), (any-pointer: coarse) {

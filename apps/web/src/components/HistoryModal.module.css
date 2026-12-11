@@ -31,11 +31,9 @@
   }
 
   .empty {
+    composes: empty from '../styles/typography.module.css';
     margin: 0;
-    padding: 8px 0 16px;
-    font-size: var(--fs-meta);
-    font-style: italic;
-    color: var(--ink-text-muted);
+    padding: var(--sp-2) 0 var(--sp-4);
   }
 
   .footer {

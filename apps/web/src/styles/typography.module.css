@@ -29,6 +29,20 @@
     color: var(--gold-dark);
   }
 
+  /* "Nothing here yet" (0.91.0, #234). One look per surface: inside a panel, modal or drawer,
+     and on the page background. A call site composes it and may add only its own margin. */
+  .empty {
+    font-size: var(--fs-meta);
+    font-style: italic;
+    color: var(--ink-text-muted);
+  }
+
+  .emptyOnGround {
+    composes: empty;
+    font-size: var(--fs-body);
+    color: var(--ink-on-ground-muted);
+  }
+
   /* Explanatory prose under a heading or label. Not `.prose` (layout.css), which is a width cap
      applied per call site; this is the type role. */
   .hint {

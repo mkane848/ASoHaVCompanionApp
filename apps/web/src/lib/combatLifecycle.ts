@@ -21,11 +21,11 @@ export function useCombatLifecycle(campaignId: string | undefined) {
     start: (options: { combatGoal: string; initiatedByHeroes: boolean; sharedGoal: boolean; illPreparedOrOffBalance: boolean }) =>
       guarded(async () => {
         if (campaignId) replaceEncounter(qc, campaignId, (await api.combat.start(campaignId, options)).encounter);
-      }, "Couldn't start Combat — try again."),
+      }, "Couldn't start Combat. Try again."),
     end: (encounterId: string) =>
       guarded(async () => {
         if (campaignId) replaceEncounter(qc, campaignId, (await api.combat.end(campaignId, encounterId)).encounter);
-      }, "Couldn't end Combat — try again."),
+      }, "Couldn't end Combat. Try again."),
   };
 }
 
@@ -52,7 +52,7 @@ export function useResolveOffer(campaignId: string | undefined) {
       );
       return out.outcome;
     } catch (err) {
-      showToast(describeError(err, "Couldn't resolve the Strain — try again."));
+      showToast(describeError(err, "Couldn't resolve the Strain. Try again."));
       // Whatever happened, show what the server now holds (the offer may already be gone).
       void qc.invalidateQueries({ queryKey: ['bootstrap', campaignId] });
       return null;

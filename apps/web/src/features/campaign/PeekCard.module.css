@@ -149,15 +149,7 @@
   }
 
   .crumbleBadge {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-size: var(--fs-label);
-    font-weight: 700;
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--panel);
-    background: var(--danger);
-    padding: 2px 8px;
+    composes: badgeDanger from '../../styles/badge.module.css';
   }
 
   .statuses {

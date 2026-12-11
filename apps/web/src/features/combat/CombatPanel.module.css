@@ -8,10 +8,8 @@
   }
 
   .emptyText {
-    font-size: var(--fs-body);
-    color: var(--ink-on-ground-muted);
-    font-style: italic;
-    margin: 0 0 16px;
+    composes: emptyOnGround from '../../styles/typography.module.css';
+    margin: 0 0 var(--sp-4);
   }
 
   /* The start form sits on a .surface (0.87.0, #232): its checkbox rows and placeholder are

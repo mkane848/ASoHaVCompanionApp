@@ -50,8 +50,6 @@
   }
 
   .empty {
-    font-style: italic;
-    color: var(--ink-text-faint);
-    font-size: var(--fs-meta);
+    composes: empty from '../../styles/typography.module.css';
   }
 }

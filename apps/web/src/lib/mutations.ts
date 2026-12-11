@@ -103,7 +103,7 @@ export function useCommitSheet(campaignId: string | undefined, characterId: stri
     get: (boot) => boot.mySheet,
     set: (boot, mySheet) => ({ ...boot, mySheet }),
     save: async (cid, sheet, expected) => (await api.sheet.save(cid, characterId as string, sheet, expected)).sheet,
-    errorMessage: "Couldn't save your sheet — try again.",
+    errorMessage: "Couldn't save your sheet. Try again.",
   });
   return (mutator: (draft: CharacterSheet) => void) => {
     if (!characterId) return;
@@ -117,7 +117,7 @@ export function useCommitParty(campaignId: string | undefined) {
     get: (boot) => boot.party,
     set: (boot, party) => ({ ...boot, party }),
     save: async (cid, party, expected) => (await api.party.save(cid, party, expected)).party,
-    errorMessage: "Couldn't save the party — try again.",
+    errorMessage: "Couldn't save the party. Try again.",
   });
 }
 
@@ -128,7 +128,7 @@ export function useCommitWorld(campaignId: string | undefined) {
     get: (boot) => boot.world,
     set: (boot, world) => ({ ...boot, world }),
     save: async (cid, world, expected) => (await api.world.save(cid, world, expected)).world,
-    errorMessage: "Couldn't save the world — try again.",
+    errorMessage: "Couldn't save the world. Try again.",
   });
 }
 
@@ -158,7 +158,7 @@ export function useBondActions(campaignId: string | undefined) {
       const { bond } = await tracked(call(campaignId));
       replaceBond(qc, campaignId, bond);
     } catch (err) {
-      showToast(describeError(err, "Couldn't update the Bond — try again."));
+      showToast(describeError(err, "Couldn't update the Bond. Try again."));
       throw err;
     }
   }
@@ -178,7 +178,7 @@ export function useCommitEncounter(campaignId: string | undefined) {
     get: (boot) => boot.encounter,
     set: (boot, encounter) => ({ ...boot, encounter }),
     save: async (cid, encounter, expected) => (await api.combat.save(cid, encounter, expected)).encounter,
-    errorMessage: "Couldn't save the Encounter — try again.",
+    errorMessage: "Couldn't save the Encounter. Try again.",
   });
 }
 
@@ -208,7 +208,7 @@ export function useClockActions(campaignId: string | undefined) {
     create: (title: string, kind: ClockKind, segments?: number) =>
       guarded(async () => {
         if (campaignId) replaceClock(qc, campaignId, (await tracked(api.clocks.create(campaignId, title, kind, segments))).clock);
-      }, "Couldn't create the Clock — try again."),
+      }, "Couldn't create the Clock. Try again."),
     /** Writes the new Clock into the cache at once, so a second tap before the first answers builds
      *  on it rather than on the stale prop (two "+1" taps used to send the same value twice and
      *  lose a tick); the server's copy replaces it when the newest save answers, and a failed
@@ -237,7 +237,7 @@ export function useClockActions(campaignId: string | undefined) {
             if (isStaleDocumentError(err)) stale = true;
             throw err;
           }
-        }, "Couldn't save the Clock — try again.");
+        }, "Couldn't save the Clock. Try again.");
         if (stale) {
           const fresh = (await api.campaign.bootstrap(cid).catch(() => null))?.clocks.find((c) => c.Id === clock.Id);
           if (fresh) {
@@ -258,7 +258,7 @@ export function useClockActions(campaignId: string | undefined) {
         if (!campaignId) return;
         await tracked(api.clocks.remove(campaignId, clockId));
         qc.setQueryData<CampaignBootstrap>(['bootstrap', campaignId], (old) => (old ? { ...old, clocks: old.clocks.filter((c) => c.Id !== clockId) } : old));
-      }, "Couldn't remove the Clock — try again."),
+      }, "Couldn't remove the Clock. Try again."),
   };
 }
 
@@ -331,7 +331,7 @@ export function useDeathActions(campaignId: string | undefined) {
       void qc.invalidateQueries({ queryKey: ['bootstrap', campaignId] });
       return true;
     } catch (err) {
-      showToast(describeError(err, "Couldn't record that — try again."));
+      showToast(describeError(err, "Couldn't record that. Try again."));
       return false;
     }
   }

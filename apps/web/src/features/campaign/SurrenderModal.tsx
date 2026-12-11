@@ -32,7 +32,7 @@ export function SurrenderModal({ campaignId, drama, onClose }: { campaignId: str
       // The entry is in the Combat log or Party history; refetch so both views show it.
       void qc.invalidateQueries({ queryKey: ['bootstrap', campaignId] });
     } catch (err) {
-      showToast(err instanceof Error && err.message ? err.message : "Couldn't record that — try again.");
+      showToast(err instanceof Error && err.message ? err.message : "Couldn't record that. Try again.");
     } finally {
       setBusy(false);
     }

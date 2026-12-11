@@ -53,7 +53,7 @@ export function PeekSheetModal({
     setClearing(true);
     setClearError(null);
     api.sheet.clearDying(boot.campaign.Id, character.Id)
-      .catch((e: unknown) => setClearError(e instanceof Error ? e.message : 'Could not clear Dying.'))
+      .catch((e: unknown) => setClearError(e instanceof Error ? e.message : "Couldn't clear Dying. Try again."))
       .finally(() => setClearing(false));
   }
   const motifs = sheet.Motifs.map((m) => m.Name).filter(Boolean).join(' · ');

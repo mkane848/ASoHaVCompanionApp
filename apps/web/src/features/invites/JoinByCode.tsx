@@ -38,7 +38,7 @@ export function JoinByCode() {
       setCode('');
       await afterJoin(membership.CampaignId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not join with that code.');
+      setError(err instanceof Error ? err.message : "Couldn't join with that code. Try again.");
     } finally {
       setJoining(false);
     }

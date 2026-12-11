@@ -81,12 +81,7 @@
   }
 
   .badge {
-    font-size: var(--fs-label);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    padding: 1px 6px;
-    border: 1px solid var(--gold-line);
-    color: var(--gold-dark);
+    composes: badgeGold from '../../styles/badge.module.css';
   }
 
   .nodeEffect {

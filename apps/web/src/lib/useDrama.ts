@@ -23,7 +23,7 @@ export function useDrama(campaignId?: string) {
       const { party } = await api.party.drama(cid, { Action: action, Note: note });
       qc.setQueryData<CampaignBootstrap>(['bootstrap', cid], (old) => (old ? { ...old, party: party as Party } : old));
     } catch (err) {
-      showToast(err instanceof Error && err.message ? err.message : "Couldn't update Drama — try again.");
+      showToast(err instanceof Error && err.message ? err.message : "Couldn't update Drama. Try again.");
     }
   }
 

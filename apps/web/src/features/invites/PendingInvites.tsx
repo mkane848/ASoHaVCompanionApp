@@ -36,7 +36,7 @@ export function PendingInvites() {
       const { membership } = await api.invites.redeem(invite.Id);
       await afterJoin(membership.CampaignId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not accept that invite.');
+      setError(err instanceof Error ? err.message : "Couldn't accept that invite. Try again.");
     } finally {
       clearBusy(invite.Id);
     }
@@ -49,7 +49,7 @@ export function PendingInvites() {
       await api.invites.decline(invite.Id);
       await qc.invalidateQueries({ queryKey: ['invites', 'mine'] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not decline that invite.');
+      setError(err instanceof Error ? err.message : "Couldn't decline that invite. Try again.");
     } finally {
       clearBusy(invite.Id);
     }

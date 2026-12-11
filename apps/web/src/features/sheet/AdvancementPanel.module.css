@@ -108,15 +108,9 @@
   /* Same gold-tint/gold-line pair as MotifPanel's readyBadge. A reminder only since V0.7: the advance
      itself is a step of Make Camp, so this is no longer a button. */
   .readyBadge {
-    display: block;
+    composes: callout from global;
     width: 100%;
-    margin: 8px 0 0;
-    padding: 8px 12px;
-    background: var(--gold-tint);
-    border: 1px solid var(--gold-line);
-    border-radius: 8px;
-    color: var(--gold-dark);
-    font-size: var(--fs-meta);
+    margin: var(--sp-2) 0 0;
     text-align: center;
   }
 
