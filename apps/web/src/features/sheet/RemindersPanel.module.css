@@ -46,11 +46,6 @@
     color: var(--ink-text-faint);
   }
 
-  .remove {
-    composes: btnSecondary from '../../styles/buttons.module.css';
-    font-size: var(--fs-meta);
-  }
-
   /* Wraps: the two text fields take a full row each on a phone and share one at wider widths. */
   .form {
     display: flex;

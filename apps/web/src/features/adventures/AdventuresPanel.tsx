@@ -4,7 +4,6 @@ import { ADVENTURE_TYPES, canEditGmContent, currentCountdownStep, newId, SUGGEST
 import { useAdventureActions } from '../../lib/mutations.js';
 import { useLibraryWithGmContent } from '../../lib/useGmContent.js';
 import { useMe } from '../../lib/useMe.js';
-import { ConfirmModal } from '../../components/ConfirmModal.js';
 import { CheckboxRow } from '../../components/form/CheckboxRow.js';
 import { Field } from '../../components/form/Field.js';
 import { ProseField } from '../../components/form/ProseField.js';
@@ -12,6 +11,7 @@ import { Select } from '../../components/form/Select.js';
 import { SectionHead } from '../../components/SectionHead.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import { gmContentLabel, readOnlyExplanation, unresolvedIds, type GmEntry } from './gmContentUi.js';
+import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './AdventuresPanel.module.css';
 
 // The authoring form pulls in Content Admin's whole field editor (stat-block editor included), which
@@ -93,9 +93,12 @@ function SecretRow({
         <button type="button" className={`tap-inline ${styles.secretToggle}`} disabled={readOnly} onClick={() => onSave({ ...secret, Revealed: !secret.Revealed })}>
           {secret.Revealed ? 'Revealed' : 'Reveal'}
         </button>
-        <button type="button" className={`tap-inline ${styles.secretRemove}`} disabled={readOnly} onClick={onRemove} aria-label="Remove Secret">
-          &times;
-        </button>
+        <RemoveButton
+          label="Remove Secret"
+          disabled={readOnly}
+          onRemove={onRemove}
+          confirm={secret.Text.trim() ? { title: 'Remove this Secret?', body: `"${secret.Text.trim()}" will be removed from this Adventure.` } : null}
+        />
       </div>
     </div>
   );
@@ -116,7 +119,6 @@ function AdventureCard({
   onSave: (a: Adventure) => void;
   onRemove: () => void;
 }) {
-  const [confirmingRemove, setConfirmingRemove] = useState(false);
   // Which authoring form is open: a new entry of a kind, or an existing one being edited.
   const [authoring, setAuthoring] = useState<{ kind: GmContentKind; entry?: GmEntry } | null>(null);
   // A Concluded Adventure locks its own fields, same treatment a Resolved Clock already gets
@@ -196,9 +198,11 @@ function AdventureCard({
         <h2 className={styles.title}>{adventure.Concept || 'Untitled Adventure'}</h2>
         {typeDef && <span className={styles.badge}>{typeDef.label}</span>}
         {adventure.Status === 'Concluded' && <span className={styles.concludedBadge}>Concluded</span>}
-        <button className={`tap-inline ${styles.removeButton}`} onClick={() => setConfirmingRemove(true)} aria-label={`Remove ${adventure.Concept || 'this Adventure'}`}>
-          &times;
-        </button>
+        <RemoveButton
+          label={`Remove ${adventure.Concept || 'this Adventure'}`}
+          onRemove={onRemove}
+          confirm={{ title: 'Remove this Adventure?', body: `${adventure.Concept || 'This Adventure'} will be removed. This can't be undone from here.` }}
+        />
       </div>
 
       <div className={styles.field}>
@@ -404,15 +408,6 @@ function AdventureCard({
         </Suspense>
       )}
 
-      {confirmingRemove && (
-        <ConfirmModal
-          title="Remove this Adventure?"
-          body={`${adventure.Concept || 'This Adventure'} will be removed. This can't be undone from here.`}
-          confirmLabel="Remove"
-          onConfirm={() => { onRemove(); setConfirmingRemove(false); }}
-          onCancel={() => setConfirmingRemove(false)}
-        />
-      )}
     </div>
   );
 }

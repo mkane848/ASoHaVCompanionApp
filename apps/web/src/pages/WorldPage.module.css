@@ -1,11 +1,4 @@
 @layer components {
-  /* Same shape as AdventuresPage.module.css — renders straight on the page background, no card
-     behind it, so --ink-on-ground throughout. */
-  .loading {
-    padding: 20px;
-    color: var(--ink-on-ground);
-  }
-
   /* page-shell (1280px), not page-shell-form — this is a multi-section collaborative working
      surface (CATS plus six map-build sections), the same reasoning Adventure Prep's own page
      width uses. */

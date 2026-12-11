@@ -5,6 +5,7 @@ import { useLibrary } from '../lib/useLibrary.js';
 import { CombatPanel } from '../features/combat/CombatPanel.js';
 import styles from './CombatPage.module.css';
 import { LoadFailed } from '../components/LoadFailedLazy.js';
+import { Loading } from '../components/Loading.js';
 
 /** Thin route wrapper around CombatPanel (0.23.0) — kept as a working deep link
  *  (/c/:campaignId/combat) even though Combat now also renders inline on CampaignPage, since
@@ -20,7 +21,7 @@ export default function CombatPage({ me }: { me: MeResponse }) {
     return <LoadFailed what="this campaign" onRetry={() => { void refetch(); void refetchLibrary(); }} />;
   }
   if (isLoading || libLoading || !boot || !library || !campaignId) {
-    return <div className={styles.loading}>Loading…</div>;
+    return <Loading />;
   }
 
   return (

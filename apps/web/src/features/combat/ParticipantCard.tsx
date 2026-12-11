@@ -4,6 +4,7 @@ import { ConfirmModal } from '../../components/ConfirmModal.js';
 import { StatusBoxes } from '../sheet/StatusBoxes.js';
 import { AidTagMenu } from '../roll/AidTagMenu.js';
 import { DisabledHint } from '../../components/DisabledHint.js';
+import { Stepper } from '../../components/Stepper.js';
 import styles from './ParticipantCard.module.css';
 
 /** The name/badges/Range/AP/status-badges/remove-confirm chrome every participant card shares,
@@ -99,17 +100,16 @@ function ParticipantCardShell({
           </button>
         </div>
         <div className={styles.apRow}>
-          <span className={styles.apLabel}>AP {ap}/{maxActionPoints(participant)}</span>
-          {canControl && (
-            <>
-              <button className={`tap-inline ${styles.rangeButton}`} disabled={ap <= 0} aria-label={`Decrease Action Points for ${participant.Name}`} onClick={() => onSetAP(Math.max(0, ap - 1))}>
-                &minus;
-              </button>
-              <button className={`tap-inline ${styles.rangeButton}`} disabled={ap >= maxActionPoints(participant)} aria-label={`Increase Action Points for ${participant.Name}`} onClick={() => onSetAP(Math.min(maxActionPoints(participant), ap + 1))}>
-                &#43;
-              </button>
-            </>
-          )}
+          <span className={styles.apLabel}>AP</span>
+          <Stepper
+            label={`Action Points for ${participant.Name}`}
+            value={ap}
+            max={maxActionPoints(participant)}
+            onChange={onSetAP}
+            display={`${ap}/${maxActionPoints(participant)}`}
+            readOnly={!canControl}
+            compact
+          />
         </div>
       </div>
       {(participant.Kind === 'PC' || (canControl && onToggleImmobilized)) && (
@@ -578,47 +578,15 @@ export function EnemyCard({
             Attack
           </button>
           {isMinionGroup && (
-            <div className={styles.minionStepper}>
-              <button
-                type="button"
-                className={`tap-inline ${styles.rangeButton}`}
-                disabled={minionCount <= 0}
-                onClick={() => onSetMinionCount(Math.max(0, minionCount - 1))}
-                aria-label="Decrease minion count"
-              >
-                &minus;
-              </button>
-              <span className={styles.minionCount}>{minionCount}</span>
-              <button
-                type="button"
-                className={`tap-inline ${styles.rangeButton}`}
-                onClick={() => onSetMinionCount(minionCount + 1)}
-                aria-label="Increase minion count"
-              >
-                &#43;
-              </button>
+            <div className={styles.counter}>
+              <span className={styles.apLabel}>Minions</span>
+              <Stepper label="minion count" value={minionCount} onChange={onSetMinionCount} compact />
             </div>
           )}
           {gambitCharges > 0 && (
-            <div className={styles.gambitStepper}>
-              <button
-                type="button"
-                className={`tap-inline ${styles.rangeButton}`}
-                disabled={gambitCharges <= 0}
-                onClick={() => onSetGambitCharges(Math.max(0, gambitCharges - 1))}
-                aria-label="Decrease gambit charges"
-              >
-                &minus;
-              </button>
-              <span className={styles.gambitLabel}>Gambit {gambitCharges}</span>
-              <button
-                type="button"
-                className={`tap-inline ${styles.rangeButton}`}
-                onClick={() => onSetGambitCharges(gambitCharges + 1)}
-                aria-label="Increase gambit charges"
-              >
-                &#43;
-              </button>
+            <div className={styles.counter}>
+              <span className={styles.apLabel}>Gambit</span>
+              <Stepper label="gambit charges" value={gambitCharges} onChange={onSetGambitCharges} compact />
             </div>
           )}
           {onToggleImmobilized && (

@@ -5,6 +5,7 @@ import { useLibrary } from '../lib/useLibrary.js';
 import { PrintGmReference } from '../features/print/PrintGmReference.js';
 // The toolbar, message and paper styles are the character sheet's, not a copy of them.
 import styles from './PrintSheetPage.module.css';
+import { Loading } from '../components/Loading.js';
 
 /**
  * `/c/:campaignId/gm-reference/print` — the GM Reference laid out for paper, read-only.
@@ -87,7 +88,7 @@ export default function PrintGmReferencePage() {
 
   let body;
   if (bootLoading || libLoading || (!library && !isError)) {
-    body = <p className={styles.message}>Loading…</p>;
+    body = <Loading className={styles.message} />;
   } else if (isError && !boot) {
     body = <p className={styles.message}>Couldn&rsquo;t load this campaign.</p>;
   } else if (!isGM || !boot || !library) {

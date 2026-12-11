@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CharacterSheet, ReminderKind } from '@asohav/shared';
 import { newId } from '@asohav/shared';
 import { Panel, PanelHeader, sheetWriter, type SheetWriteProps } from './Panel.js';
+import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './RemindersPanel.module.css';
 
 const VALUE_CHOICES = [3, 2, 1, -1, -2, -3];
@@ -68,9 +69,11 @@ export function RemindersPanel(props: { sheet: CharacterSheet } & SheetWriteProp
                 </span>
               </span>
               {!readOnly && (
-                <button type="button" className={`tap-inline ${styles.remove}`} onClick={() => remove(r.Id)} aria-label={`Remove reminder: ${r.Text}`}>
-                  Remove
-                </button>
+                <RemoveButton
+                  label={`Remove reminder: ${r.Text}`}
+                  onRemove={() => remove(r.Id)}
+                  confirm={r.Text.trim() ? { title: 'Remove this Reminder?', body: `"${r.Text.trim()}" will be removed from this sheet.` } : null}
+                />
               )}
             </li>
           ))}

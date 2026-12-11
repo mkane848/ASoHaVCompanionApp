@@ -30,7 +30,17 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
-## [0.88.0] — 2026-12-11T21:00:00Z
+## [0.89.0] — 2026-12-11T20:05:00Z
+
+**One counter, one ×, one loading message, and removing what a player wrote always asks first.** MINOR: three shared components and a behaviour change. No migration, no seed change. Third of five PRs from the UI consistency review (tracking #242); fixes #236, #238 and #239.
+
+- **`Stepper`** (`components/Stepper.tsx`): the − value + counter for Wealth, Treasure, Temporary Strain, a combatant's AP, a Minion group's count, Gambit charges and Work Together's other Flaw Tags. Before, each was hand-built with its own size, border and labels. Now every one names its buttons "Decrease/Increase {label}", stops at its limits and announces the new value. TrackStepper (Potential, Act Breaks, Forsakes) keeps its dots and uses the same button style.
+- **`RemoveButton`** (`components/RemoveButton.tsx`): one 44×44 ×. **Removing anything a player wrote now asks first** (owner decision). That is new for a World region, place or connector, a Secret, a Clock Development, a Reminder, a Camp Asset and a wildcard item; Statuses, Scars, Clocks and Adventures already asked and now use the same component. A row that is still empty goes at once. Reminders and Scars show the × instead of a "Remove" text button.
+- **`Loading`** (`components/Loading.tsx`): the only "Loading…", replacing 19 hand-styled ones and ten CSS rules. It is a `role="status"` in the on-ground ink, so a wait is announced, and it reads correctly in Notice Board (the sheet's lazy Party Playbook panel used panel ink on the page).
+- **Tests:** jsdom tests for all three, and a behaviour check that a written World region asks before it goes.
+- **Bundle:** first-load JS is 219.76 kB gzip of the 220.00 kB budget.
+
+## [0.88.0] — 2026-12-11T18:15:00Z
 
 **One choice control, and one way to write a roll tier.** MINOR: a new shared component and visible label changes. No migration, no seed change. Second of five PRs from the UI consistency review (tracking #242); fixes #237 and #235.
 
@@ -41,7 +51,7 @@ worse than leaving it alone.
 - **Tests:** jsdom tests for `ChoiceGroup` and `TierChoiceRow`, and two behaviour checks (the Recuperate tier is `aria-checked` after a tap; Content Admin marks the current section).
 - **Bundle:** `MakeCampModal` is now lazy-loaded to pay for the shared component; first-load JS is 219.35 kB gzip of the 220.00 kB budget.
 
-## [0.87.0] — 2026-12-11T19:00:00Z
+## [0.87.0] — 2026-12-11T17:50:00Z
 
 **Every screen readable in both appearances, held by a rendered contrast check in CI.** MINOR: a new CI step and visible colour changes. No migration, no seed change. The first of five PRs from the UI consistency review (tracking #242); fixes #232 and #233, closes #145.
 

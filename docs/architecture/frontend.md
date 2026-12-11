@@ -57,6 +57,12 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   never write the tier labels by hand. A row that can return to "none" (a filter, a toggled tag)
   uses buttons with `aria-pressed`; navigation uses `aria-current`; a row whose buttons act at once
   is plain buttons, never a radio group.
+- **A − value + counter is a `Stepper`; a × is a `RemoveButton`; a wait is `Loading`
+  (`components/`, `0.89.0`).** `Stepper` names its buttons "Decrease/Increase {label}", stops at
+  `min`/`max` and announces the value. `RemoveButton` requires a `confirm`: **removing anything a
+  player wrote asks first** (owner rule, #238); pass `null` only for something nobody typed or a row
+  that is still empty. `Loading` (`page`, `section`, `inline`) is the only "Loading…", a
+  `role="status"` in on-ground ink; `LoadFailed` is its failure counterpart.
 - **Short player-authored text is tap-to-edit, never a permanently-live input** — `InlineEdit`
   (`apps/web/src/components/`), and `TagList` for a list of them. This is not only a visual
   preference: the responsive smoke test requires every `button, a, input, select, textarea` to hold

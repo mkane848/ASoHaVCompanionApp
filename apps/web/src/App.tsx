@@ -7,7 +7,7 @@ import CharacterSheetPage from './pages/CharacterSheetPage.js';
 import CampaignPage from './pages/CampaignPage.js';
 import AppShell from './components/AppShell.js';
 import { ErrorBoundary } from './components/ErrorBoundary.js';
-import styles from './App.module.css';
+import { Loading } from './components/Loading.js';
 
 // Split out of the main bundle: Combat is only relevant mid-session, Content Admin's
 // schema-driven CRUD (library editing, changelog, user/campaign management) is designer/admin-only,
@@ -48,9 +48,7 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className={styles.loading}>
-        Loading…
-      </div>
+      <Loading variant="page" />
     );
   }
 
@@ -76,7 +74,7 @@ export default function App() {
           out) on screen; around Suspense, so a lazy route whose chunk fails to load lands here
           too rather than blanking the page. See ErrorBoundary.tsx. */}
       <ErrorBoundary resetKey={location.pathname}>
-        <Suspense fallback={<div className={styles.routeLoading}>Loading…</div>}>
+        <Suspense fallback={<Loading />}>
           <Routes>
             {restoredInvite && <Route path="/" element={<Navigate to={`/?invite=${encodeURIComponent(restoredInvite)}`} replace />} />}
             <Route path="/" element={<HomePage me={data} />} />

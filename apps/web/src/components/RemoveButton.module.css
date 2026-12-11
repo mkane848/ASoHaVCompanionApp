@@ -1,0 +1,24 @@
+@layer components {
+  /* 44×44 everywhere, not only on a touch screen: an × is a small glyph, and the hit area is
+     what makes it findable with a mouse too. */
+  .remove {
+    flex: none;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--ink-text-faint);
+    font-size: var(--fs-title);
+    line-height: 1;
+  }
+
+  .remove:hover:not(:disabled) {
+    color: var(--danger);
+  }
+
+  .remove:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}

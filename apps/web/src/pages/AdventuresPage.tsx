@@ -4,6 +4,7 @@ import { useBootstrap } from '../lib/useBootstrap.js';
 import { useLibrary } from '../lib/useLibrary.js';
 import { AdventuresPanel } from '../features/adventures/AdventuresPanel.js';
 import styles from './AdventuresPage.module.css';
+import { Loading } from '../components/Loading.js';
 
 const GmReferenceDrawer = lazy(() => import('../features/gm/GmReferenceDrawer.js').then((m) => ({ default: m.GmReferenceDrawer })));
 
@@ -23,7 +24,7 @@ export default function AdventuresPage() {
   const [gmReferenceOpen, setGmReferenceOpen] = useState(false);
 
   if (isLoading || libLoading || !boot || !library || !campaignId) {
-    return <div className={styles.loading}>Loading…</div>;
+    return <Loading />;
   }
 
   if (boot.membership.Role !== 'GM') {

@@ -6,6 +6,7 @@ import { isPartyTagUsed } from '@asohav/shared';
 import { Panel, PanelHeader } from './Panel.js';
 import { GlossaryText } from '../../components/GlossaryText.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
+import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './PartyPlaybookPanel.module.css';
 import typography from '../../styles/typography.module.css';
 
@@ -114,7 +115,11 @@ export function PartyPlaybookPanel({ party, library, commitParty }: { party: Par
             <div className={styles.campAssetHead}>
               <span className={styles.campAssetName}>{a.Name}</span>
               <span className={styles.campAssetTier}>Tier {a.Tier}</span>
-              <button type="button" className={`tap-inline ${styles.removeAsset}`} onClick={() => removeCampAsset(a.Id)} aria-label={`Remove ${a.Name}`}>&times;</button>
+              <RemoveButton
+                label={`Remove ${a.Name}`}
+                onRemove={() => removeCampAsset(a.Id)}
+                confirm={{ title: 'Remove this Camp Asset?', body: `${a.Name || 'This Camp Asset'} will be removed from the Party for everyone.` }}
+              />
             </div>
             {a.Effect && <div className={styles.campAssetEffect}><GlossaryText text={a.Effect} matcher={matcher} /></div>}
           </div>

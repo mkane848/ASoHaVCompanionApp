@@ -20,6 +20,7 @@ import { DataView } from '../features/admin/DataView.js';
 import { UsersView } from '../features/admin/UsersView.js';
 import { CampaignsAdminView } from '../features/admin/CampaignsAdminView.js';
 import { CharactersAdminView } from '../features/admin/CharactersAdminView.js';
+import { Loading } from '../components/Loading.js';
 
 const DebugView = lazy(() => import('../features/admin/DebugView.js').then((m) => ({ default: m.DebugView })));
 
@@ -106,7 +107,7 @@ export default function AdminPanelPage({ me }: { me: MeResponse }) {
   });
 
   if (!me.user.IsAdmin) return <div className={styles.message}>Content admin access required.</div>;
-  if (isLoading || !library) return <div className={styles.message}>Loading…</div>;
+  if (isLoading || !library) return <Loading />;
 
   /* Every library mutation that doesn't need its own result goes through here. Before 0.51.0
      these were bare `.then()` chains, so a failed settings save or reset surfaced only as an

@@ -116,16 +116,6 @@
   }
 
 
-  .removeAsset {
-    flex: none;
-    background: transparent;
-    border: none;
-    color: var(--ink-text-faint);
-    font-size: var(--fs-title);
-    line-height: 1;
-    padding: 0 2px;
-  }
-
   /* "+ Camp Asset" is the last hand-rolled add affordance on the sheet — Camp Assets are richer
      than a tag (name, tier, effect, an optional library link) so they open a modal rather than an
      inline editor, which is why this one isn't a TagList. It matches TagList's own add button

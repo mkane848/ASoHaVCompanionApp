@@ -2251,4 +2251,11 @@ these rather than burying them:
     - **A tier row that acts at once is not a radio group.** In a radio group the arrow keys choose, so a row where choosing applies a result (Camp Actions' Project Clock, Downtime's Pursue, a Clock roll, a Move's result) would fire on every arrow key. `TierChoiceRow` without a `chosen` value renders plain buttons in the same look.
     - **`6−` with a true minus** (owner decision 2026-12-11), though the ruleset mostly writes `6-`; it sits beside the en dash of `7–9`. Rules prose keeps "On a miss".
     - **The Dying choice's three cards stay as they are:** stacked, left-aligned cards with a blurb, already announced with `aria-pressed`. Folding them into `ChoiceGroup` would need a second layout.
+101. **One counter, one ×, one loading message (`0.89.0`, GitHub #236/#238/#239).** Calls made:
+    - **Removing player-written text always asks** (owner decision 2026-12-11), including the Clock Development, Secret, Reminder, wildcard item, World entry and Camp Asset rows that removed on one tap. An entry that is still empty goes at once: there is nothing to lose, and a dialog for a blank row only slows a correction. Camp Assets always ask, since the Party loses the Asset's tier and effect even when its name is short.
+    - **`confirm` is a required prop,** so a new × cannot forget to decide; `null` is the explicit "nothing to lose" answer.
+    - **The × is 44×44 with a mouse too,** unlike the 32px Stepper buttons: an × is a small glyph and its hit area is what makes it findable. Stepper buttons are 32px with a mouse and 44px on a touch screen (`tap-inline`), as the combat card's controls were.
+    - **Reminders and Scars lose their "Remove" text button for the ×,** so every removal looks the same.
+    - **TrackStepper keeps its dots** (Potential, Act Breaks, Forsakes): the dots show a track's length, which a number cannot. It composes Stepper's button style.
+    - **Loading has no spinner.** Every wait is short; a spinner adds motion for no information.
 

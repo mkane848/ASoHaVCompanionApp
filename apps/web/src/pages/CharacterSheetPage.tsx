@@ -37,6 +37,7 @@ import { MovesDrawer } from '../features/sheet/MovesDrawer.js';
 import { GlossaryDrawer } from '../components/GlossaryDrawer.js';
 import { useGlossaryUiStore } from '../store/glossaryUiStore.js';
 import { ConfirmModal } from '../components/ConfirmModal.js';
+import { Loading } from '../components/Loading.js';
 
 export default function CharacterSheetPage() {
   const { campaignId } = useParams<{ campaignId: string }>();
@@ -73,7 +74,7 @@ export default function CharacterSheetPage() {
   const allCollapsed = PANEL_IDS.every((pid) => collapsedMap[pid]);
 
   if (bootLoading || libLoading || !library) {
-    return <Centered>Loading…</Centered>;
+    return <Loading variant="page" />;
   }
   if (!boot) {
     return <Centered>Couldn't load that campaign.</Centered>;
@@ -221,7 +222,7 @@ export default function CharacterSheetPage() {
           onReject={(bondId, withdrawn) => bondActions.reject(bondId, withdrawn)}
         />
 
-        <Suspense fallback={<div className={styles.panelLoading}>Loading…</div>}>
+        <Suspense fallback={<Loading variant="inline" />}>
           <PartyPlaybookPanel party={party} library={library} commitParty={wrappedCommitParty} />
         </Suspense>
 

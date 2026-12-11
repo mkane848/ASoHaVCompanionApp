@@ -20,18 +20,16 @@
     min-width: 0;
   }
 
+  /* Stepper's buttons (0.89.0, #236), held at 44px with a mouse too: these sit in a dense Motif
+     card where the dots between them give the row its width. */
   .stepperBtn {
-    min-width: var(--tap-min);
-    min-height: var(--tap-min);
-    background: transparent;
-    border: 1px solid var(--ink-28);
-    color: var(--gold-dark);
-    font-size: var(--fs-title);
-    line-height: 1;
+    composes: button from '../../components/Stepper.module.css';
   }
 
-  .stepperBtn:disabled {
-    opacity: 0.35;
+  /* Doubled so the 44px wins over Stepper's 32px whichever stylesheet loads last. */
+  .stepperBtn.stepperBtn {
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
   }
 
   .stepperDots {

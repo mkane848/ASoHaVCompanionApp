@@ -1,0 +1,22 @@
+@layer components {
+  .loading {
+    color: var(--ink-on-ground-muted);
+    font-style: italic;
+  }
+
+  .page {
+    min-height: 60dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--sp-5);
+  }
+
+  .section {
+    padding: var(--sp-5);
+  }
+
+  .inline {
+    padding: var(--sp-2) 0;
+    font-size: var(--fs-body);
+  }
+}

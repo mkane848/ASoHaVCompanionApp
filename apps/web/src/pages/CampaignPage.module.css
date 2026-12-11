@@ -90,13 +90,6 @@
     padding: 22px 20px 70px;
   }
 
-  /* Renders straight on the page background, no card behind it — --ink-on-ground, see
-     tokens.css's comment. */
-  .loading {
-    padding: 20px;
-    color: var(--ink-on-ground);
-  }
-
   /* --gold-tint alone (a ~15%-alpha overlay) assumed a light --ground showing through it, same
      bug class as EncounterView's .offer — see that file's comment. --panel plus an explicit
      --ink text color instead of relying on inherited body color, so it reads correctly under
@@ -130,17 +123,6 @@
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--gold-on-ground); /* sits in a SectionHead on the page (#233) */
-  }
-
-  /* Shared by every lazy-loaded panel's Suspense fallback on this page (Combat, Clocks) — not
-     Combat-specific despite the name history; kept as one class rather than duplicating it per
-     panel. */
-  .panelLoading {
-    padding: 8px 0;
-    font-size: var(--fs-body);
-    /* On the page, not a panel (0.87.0, #232). */
-    color: var(--ink-on-ground-muted);
-    font-style: italic;
   }
 
   /* Shared "nothing here yet" text for Combat and Clocks alike in PlayerView. */

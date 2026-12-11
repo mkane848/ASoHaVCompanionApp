@@ -389,6 +389,24 @@ const TESTS = [
     },
   },
   {
+    // 0.89.0, #238: removing anything a player wrote asks first (owner rule). Before, a World
+    // region went on one tap, with its description and note.
+    name: 'remove: a written World region asks before it goes',
+    route: 'route=/c/cm-1/world&as=ryan&world=1',
+    async run(page) {
+      await mockApi(page, []);
+      const remove = page.getByRole('button', { name: 'Remove The Whispering Wood' });
+      await remove.waitFor({ timeout: 8000 });
+      await remove.click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor({ timeout: 5000 });
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await sleep(200);
+      if (!(await remove.isVisible())) return 'the region was removed although Cancel was chosen';
+      return null;
+    },
+  },
+  {
     // 0.77.1, R-08: a confirmation opened with the destructive button focused, so Enter on open
     // removed the Clock. The safe button must be the one focused.
     name: 'confirm dialog: Cancel is focused when it opens',
