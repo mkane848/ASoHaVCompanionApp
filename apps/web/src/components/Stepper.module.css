@@ -1,8 +1,10 @@
 @layer components {
+  /* --sp-1, not --sp-2: two Steppers sit side by side on the sheet (Wealth, Treasure), and at
+     320px the wider gap pushed one's + into the next one's − hit area. */
   .stepper {
     display: inline-flex;
     align-items: center;
-    gap: var(--sp-2);
+    gap: var(--sp-1);
   }
 
   /* 32px with a mouse, 44px on a touch screen (`tap-inline`). TrackStepper composes this too. */
