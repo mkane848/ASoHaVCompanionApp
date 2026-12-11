@@ -58,4 +58,26 @@ for (const [name, { a, text }] of Object.entries(TOKENS)) {
   if (text && min < 4.5) fail = true;
   console.log(`${name.padEnd(15)} a=${a} min ${min.toFixed(2)}  ${rows.join(' | ')}`);
 }
+
+// Solid-colour text tokens and the surfaces each is meant for (0.87.0, #232/#233). Values mirror
+// tokens.css + appearances.css. Every one is text, so every one is held at >= 4.5.
+const board = (panelHex) => over([0, 0, 0], 0.08, hex(panelHex)); // --board-bg over the panel (Notice Board only)
+const PAIRS = [
+  // [name, appearance, foreground rgb, { surface: background rgb }]
+  ['gold-dark', 'parchment', hex('#7d6127'), { panel: hex('#faf6ec'), 'panel+goldTint': SURF.parchment['panel+goldTint'], ground: hex('#efe8da') }],
+  ['gold-dark', 'noticeboard', hex('#6b5323'), { panel: hex('#ece0c4'), sidebar: hex('#ddcda0'), 'panel+goldTint': SURF.noticeboard['panel+goldTint'], board: board('#ece0c4'), postingBg: hex('#f1e9d4') }],
+  ['gold-on-ground', 'parchment', hex('#7d6127'), { ground: hex('#efe8da') }],
+  ['gold-on-ground', 'noticeboard', hex('#a9863a'), { ground: hex('#241c15') }],
+  ['ink on gold-fill', 'parchment', INK, { 'gold-fill': hex('#ac9052') }],
+  ['ink on gold-fill', 'noticeboard', INK, { 'gold-fill': hex('#b2924e') }],
+  ['ink-on-ground-muted', 'parchment', over(INK, 0.72, hex('#efe8da')), { ground: hex('#efe8da') }],
+  ['ink-on-ground-muted', 'noticeboard', over([244, 239, 226], 0.7, hex('#241c15')), { ground: hex('#241c15') }],
+  ['ink-text-faint', 'noticeboard', over(INK, 0.7, board('#ece0c4')), { board: board('#ece0c4') }],
+];
+for (const [name, ap, fg, surfs] of PAIRS) {
+  const rows = Object.entries(surfs).map(([s, bg]) => [s, ratio(fg, bg)]);
+  const min = Math.min(...rows.map(([, r]) => r));
+  if (min < 4.5) fail = true;
+  console.log(`${`${name} (${ap})`.padEnd(32)} min ${min.toFixed(2)}  ${rows.map(([s, r]) => `${s} ${r.toFixed(2)}`).join(' | ')}`);
+}
 process.exit(fail ? 1 : 0);

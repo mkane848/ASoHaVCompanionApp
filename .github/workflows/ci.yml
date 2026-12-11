@@ -135,6 +135,15 @@ jobs:
         if: matrix.group == 'tablets'
         env:
           BEHAVIOR_APPEARANCE: ${{ matrix.appearance }}
+      # Rendered contrast (0.87.0, #232/#233): every text node and placeholder on every harness
+      # route, at a phone and a desktop width, against the background it is actually drawn on.
+      # scripts/check-contrast.mjs (lint job) checks the colour tokens; this catches a token used
+      # on the wrong surface, which is how Notice Board's Party page went dark-on-dark unnoticed.
+      # On the tablets legs, which are the shortest (about 11 minutes), once per appearance.
+      - run: npm run test:contrast -w @asohav/web
+        if: matrix.group == 'tablets'
+        env:
+          CONTRAST_APPEARANCE: ${{ matrix.appearance }}
       # WebKit: the engine Safari and every iPhone/iPad browser use. The three passes above run in
       # Chromium, which accepts CSS and touch behaviour that Safari renders differently. This is
       # WebKit on Linux with iPhone- and iPad-shaped windows and touch emulation, NOT iOS Safari:

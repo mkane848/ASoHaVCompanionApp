@@ -1,8 +1,7 @@
 @layer components {
   .empty {
     font-size: var(--fs-body);
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
     margin: 8px 0 16px;
   }
@@ -44,8 +43,7 @@
   .formHint {
     margin: 0;
     font-size: var(--fs-meta);
-    color: var(--ink-on-ground);
-    opacity: 0.65;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
   }
 
@@ -66,7 +64,8 @@
     flex: 1 1 200px;
     max-width: 280px;
     border: 1px solid var(--gold-line);
-    background: var(--gold-tint);
+    /* Tint over a panel fill: the Quest Board sits on the page, dark in Notice Board (#232). */
+    background: linear-gradient(var(--gold-tint), var(--gold-tint)), var(--panel);
     padding: 10px 12px;
   }
 
@@ -115,7 +114,7 @@
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     padding: 2px 7px;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     border: 1px solid var(--ink-25);
   }
 
@@ -131,7 +130,7 @@
     min-width: var(--tap-min);
     background: transparent;
     border: none;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     font-size: var(--fs-title);
   }
 
@@ -146,7 +145,7 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     width: 52px;
     flex-shrink: 0;
   }
@@ -221,7 +220,7 @@
     padding: 4px 8px;
     border: 1px solid var(--ink-28);
     background: transparent;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 
   .devToggleOn {
@@ -234,7 +233,7 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin-top: 8px;
   }
 
@@ -298,6 +297,13 @@
   .lightButton.lightButton {
     color: var(--ink-on-ground);
     border-color: var(--ink-on-ground);
+  }
+
+  /* The same button inside a card (+ Add Development, + Secret) sits on the panel, so panel ink:
+     on-ground ink there was light-on-light in Notice Board (1.14:1; 0.87.0, #232). */
+  .card .lightButton.lightButton {
+    color: var(--ink-text-faint);
+    border-color: var(--ink-28);
   }
 
   .spendBox {

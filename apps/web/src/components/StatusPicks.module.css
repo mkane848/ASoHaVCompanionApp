@@ -9,7 +9,7 @@
   .legend,
   .total {
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
   }
 
   /* Severity, name and remove on one row once there is room; stacked on a phone, where a 44px

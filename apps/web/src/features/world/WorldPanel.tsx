@@ -172,66 +172,70 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       <p className={`prose ${styles.hint}`}>
         Concept, Aim, Tone, Subject Matter — a short conversation to set expectations before you start building. Work through them in order.
       </p>
-      <div className={styles.catsGrid}>
-        <Field label="Concept" htmlFor="world-concept">
-          <textarea id="world-concept" className={styles.textarea} defaultValue={world.Concept} disabled={archived} placeholder="What's this game, at a high level?" onBlur={(e) => set('Concept', e.target.value)} />
-        </Field>
-        <Field label="Aim" htmlFor="world-aim">
-          <textarea id="world-aim" className={styles.textarea} defaultValue={world.Aim} disabled={archived} placeholder="What kind of story are you trying to tell?" onBlur={(e) => set('Aim', e.target.value)} />
-        </Field>
-        <Field label="Tone" htmlFor="world-tone">
-          <textarea id="world-tone" className={styles.textarea} defaultValue={world.Tone} disabled={archived} placeholder="Serious vs. silly, action vs. drama…" onBlur={(e) => set('Tone', e.target.value)} />
-        </Field>
-        <Field label="Subject Matter" htmlFor="world-subject-matter">
-          <textarea id="world-subject-matter" className={styles.textarea} defaultValue={world.SubjectMatter} disabled={archived} placeholder="What ideas might come up? Any boundaries?" onBlur={(e) => set('SubjectMatter', e.target.value)} />
-        </Field>
+      <div className={styles.step}>
+        <div className={styles.catsGrid}>
+          <Field label="Concept" htmlFor="world-concept">
+            <textarea id="world-concept" className={styles.textarea} defaultValue={world.Concept} disabled={archived} placeholder="What's this game, at a high level?" onBlur={(e) => set('Concept', e.target.value)} />
+          </Field>
+          <Field label="Aim" htmlFor="world-aim">
+            <textarea id="world-aim" className={styles.textarea} defaultValue={world.Aim} disabled={archived} placeholder="What kind of story are you trying to tell?" onBlur={(e) => set('Aim', e.target.value)} />
+          </Field>
+          <Field label="Tone" htmlFor="world-tone">
+            <textarea id="world-tone" className={styles.textarea} defaultValue={world.Tone} disabled={archived} placeholder="Serious vs. silly, action vs. drama…" onBlur={(e) => set('Tone', e.target.value)} />
+          </Field>
+          <Field label="Subject Matter" htmlFor="world-subject-matter">
+            <textarea id="world-subject-matter" className={styles.textarea} defaultValue={world.SubjectMatter} disabled={archived} placeholder="What ideas might come up? Any boundaries?" onBlur={(e) => set('SubjectMatter', e.target.value)} />
+          </Field>
+        </div>
       </div>
 
       <SectionHead title="Step 1 — Where the Adventure Begins" spaced />
-      <Field label="Place name" htmlFor="world-place-name">
-        <input id="world-place-name" className={styles.input} defaultValue={world.StartingPlace.Name} disabled={archived} placeholder="Kaimora, Hillshire, the Forgotten Mausoleum…" onBlur={(e) => setStartingPlace('Name', e.target.value)} />
-      </Field>
-      <p className={styles.groupLabel}>Local details — one per player</p>
-      <TagList
-        items={world.StartingPlace.Details}
-        onChange={(next) => setStartingPlace('Details', next)}
-        addLabel="+ Detail"
-        placeholder="A mysterious lighthouse, a thick forest…"
-        ariaPrefix="Local detail"
-        emptyText="No details yet."
-      />
-      <div className={styles.promptGrid}>
-        <Field label="This place is famous for" htmlFor="world-famous-for">
-          <input id="world-famous-for" className={styles.input} defaultValue={world.StartingPlace.FamousFor} disabled={archived} onBlur={(e) => setStartingPlace('FamousFor', e.target.value)} />
+      <div className={styles.step}>
+        <Field label="Place name" htmlFor="world-place-name">
+          <input id="world-place-name" className={styles.input} defaultValue={world.StartingPlace.Name} disabled={archived} placeholder="Kaimora, Hillshire, the Forgotten Mausoleum…" onBlur={(e) => setStartingPlace('Name', e.target.value)} />
         </Field>
-        <Field label="It is infamous for" htmlFor="world-infamous-for">
-          <input id="world-infamous-for" className={styles.input} defaultValue={world.StartingPlace.InfamousFor} disabled={archived} onBlur={(e) => setStartingPlace('InfamousFor', e.target.value)} />
-        </Field>
-        <Field label="Its resources (natural or economic) are…" htmlFor="world-resource-situation">
-          <input id="world-resource-situation" className={styles.input} defaultValue={world.StartingPlace.ResourceSituation} disabled={archived} placeholder="Prospering, floundering, etc." onBlur={(e) => setStartingPlace('ResourceSituation', e.target.value)} />
-        </Field>
-        <Field label="Because of that, one thing happening here is" htmlFor="world-resource-consequence">
-          <input id="world-resource-consequence" className={styles.input} defaultValue={world.StartingPlace.ResourceConsequence} disabled={archived} onBlur={(e) => setStartingPlace('ResourceConsequence', e.target.value)} />
-        </Field>
-        <Field label="A notable organization or group that calls it home" htmlFor="world-notable-org">
-          <input id="world-notable-org" className={styles.input} defaultValue={world.StartingPlace.NotableOrganization} disabled={archived} onBlur={(e) => setStartingPlace('NotableOrganization', e.target.value)} />
-        </Field>
-        <Field label="The nearest neighboring town" htmlFor="world-nearest-neighbor">
-          <input id="world-nearest-neighbor" className={styles.input} defaultValue={world.StartingPlace.NearestNeighbor} disabled={archived} onBlur={(e) => setStartingPlace('NearestNeighbor', e.target.value)} />
-        </Field>
-        <Field label="That town's relationship with this place" htmlFor="world-neighbor-relationship">
-          <input id="world-neighbor-relationship" className={styles.input} defaultValue={world.StartingPlace.NeighborRelationship} disabled={archived} placeholder="Amicable, competitive, envious, charitable, etc." onBlur={(e) => setStartingPlace('NeighborRelationship', e.target.value)} />
-        </Field>
+        <p className={styles.groupLabel}>Local details — one per player</p>
+        <TagList
+          items={world.StartingPlace.Details}
+          onChange={(next) => setStartingPlace('Details', next)}
+          addLabel="+ Detail"
+          placeholder="A mysterious lighthouse, a thick forest…"
+          ariaPrefix="Local detail"
+          emptyText="No details yet."
+        />
+        <div className={styles.promptGrid}>
+          <Field label="This place is famous for" htmlFor="world-famous-for">
+            <input id="world-famous-for" className={styles.input} defaultValue={world.StartingPlace.FamousFor} disabled={archived} onBlur={(e) => setStartingPlace('FamousFor', e.target.value)} />
+          </Field>
+          <Field label="It is infamous for" htmlFor="world-infamous-for">
+            <input id="world-infamous-for" className={styles.input} defaultValue={world.StartingPlace.InfamousFor} disabled={archived} onBlur={(e) => setStartingPlace('InfamousFor', e.target.value)} />
+          </Field>
+          <Field label="Its resources (natural or economic) are…" htmlFor="world-resource-situation">
+            <input id="world-resource-situation" className={styles.input} defaultValue={world.StartingPlace.ResourceSituation} disabled={archived} placeholder="Prospering, floundering, etc." onBlur={(e) => setStartingPlace('ResourceSituation', e.target.value)} />
+          </Field>
+          <Field label="Because of that, one thing happening here is" htmlFor="world-resource-consequence">
+            <input id="world-resource-consequence" className={styles.input} defaultValue={world.StartingPlace.ResourceConsequence} disabled={archived} onBlur={(e) => setStartingPlace('ResourceConsequence', e.target.value)} />
+          </Field>
+          <Field label="A notable organization or group that calls it home" htmlFor="world-notable-org">
+            <input id="world-notable-org" className={styles.input} defaultValue={world.StartingPlace.NotableOrganization} disabled={archived} onBlur={(e) => setStartingPlace('NotableOrganization', e.target.value)} />
+          </Field>
+          <Field label="The nearest neighboring town" htmlFor="world-nearest-neighbor">
+            <input id="world-nearest-neighbor" className={styles.input} defaultValue={world.StartingPlace.NearestNeighbor} disabled={archived} onBlur={(e) => setStartingPlace('NearestNeighbor', e.target.value)} />
+          </Field>
+          <Field label="That town's relationship with this place" htmlFor="world-neighbor-relationship">
+            <input id="world-neighbor-relationship" className={styles.input} defaultValue={world.StartingPlace.NeighborRelationship} disabled={archived} placeholder="Amicable, competitive, envious, charitable, etc." onBlur={(e) => setStartingPlace('NeighborRelationship', e.target.value)} />
+          </Field>
+        </div>
+        <p className={styles.groupLabel}>Rumors about this place — one per player</p>
+        <TagList
+          items={world.StartingPlace.Rumors}
+          onChange={(next) => setStartingPlace('Rumors', next)}
+          addLabel="+ Rumor"
+          placeholder="A bit of everyday drama, or something supernatural…"
+          ariaPrefix="Starting-place rumor"
+          emptyText="No rumors yet."
+        />
       </div>
-      <p className={styles.groupLabel}>Rumors about this place — one per player</p>
-      <TagList
-        items={world.StartingPlace.Rumors}
-        onChange={(next) => setStartingPlace('Rumors', next)}
-        addLabel="+ Rumor"
-        placeholder="A bit of everyday drama, or something supernatural…"
-        ariaPrefix="Starting-place rumor"
-        emptyText="No rumors yet."
-      />
 
       <SectionHead title="Step 2 — The Surrounding Regions" spaced />
       <p className={`prose ${styles.hint}`}>A big section of land or water — by terrain, by who occupies it, or both. The first should overlap your starting place.</p>
@@ -279,14 +283,16 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
 
       <SectionHead title="Step 6 — Start Rumors" spaced />
       <p className={`prose ${styles.hint}`}>A rumor your character has heard about any place on the map — true, false, or somewhere in between.</p>
-      <TagList
-        items={world.Rumors}
-        onChange={(next) => set('Rumors', next)}
-        addLabel="+ Rumor"
-        placeholder="Something worth chasing down…"
-        ariaPrefix="World rumor"
-        emptyText="No rumors yet."
-      />
+      <div className={styles.step}>
+        <TagList
+          items={world.Rumors}
+          onChange={(next) => set('Rumors', next)}
+          addLabel="+ Rumor"
+          placeholder="Something worth chasing down…"
+          ariaPrefix="World rumor"
+          emptyText="No rumors yet."
+        />
+      </div>
     </div>
   );
 }

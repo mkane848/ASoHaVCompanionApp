@@ -36,7 +36,7 @@
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--ink);
-    background: var(--gold);
+    background: var(--gold-fill);
     padding: 3px 8px;
   }
 
@@ -129,7 +129,7 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--gold-dark);
+    color: var(--gold-on-ground); /* sits in a SectionHead on the page (#233) */
   }
 
   /* Shared by every lazy-loaded panel's Suspense fallback on this page (Combat, Clocks) — not
@@ -138,7 +138,8 @@
   .panelLoading {
     padding: 8px 0;
     font-size: var(--fs-body);
-    color: var(--ink-text-muted);
+    /* On the page, not a panel (0.87.0, #232). */
+    color: var(--ink-on-ground-muted);
     font-style: italic;
   }
 
@@ -146,7 +147,8 @@
   .panelEmpty {
     margin: 0;
     font-size: var(--fs-body);
-    color: var(--ink-text-muted);
+    /* On the page, not a panel (0.87.0, #232). */
+    color: var(--ink-on-ground-muted);
     font-style: italic;
   }
 

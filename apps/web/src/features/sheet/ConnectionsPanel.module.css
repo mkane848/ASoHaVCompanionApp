@@ -161,7 +161,7 @@
     text-transform: uppercase;
     background: transparent;
     border: 1px solid var(--ink-25);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     padding: 5px 10px;
   }
 

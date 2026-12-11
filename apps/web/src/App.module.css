@@ -5,8 +5,7 @@
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
   }
 
@@ -15,8 +14,7 @@
      ground-aware treatment as .loading. */
   .routeLoading {
     padding: 20px;
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
   }
 }

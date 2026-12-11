@@ -73,8 +73,7 @@
   /* Same treatment as App.module.css's .routeLoading — it stands in for the same moment. */
   .reloading {
     padding: var(--sp-5);
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
   }
 }

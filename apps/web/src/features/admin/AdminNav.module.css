@@ -45,8 +45,10 @@
     flex: 1;
   }
 
+  /* A muted colour, not `opacity`: 0.5 measured 2.08:1 (0.87.0, #233). Muted, not faint: the nav
+     sits on --sidebar, Notice Board's darkest panel tone. */
   .navCount {
-    opacity: 0.5;
+    color: var(--ink-text-muted);
     font-variant-numeric: tabular-nums;
   }
 }

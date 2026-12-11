@@ -106,7 +106,7 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--gold);
+    color: var(--gold-dark); /* --gold text was 3.63:1 (0.87.0, #233) */
   }
 
   .stateUsed {

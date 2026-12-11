@@ -44,6 +44,13 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   (uppercase micro-label), `.sectionLabel` (the same at section scope, `--gold-dark`), `.hint`,
   `.leadText`. Same rule as the shared `modal.module.css`/`buttons.module.css` — only extract where
   every consumer's properties match exactly.
+- **Content on the page background sits on a `.surface`; only page chrome sits on the bare ground
+  (`0.87.0`).** Every `--ink-*` tone except `--ink-on-ground(-muted)` is dark ink for a light panel,
+  and Notice Board's page is dark. A page section holding fields, tags, cards or hints composes
+  `surface from global` (`styles/surfaces.css`); titles, back links and empty-page notes use
+  `--ink-on-ground` / `--ink-on-ground-muted`, and gold text there `--gold-on-ground`. Fade text with
+  a text token, never `opacity`. `npm run test:contrast -w @asohav/web` measures every screen in both
+  appearances and fails below 4.5:1.
 - **Short player-authored text is tap-to-edit, never a permanently-live input** — `InlineEdit`
   (`apps/web/src/components/`), and `TagList` for a list of them. This is not only a visual
   preference: the responsive smoke test requires every `button, a, input, select, textarea` to hold

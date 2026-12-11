@@ -18,12 +18,17 @@
     border-top: 2px solid var(--gold);
   }
 
-  .done {
-    opacity: 0.75;
+  /* A finished lane reads as settled through its muted head, not `opacity`, which faded its
+     faint text to 3.34:1 (0.87.0, #233). */
+  .done .laneHead {
+    color: var(--ink-text-muted);
   }
 
-  .upcoming {
-    opacity: 0.5;
+  /* Muted by colour, not `opacity: 0.5`, which put the lane's text at 1.98–3.12:1 (0.87.0, #233). */
+  .upcoming,
+  .upcoming .laneHead,
+  .upcoming .laneBody {
+    color: var(--ink-text-faint);
   }
 
   .laneHead {
@@ -36,7 +41,7 @@
   .laneBody {
     margin: 0;
     font-size: var(--fs-body);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   .rows {
@@ -120,7 +125,7 @@
   .blockedReason {
     composes: hint from '../../styles/typography.module.css';
     margin-top: var(--sp-2);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   /* Players with no character, who don't block the start (canStartPlaying) — quieter than the
@@ -141,7 +146,7 @@
     background: var(--panel);
     border: 1px solid var(--rule);
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   .summaryItem {

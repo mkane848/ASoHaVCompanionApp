@@ -19,6 +19,7 @@ npm run test               # vitest: @asohav/shared then @asohav/server, see bel
 npm run test:responsive -w @asohav/web   # Playwright smoke test, see below
 npm run test:interaction -w @asohav/web   # the same checks over interaction-gated states, see below
 npm run test:behavior -w @asohav/web      # what taps DO under latency / refusal / double-tap, see below
+npm run test:contrast -w @asohav/web      # rendered text/placeholder contrast on every route, both appearances (CI: tablets legs)
 node scripts/check-contrast.mjs           # muted text tones keep 4.5:1 in both appearances (a step in CI's `lint`)
 ```
 

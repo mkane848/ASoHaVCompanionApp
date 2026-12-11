@@ -98,12 +98,13 @@
     color: var(--ink-text-faint);
   }
 
+  /* --gold-dark, not --gold: --gold text measured 3.63:1 on a panel (0.87.0, #233). */
   a {
-    color: var(--gold);
+    color: var(--gold-dark);
   }
   @media (hover: hover) {
     a:hover {
-      color: var(--gold-dark);
+      color: var(--ink);
     }
   }
 

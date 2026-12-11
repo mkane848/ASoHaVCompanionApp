@@ -40,7 +40,7 @@
   .empty {
     margin: 0;
     font-size: var(--fs-meta);
-    color: var(--ink-32);
+    color: var(--ink-text-faint);
   }
 
   .row {

@@ -63,7 +63,7 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 
   .dialogInput {
@@ -89,6 +89,6 @@
   .progressInfo {
     margin: var(--sp-2) 0 var(--sp-3);
     font-size: var(--fs-body);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 }

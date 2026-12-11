@@ -70,7 +70,7 @@
   .confirmed {
     margin: 6px 0 0;
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
   }
 
   .empty {

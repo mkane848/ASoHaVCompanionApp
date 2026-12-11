@@ -28,7 +28,12 @@ reasoning, not just the test failure, or the same mistake resurfaces in the next
 
 ```bash
 npm run test:responsive -w @asohav/web
+npm run test:contrast -w @asohav/web    # 0.87.0: any colour change, or content moved on/off a panel
 ```
+
+`test:contrast` renders the same routes in both appearances at a phone and a desktop width and
+fails on any text or placeholder below 4.5:1 (3:1 large) against the background it is actually
+drawn on. It is what caught Notice Board's dark-on-dark pages (#232). CI runs it on the tablets legs.
 
 It renders every real route through `apps/web/harness.html` (no server, no Supabase — seed
 fixtures) at ten viewports (360/390 phone, 678 iPad Split View, 768 tablet portrait, 820/1180 iPad

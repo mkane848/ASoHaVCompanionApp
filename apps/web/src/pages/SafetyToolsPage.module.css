@@ -16,8 +16,7 @@
   .back {
     font-size: var(--fs-meta);
     letter-spacing: var(--track-label);
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     text-decoration: none;
     margin-bottom: var(--sp-4);
     min-height: var(--tap-min);

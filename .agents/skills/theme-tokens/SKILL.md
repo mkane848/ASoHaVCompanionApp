@@ -87,7 +87,14 @@ if one doesn't, that's the finding, not the literal itself.
      literals 30+ times across the codebase)
    - Rules/borders: `--rule`, `--rule-soft`, `--rule-field`, `--gold-line-soft`,
      `--on-dark-line`
-   - Accent: `--gold`, `--gold-dark`, `--gold-tint`, `--gold-line`, `--gold-fade`
+   - Ink on the page (`0.87.0`): `--ink-on-ground-muted` (secondary text on the bare ground; never
+     `--ink-on-ground` plus `opacity`)
+   - Accent: `--gold`, `--gold-dark`, `--gold-tint`, `--gold-line`, `--gold-fade`, plus (`0.87.0`)
+     `--gold-fill` (a gold fill that `--ink` text reads on) and `--gold-on-ground` (gold text on the
+     bare page). `--gold` itself is not a text colour: 3.63:1 on a panel.
+   - **Text must reach 4.5:1 where it is drawn.** Use `--ink-text-faint`/`--ink-text-muted` for muted
+     text, not a lighter `--ink-NN` stop or `opacity`; put page sections on `.surface`
+     (`styles/surfaces.css`). `npm run test:contrast -w @asohav/web` checks the rendered result.
    - State: `--danger`, `--danger-tint`, `--danger-line`, `--positive`, `--positive-tint`,
      `--positive-line`
    - Overlay/shadow: `--scrim`, `--shadow-tint`, `--shadow-pop`

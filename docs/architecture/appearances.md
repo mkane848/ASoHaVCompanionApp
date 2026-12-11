@@ -62,7 +62,10 @@ appearance (`--ink` under Parchment, `--ink-on-dark` under Notice Board) — eve
 opacity stop stays meaningful unchanged, because `.panel`/`.dialog`/`.drawer` all stay a light
 surface in both appearances (Notice Board's ground goes dark; its panels don't). Apply it
 explicitly wherever text renders straight on the bare page background instead of inside a
-`.panel`/`.dialog`/`.drawer` — a real, previously invisible class of UI (`HomePage`'s greeting,
+`.panel`/`.dialog`/`.drawer` (with `--ink-on-ground-muted` for secondary text and `--gold-on-ground`
+for gold text there, `0.87.0`). A page **section** that holds fields, tags or other shared components
+does not use them: it sits on a `.surface` (`styles/surfaces.css`, `0.87.0`), because every shared
+component is styled for a light panel. `npm run test:contrast` catches either mistake — a real, previously invisible class of UI (`HomePage`'s greeting,
 every top-level page's own title, `SectionHead`'s "The party"/"Combat", `CharacterSheetPage`'s
 sticky-bar identity, `App.tsx`'s loading screens) that Parchment's near-identical `--ground`/
 `--panel` values had been silently papering over the whole time, long before this appearance

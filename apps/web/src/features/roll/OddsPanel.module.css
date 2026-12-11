@@ -32,7 +32,7 @@
     justify-content: space-between;
     gap: var(--sp-2);
     font-size: var(--fs-meta);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 
   .tierLabel {
@@ -47,7 +47,7 @@
 
   .twelvePlus {
     font-size: var(--fs-label);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px solid var(--gold-line-soft);
@@ -55,7 +55,7 @@
 
   .note {
     font-size: var(--fs-label);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin-top: var(--sp-2);
     padding-top: 6px;
     border-top: 1px dashed var(--gold-line);

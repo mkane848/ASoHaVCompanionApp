@@ -13,8 +13,7 @@
     display: inline-block;
     font-size: var(--fs-meta);
     letter-spacing: var(--track-label);
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     text-decoration: none;
     margin-bottom: 18px;
     min-height: var(--tap-min);
@@ -37,12 +36,16 @@
     padding: var(--sp-2) var(--sp-3);
     font-size: var(--fs-body);
     color: var(--ink-85);
-    background: var(--gold-tint);
+    /* The tint over a panel fill, not over the page, which is dark in Notice Board (#232). */
+    background: linear-gradient(var(--gold-tint), var(--gold-tint)), var(--panel);
     border-left: 2px solid var(--gold-line);
   }
 
+  /* Each section sits on a .surface (0.87.0, #232): its ink text was laid straight on the page,
+     which is dark in Notice Board (~1.04:1). */
   .section {
-    margin-bottom: 36px;
+    composes: surface from global;
+    margin-bottom: var(--sp-6);
   }
 
   .hint {
@@ -96,7 +99,7 @@
 
   .motifCardDescription {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     line-height: 1.4;
   }
 
@@ -168,7 +171,7 @@
 
   .usedTagsLabel {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   .usedTagsList {
@@ -241,7 +244,7 @@
 
   .improvementCardEffect {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     line-height: 1.4;
   }
 
@@ -267,14 +270,14 @@
 
   .improvementItemEffect {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     line-height: 1.4;
   }
 
   .improvementsNote {
     margin: 0 0 8px;
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   .campActionsNote {
@@ -342,7 +345,7 @@
 
   .cancelBtn {
     background: transparent;
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     border: 1px solid var(--ink-28);
     padding: var(--sp-2) var(--sp-3);
     font-size: var(--fs-body);
@@ -489,7 +492,7 @@
   .withdrawBtn {
     background: transparent;
     border: 1px solid var(--ink-28);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     padding: var(--sp-2) var(--sp-3);
     font-size: var(--fs-meta);
     min-height: var(--tap-min);

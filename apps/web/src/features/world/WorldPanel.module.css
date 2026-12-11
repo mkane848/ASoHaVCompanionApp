@@ -19,13 +19,21 @@
     margin: 0 0 12px;
   }
 
+  /* Inside a .step surface, so panel ink (0.87.0, #232). */
   .groupLabel {
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-on-ground);
-    opacity: 0.75;
+    color: var(--ink-text-faint);
     margin: 10px 0 6px;
+  }
+
+  /* The fields of CATS, Step 1 and Step 6 sit on a surface (0.87.0, #232): their labels, inputs,
+     placeholders and chips are panel ink, which vanished on Notice Board's dark page. The
+     headings and step hints stay on the page in --ink-on-ground; Steps 2-5 already use .card. */
+  .step {
+    composes: surface from global;
+    margin-bottom: var(--sp-4);
   }
 
   .catsGrid {
@@ -47,8 +55,9 @@
     width: 100%;
     min-height: var(--tap-min);
     background: transparent;
-    color: var(--ink-on-ground);
-    border: 1px solid var(--ink-on-ground);
+    /* On a .step surface now, so panel ink like every other field (0.87.0, #232). */
+    color: var(--ink);
+    border: 1px solid var(--ink-28);
     padding: 8px 10px;
     font-size: var(--fs-input);
     box-sizing: border-box;
@@ -113,7 +122,7 @@
     min-width: var(--tap-min);
     background: transparent;
     border: none;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     font-size: var(--fs-title);
   }
 
