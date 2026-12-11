@@ -37,7 +37,7 @@
     margin: 6px 0 0;
     padding: 0;
     font-size: var(--fs-meta);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 
   .sources li {
@@ -160,7 +160,7 @@
   .holdConfirmed {
     margin-top: 6px;
     font-size: var(--fs-label);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 
   .advantageActiveBanner {

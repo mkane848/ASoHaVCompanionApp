@@ -47,7 +47,7 @@
 
   .tag {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     padding: var(--sp-1) var(--sp-2);
     border: 1px solid var(--ink-28);
     border-radius: 2px;
@@ -86,7 +86,7 @@
 
   .improvement {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     padding: var(--sp-1) var(--sp-2);
     border: 1px solid var(--gold-line);
     border-radius: 2px;
@@ -120,7 +120,7 @@
     flex: none;
     background: transparent;
     border: none;
-    color: var(--ink-32);
+    color: var(--ink-text-faint);
     font-size: var(--fs-title);
     line-height: 1;
     padding: 0 2px;
@@ -149,7 +149,7 @@
   .empty {
     margin: 0;
     font-size: var(--fs-meta);
-    color: var(--ink-32);
+    color: var(--ink-text-faint);
   }
 
   .campAsset {
@@ -184,7 +184,7 @@
 
   .campAssetEffect {
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     overflow-wrap: anywhere;
   }
 

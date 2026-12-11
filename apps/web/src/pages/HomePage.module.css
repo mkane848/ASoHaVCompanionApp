@@ -16,8 +16,7 @@
   }
 
   .subtitle {
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
     margin: 0 0 24px;
   }
@@ -48,8 +47,7 @@
 
   .empty {
     font-style: italic;
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
   }
 
   /* "Join a campaign" and "Start a new campaign" as a two-up row below the tile grid — an

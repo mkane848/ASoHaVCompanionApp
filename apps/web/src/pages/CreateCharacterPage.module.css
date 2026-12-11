@@ -15,8 +15,7 @@
   }
 
   .subtitle {
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
     margin: 0 0 24px;
   }

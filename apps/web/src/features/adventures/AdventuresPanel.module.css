@@ -1,8 +1,7 @@
 @layer components {
   .empty {
     font-size: var(--fs-body);
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
     margin: 8px 0 16px;
   }
@@ -60,6 +59,13 @@
     border-color: var(--ink-on-ground);
   }
 
+  /* The same button inside a card (+ Add Development, + Secret) sits on the panel, so panel ink:
+     on-ground ink there was light-on-light in Notice Board (1.14:1; 0.87.0, #232). */
+  .card .lightButton.lightButton {
+    color: var(--ink-text-faint);
+    border-color: var(--ink-28);
+  }
+
   /* A named container (0.37.0, matching the 0.24.0 precedent where every `Panel` became its own
      container rather than a hand-derived viewport breakpoint) — see `.refPair` below for the one
      pairing this card currently makes at a measured width. */
@@ -104,7 +110,7 @@
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     padding: 2px 7px;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     border: 1px solid var(--ink-25);
   }
 
@@ -120,7 +126,7 @@
     min-width: var(--tap-min);
     background: transparent;
     border: none;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     font-size: var(--fs-title);
   }
 
@@ -138,7 +144,7 @@
     font-weight: normal;
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin: 14px 0 6px;
   }
 
@@ -235,13 +241,13 @@
     min-width: var(--tap-min);
     background: transparent;
     border: none;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     font-size: var(--fs-title);
   }
 
   .secretHint {
     font-size: var(--fs-meta);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin: 6px 0 0;
   }
 
@@ -359,6 +365,6 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 }

@@ -160,7 +160,7 @@
   .emptyGroup {
     font-size: var(--fs-meta);
     font-style: italic;
-    color: var(--ink-32);
+    color: var(--ink-text-faint);
     padding: 8px 0;
   }
 
@@ -190,7 +190,7 @@
     width: 100%;
     margin-top: 2px;
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
     text-align: left;
   }
 

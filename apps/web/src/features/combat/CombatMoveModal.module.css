@@ -28,7 +28,7 @@
   .note {
     margin: 10px 0 0;
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
   }
 
   .applyHint {
@@ -80,7 +80,7 @@
 
   .gambitDescription {
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
     font-weight: 400;
     margin-top: var(--sp-1);
   }

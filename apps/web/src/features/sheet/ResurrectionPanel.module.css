@@ -15,7 +15,7 @@
   .hint {
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
   }
 
   .linker {

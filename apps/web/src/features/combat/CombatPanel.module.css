@@ -1,6 +1,6 @@
 @layer components {
   /* Everything in this file renders inside CampaignPage's/CombatPage's "Combat" section, straight
-     on the page background with no card behind it — --ink-on-ground rather than
+     on the page background with no card behind it, except the start form (a .surface) — --ink-on-ground rather than
      --ink-55/--ink-45/--rule-field, since it has to flip polarity along with --ground per
      appearance; see tokens.css's comment. */
   .empty {
@@ -9,13 +9,15 @@
 
   .emptyText {
     font-size: var(--fs-body);
-    color: var(--ink-on-ground);
-    opacity: 0.55;
+    color: var(--ink-on-ground-muted);
     font-style: italic;
     margin: 0 0 16px;
   }
 
+  /* The start form sits on a .surface (0.87.0, #232): its checkbox rows and placeholder are
+     panel ink, which vanished on Notice Board's dark page. Its own text follows suit. */
   .startForm {
+    composes: surface from global;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -26,18 +28,14 @@
     font-size: var(--fs-label);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
-    color: var(--ink-on-ground);
-    opacity: 0.45;
+    color: var(--ink-text-faint);
   }
 
   .input {
     min-height: var(--tap-min);
     background: transparent;
-    color: var(--ink-on-ground);
-    /* Full-strength --ink-on-ground, not a faint --rule-field-style line: `opacity` can't dim
-       just the border while keeping the typed text at full strength on the same element, and
-       minting a translucent ground-aware rule token for this one input isn't worth it. */
-    border: 1px solid var(--ink-on-ground);
+    color: var(--ink);
+    border: 1px solid var(--ink-28);
     padding: 8px 10px;
     font-size: var(--fs-body);
   }
@@ -51,7 +49,7 @@
 
   .rapportPreview {
     font-size: var(--fs-meta);
-    color: var(--ink-on-ground);
+    color: var(--ink);
     padding: var(--sp-2) 0;
   }
 }

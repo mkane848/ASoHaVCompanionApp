@@ -33,7 +33,7 @@
   .hint {
     margin: 0 0 var(--sp-3);
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   .rewriteSection {

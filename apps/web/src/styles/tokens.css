@@ -23,6 +23,10 @@
        polarity per appearance — every other --ink-* stop stays meaningful unchanged because it's
        read against a `.panel`/`.dialog` background, which doesn't. */
     --ink-on-ground: var(--ink);
+    /* Secondary text on the bare ground: subtitles, back links, empty-page notes (0.87.0, #233).
+       Replaces `--ink-on-ground` faded with `opacity: 0.45–0.55`, which measured 3.46:1 here.
+       5.7:1 on Parchment's ground; Notice Board redefines it (7.75:1 on its dark ground). */
+    --ink-on-ground-muted: rgba(42, 32, 26, 0.72);
     --on-dark-line: rgba(255, 255, 255, 0.3);
     --ink-85: rgba(42, 32, 26, 0.85);
     --ink-80: rgba(42, 32, 26, 0.8);
@@ -58,6 +62,12 @@
     --scrim: rgba(42, 32, 26, 0.42);
     --gold: #9d7c33;
     --gold-dark: #7d6127;
+    /* A gold fill that ink text reads on at 4.5:1 (0.87.0, #233): badges and active toggles.
+       Plain --gold under --ink measured 4.06:1. */
+    --gold-fill: #ac9052;
+    /* Gold text on the bare page (a SectionHead tag, an action on the page). --gold-dark is right on
+       Parchment's light ground (4.77:1); Notice Board's dark ground needs the light gold (4.92:1). */
+    --gold-on-ground: var(--gold-dark);
     --gold-tint: rgba(157, 124, 51, 0.14);
     --gold-line: rgba(157, 124, 51, 0.4);
     --gold-line-soft: rgba(157, 124, 51, 0.22);

@@ -2241,3 +2241,9 @@ these rather than burying them:
     - **The version claim was dropped, not moved.** "The app is at X" was not an instruction and was the one line every release had to touch. HANDOFF's `Version:` line is still checked.
     - **Two stale rules were corrected, not carried over.** `AdvancementPicker.tsx` (renamed to `ForgeBondPicker.tsx` in `0.31.0`) and the Theme field (gone in V0.7) no longer exist. Virtue scores now change after creation only in `applyMotifAdvanceBonus()`, which `MotifAdvanceFlow.tsx` calls. `VirtuesPanel` staying read-only is unchanged.
     - **Historical citations of old `CLAUDE.md` section names stay as they are.** These are in `CHANGELOG.md`, `docs/history/`, `docs/archive/`, `Planning Docs/` and source comments. Those names already stopped existing in `0.52.0`; the citations are history, not pointers.
+99. **Readability in both appearances (`0.87.0`, GitHub #232/#233).** Calls made:
+    - **A `.surface` for page sections, not a second set of on-ground text tokens.** Every shared component (`Field`, `TagList`, `CheckboxRow`, inputs) is styled for a light panel. Putting the sections that hold them on a panel-coloured surface fixes them all at once; recolouring each for the dark page would have meant a parallel variant of every component.
+    - **Darken Notice Board's `--gold-dark` and lighten its board backing** rather than switch gold labels to ink. Gold is the appearance's accent, and both changes are small (#86682c → #6b5323; 18% → 8% black).
+    - **New tokens for the three real roles:** `--ink-on-ground-muted` (secondary text on the page), `--gold-on-ground` (gold text on the page) and `--gold-fill` (a gold fill ink reads on). Text faded with `opacity` is replaced by a colour, since `opacity` cannot be checked against a token.
+    - **The rendered check runs on the tablets legs,** the shortest, once per appearance, as a step rather than a job, so no new required check name is needed.
+

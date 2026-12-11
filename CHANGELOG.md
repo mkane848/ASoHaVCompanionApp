@@ -30,6 +30,20 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.87.0] — 2026-12-11T19:00:00Z
+
+**Every screen readable in both appearances, held by a rendered contrast check in CI.** MINOR: a new CI step and visible colour changes. No migration, no seed change. The first of five PRs from the UI consistency review (tracking #242); fixes #232 and #233, closes #145.
+
+- **Notice Board's dark-on-dark pages (#232, #145).** Ink text is meant for a light panel; Notice Board's page background is dark, so anything laid straight on the page measured about 1.04:1. Most of the Party page was unreadable, Creating the World lost its labels and placeholders, and the Start Combat form lost its checkbox labels and placeholder. These now sit on a new **`.surface`** (`styles/surfaces.css`, the sheet panel's look): the Party page's sections, the CATS / Step 1 / Step 6 fields of Creating the World, and the Start Combat form. Page chrome that stays on the background (the campaign page's empty notes, the sheet's footer buttons and play-locked hint, the Defiant Goal placeholder, the Clock and Adventure add buttons inside cards) now uses the right ink for where it sits.
+- **Low-contrast text in both appearances (#233).** 163 failing elements down to none.
+  - 73 text colours lighter than `--ink-text-faint` (`--ink-60`, `--ink-62`, `--ink-65`, `--ink-32`) now use it.
+  - 22 `opacity`-faded labels on the page now use a new `--ink-on-ground-muted`.
+  - Notice Board's `--gold-dark` is darker (`#6b5323`) and its card-board backing lighter (8% black, was 18%).
+  - Badges and active toggles with ink on gold use a new `--gold-fill`; gold text on the page uses a new `--gold-on-ground`; default links are `--gold-dark`, not `--gold`.
+  - A few fades became colours (Content Admin's counts, the setup checklist lanes, defeated Combat cards).
+- **New check: `npm run test:contrast -w @asohav/web`** (`scripts/contrast-smoke.mjs`). It renders every harness route in each appearance at a phone and a desktop width, and fails on any text or placeholder below 4.5:1 (3:1 for large text) against the background it is actually drawn on. It runs as a step in the `responsive-matrix (…, tablets)` legs, so check-run names are unchanged. `scripts/check-contrast.mjs` also now checks the new and changed solid-colour tokens.
+- **Not verified:** on a real device.
+
 ## [0.86.3] — 2026-11-21T23:30:00Z
 
 **Agent instructions now follow Factory's AGENTS.md guidance.** PATCH: documentation and doc tooling only, no migration, no seed change, no behaviour change (`docs/decisions.md` item 98).

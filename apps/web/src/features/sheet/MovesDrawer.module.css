@@ -205,7 +205,7 @@
   .reminderAdded {
     display: inline-block;
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     padding: var(--sp-1) var(--sp-3);
   }
 }

@@ -79,4 +79,20 @@
   .tilt:nth-child(4n+4) {
     --posting-tilt: 1.4deg;
   }
+
+  /* .surface — a panel-coloured region for page content (0.87.0, #232). Every --ink-* text tone
+     (except --ink-on-ground) is dark ink, meant to be read on a light panel. Notice Board's
+     page ground is dark, so ink text laid straight on the page (the Party page, Creating the
+     World, the Start Combat form) measured ~1.04:1 there while Parchment's light ground hid the
+     bug. A page section that holds ink-coloured text and controls sits on a .surface; only page
+     chrome (titles, back links, empty-page notes) sits on the bare ground, in --ink-on-ground /
+     --ink-on-ground-muted. Same look as the sheet's Panel (Panel.module.css): --panel fill,
+     1px --rule border, panel padding. Compose it (`composes: surface from global`) or add the
+     class; it carries no margins, so the layout around it stays the caller's. */
+  .surface {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    padding: var(--sp-5) var(--sp-5);
+    color: var(--ink);
+  }
 }

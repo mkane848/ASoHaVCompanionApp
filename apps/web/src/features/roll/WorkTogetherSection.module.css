@@ -18,7 +18,7 @@
 
   .stepperValue {
     font-size: var(--fs-meta);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
   }
 
   .expandedLabel {

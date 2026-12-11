@@ -5,7 +5,7 @@
 
   .explanation {
     font-size: var(--fs-body);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin-top: var(--sp-2);
   }
 
@@ -22,7 +22,7 @@
 
   .tableCaption {
     font-size: var(--fs-body);
-    color: var(--ink-60);
+    color: var(--ink-text-faint);
     margin-bottom: var(--sp-3);
     line-height: 1.5;
   }

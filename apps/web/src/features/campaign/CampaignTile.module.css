@@ -42,7 +42,7 @@
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--ink);
-    background: var(--gold);
+    background: var(--gold-fill);
     padding: 3px 8px;
   }
 
@@ -76,7 +76,7 @@
     background: transparent;
     border: 1px solid var(--rule);
     padding: 4px 10px;
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   /* Your own character doubles as the sheet link — no separate "Open character sheet" button
@@ -96,7 +96,7 @@
     gap: 6px 14px;
     margin-top: 12px;
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   /* `justify-content: space-between` threw the date and the button to opposite ends of a wide

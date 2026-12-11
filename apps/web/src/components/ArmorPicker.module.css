@@ -28,13 +28,13 @@
   }
 
   .effects {
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
     font-size: var(--fs-meta);
   }
 
   .why {
     margin: 0;
     font-size: var(--fs-meta);
-    color: var(--ink-62);
+    color: var(--ink-text-faint);
   }
 }

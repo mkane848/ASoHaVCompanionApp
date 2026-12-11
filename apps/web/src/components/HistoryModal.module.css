@@ -15,7 +15,7 @@
     flex-wrap: wrap;
     gap: 8px;
     font-size: var(--fs-meta);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
     padding: 7px 0;
     border-bottom: 1px solid var(--rule-soft);
   }

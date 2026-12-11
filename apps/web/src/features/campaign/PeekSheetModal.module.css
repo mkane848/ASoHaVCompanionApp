@@ -56,7 +56,7 @@
   .meta {
     margin: 0;
     font-size: var(--fs-body);
-    color: var(--ink-65);
+    color: var(--ink-text-faint);
   }
 
   /* The Motif names, styled as PeekCard's own `.theme` line so the popup reads as the card it

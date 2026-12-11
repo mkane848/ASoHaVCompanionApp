@@ -47,7 +47,7 @@ html[data-print-sheet] :global(.app-bar) {
   }
 
   .primary {
-    background: var(--gold);
+    background: var(--gold-fill);
     border-color: var(--gold);
     color: var(--ink);
   }

@@ -128,7 +128,7 @@
   .tagHint {
     text-transform: none;
     letter-spacing: 0;
-    color: var(--ink-32);
+    color: var(--ink-text-faint);
     font-size: var(--fs-label);
     overflow-wrap: anywhere;
   }
