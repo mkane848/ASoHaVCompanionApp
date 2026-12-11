@@ -173,7 +173,7 @@ export function CampActionsModal({
     if (!clock) return;
     spendAction(() => {
       if (tier === 'Tier1') {
-        drama.gain('A 6- on a Project');
+        drama.gain('A 6− on a Project');
       }
       onSaveClock({
         ...clock,

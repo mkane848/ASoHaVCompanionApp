@@ -13,8 +13,7 @@ import {
   type Library,
   type Move,
   type MoveResults,
-  type Party,
-} from '@asohav/shared';
+  type Party, TIER_LONG } from '@asohav/shared';
 import styles from './PrintSheet.module.css';
 
 /**
@@ -47,7 +46,6 @@ const BLANK_IMPROVEMENTS = 3;
  *  and `MotifPanel` passes the same `max={3}`. There is no library setting to read it from. */
 const QUEST_TRACK = 3;
 
-const TIER_LABELS: Record<keyof MoveResults, string> = { Tier3: 'On a 10+', Tier2: 'On a 7–9', Tier1: 'On a miss' };
 const TIER_ORDER: (keyof MoveResults)[] = ['Tier3', 'Tier2', 'Tier1'];
 
 const sign = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -687,7 +685,7 @@ function MovesReference({ library, plain, full }: { library: Library; plain: Pla
                     const r = m.Results[k];
                     return (
                       <div key={k} className={styles.moveTier}>
-                        <span className={styles.moveTierLabel}>{TIER_LABELS[k]}</span> {plain(r.Description)}
+                        <span className={styles.moveTierLabel}>{TIER_LONG[k]}</span> {plain(r.Description)}
                         {r.Options.length > 0 && (
                           <ul className={styles.moveOptions}>
                             {r.Options.map((o, i) => <li key={i}>{plain(o)}</li>)}
@@ -701,7 +699,7 @@ function MovesReference({ library, plain, full }: { library: Library; plain: Pla
                       <span className={styles.moveTierLabel}>On a Player</span>
                       {TIER_ORDER.map((k) => (
                         <div key={k} className={styles.moveTier}>
-                          <span className={styles.moveTierLabel}>{TIER_LABELS[k]}</span> {plain(m.PlayerVariantResults![k].Description)}
+                          <span className={styles.moveTierLabel}>{TIER_LONG[k]}</span> {plain(m.PlayerVariantResults![k].Description)}
                         </div>
                       ))}
                     </div>

@@ -34,6 +34,7 @@ export function SkillTagSection({
           <button
             key={t.key}
             type="button"
+            aria-pressed={skillTag === t.tag}
             className={`tap-inline ${styles.tagButton} ${skillTag === t.tag ? styles.tagButtonActive : ''}`}
             onClick={() => onChooseSkillTag(t.tag)}
           >

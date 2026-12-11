@@ -81,7 +81,7 @@ export function EnjoyDowntimeModal({
   function rest(tier: RollTier) {
     if ((sheet.Wealth ?? 0) < 1) return;
     if (tier === 'Tier1') {
-      drama.gain('A 6- on Rest');
+      drama.gain('A 6− on Rest');
     }
     commitSheet((d) => {
       d.Wealth = Math.max(0, (d.Wealth ?? 0) - 1);
@@ -145,7 +145,7 @@ export function EnjoyDowntimeModal({
     const clock = projectClocks.find((c) => c.Id === pursueClockId);
     if (!clock) return;
     if (tier === 'Tier1') {
-      drama.gain('A 6- on a Project');
+      drama.gain('A 6− on a Project');
     }
     const segments = PURSUE_SEGMENTS[tier];
     onSaveClock({ ...clock, SuccessMarks: tickClock(clock, segments), History: [{ Id: newId('h'), At: nowIso(), Text: `Pursued ${segments} during Enjoy Downtime (${tier}).` }, ...clock.History] });

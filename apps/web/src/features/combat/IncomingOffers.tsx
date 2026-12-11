@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { CharacterSheet, CombatParticipant, Encounter, Library, RollTier, StatusSeverity } from '@asohav/shared';
-import { armorFit, freeStatusSlots, rangeBandDistance, resistReduction, statusesAbsorb } from '@asohav/shared';
+import { armorFit, freeStatusSlots, rangeBandDistance, resistReduction, statusesAbsorb, TIER_LABELS } from '@asohav/shared';
 import { ArmorPicker } from '../../components/ArmorPicker.js';
 import { SectionHead } from '../../components/SectionHead.js';
 import { StatusPicks, newStatusPick, statusPicksReady, type StatusPick } from '../../components/StatusPicks.js';
@@ -8,10 +8,9 @@ import { HeroRollBuilder, type HeroRollBuilderHandle } from '../roll/HeroRollBui
 import { useResolveOffer } from '../../lib/combatLifecycle.js';
 import { log } from './encounterLog.js';
 import styles from './EncounterView.module.css';
+import { TierChoiceRow } from '../sheet/TierChoiceRow.js';
 
 const SEVERITIES: StatusSeverity[] = ['Minor', 'Major', 'Severe'];
-const TIER_LABELS: Record<RollTier, string> = { Tier3: '10+', Tier2: '7–9', Tier1: '6-' };
-const TIER_BUTTONS: { tier: RollTier; label: string }[] = (['Tier3', 'Tier2', 'Tier1'] as const).map((tier) => ({ tier, label: TIER_LABELS[tier] }));
 
 /** The viewer's own incoming Strain offers, and the Dying notice resolving one can raise. An
  *  Enemy's attack can't write to a Hero's sheet, so it waits here for that Hero's own player (see
@@ -141,7 +140,7 @@ export function IncomingOffers({
       ArmorId: defended ? armorId : null,
       Amount: finalAmount,
       Log: lines,
-      DramaNote: offer.Resistable && method === 'roll' && tier === 'Tier1' ? 'A 6- on a Resist' : null,
+      DramaNote: offer.Resistable && method === 'roll' && tier === 'Tier1' ? 'A 6− on a Resist' : null,
     });
     setApplying(false);
     setResolvingOfferId(null);
@@ -327,20 +326,8 @@ export function IncomingOffers({
                     {method === 'roll' && (
                       <div className={styles.resistBox}>
                         {mySheet && <HeroRollBuilder ref={builderRef} mode="Resist" virtueId={null} sheet={mySheet} library={library} commit={commitSheet} inCombat />}
-                        <div className={`tap-row ${styles.tierRow}`} role="group" aria-label="Which tier did you roll?">
-                          {TIER_BUTTONS.map((t) => (
-                            <button
-                              key={t.tier}
-                              type="button"
-                              aria-pressed={tier === t.tier}
-                              className={`tap-inline ${styles.tierButton} ${tier === t.tier ? styles.tierButtonActive : ''}`}
-                              onClick={() => setTier(t.tier)}
-                            >
-                              {t.label}
-                            </button>
-                          ))}
-                        </div>
-                        <p className={styles.helpText}>10+ reduces it by 2 · 7–9 by 1 · 6- by 0, and the GM gains a Drama.</p>
+                        <TierChoiceRow className={styles.tierRow} chosen={tier} onChoose={setTier} />
+                        <p className={styles.helpText}>10+ reduces it by 2 · 7–9 by 1 · 6− by 0, and the GM gains a Drama.</p>
                       </div>
                     )}
 

@@ -19,7 +19,6 @@ import { Panel, PanelHeader, PlayLockedNote, StaticTags, sheetWriter, type Sheet
 import { StatusBoxes } from './StatusBoxes.js';
 import { Pips } from './Pips.js';
 import { ArmorSection } from './ArmorSection.js';
-import { MakeCampModal } from './MakeCampModal.js';
 import type { TakenStatus } from './TakeStrainModal.js';
 import type { CampAdvanceContext } from './CampAdvanceSteps.js';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
@@ -37,6 +36,8 @@ const TakeStrainModal = lazy(() => import('./TakeStrainModal.js').then((m) => ({
 const CampAdvanceSteps = lazy(() => import('./CampAdvanceSteps.js').then((m) => ({ default: m.CampAdvanceSteps })));
 const DyingNotices = lazy(() => import('./DyingNotices.js').then((m) => ({ default: m.DyingNotices })));
 const RecuperateModal = lazy(() => import('./RecuperateModal.js').then((m) => ({ default: m.RecuperateModal })));
+// Lazy too (0.88.0): it opens only on Make Camp, and the first load was 0.04 kB over budget.
+const MakeCampModal = lazy(() => import('./MakeCampModal.js').then((m) => ({ default: m.MakeCampModal })));
 
 const SEVERITIES: StatusSeverity[] = ['Minor', 'Major', 'Severe'];
 const SEVERITY_COLOR: Record<StatusSeverity, string> = { Minor: 'var(--ink-text-muted)', Major: 'var(--danger)', Severe: 'var(--danger)' };
@@ -484,6 +485,7 @@ export function StatusesPanel(props: {
       )}
 
       {confirmingCamp && (
+        <Suspense fallback={null}>
         <MakeCampModal
           markedConditions={markedConditions}
           advances={
@@ -496,6 +498,7 @@ export function StatusesPanel(props: {
           onApply={makeCamp}
           onClose={() => setConfirmingCamp(false)}
         />
+        </Suspense>
       )}
 
       <Suspense fallback={null}>

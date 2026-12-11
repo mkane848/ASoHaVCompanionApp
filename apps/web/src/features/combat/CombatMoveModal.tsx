@@ -14,12 +14,8 @@ import fieldStyles from '../../components/form/field.module.css';
 import modal from '../../styles/modal.module.css';
 import styles from './CombatMoveModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TierChoiceRow } from '../sheet/TierChoiceRow.js';
 
-const TIER_BUTTONS: { tier: RollTier; label: string }[] = [
-  { tier: 'Tier3', label: '10+' },
-  { tier: 'Tier2', label: '7–9' },
-  { tier: 'Tier1', label: '6-' },
-];
 
 const DEFAULT_EXTRA_STATUS: Partial<Record<GambitKey, string>> = { Impede: '' };
 
@@ -180,19 +176,7 @@ export function CombatMoveModal({
           />
 
           <label className={fieldStyles.label} id="combat-move-tier-label">Which tier did you roll?</label>
-          <div className={styles.tierRow} role="group" aria-labelledby="combat-move-tier-label">
-            {TIER_BUTTONS.map((t) => (
-              <button
-                key={t.tier}
-                type="button"
-                aria-pressed={tier === t.tier}
-                className={`tap-inline ${styles.tierButton} ${tier === t.tier ? styles.tierButtonActive : ''}`}
-                onClick={() => { setTier(t.tier); setGambits([]); setRolledTwelve(false); }}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <TierChoiceRow className={styles.tierRow} ariaLabelledBy="combat-move-tier-label" chosen={tier} onChoose={(t) => { setTier(t); setGambits([]); setRolledTwelve(false); }} />
 
           {tier && (
             <p className={styles.note}>
@@ -277,7 +261,7 @@ export function CombatMoveModal({
               const result: CombatMoveResult = { targetId: target.Id, amount: finalAmount, gambits: buildChosenGambits() };
               if (tier === 'Tier1') {
                 const title = kind === 'Melee' ? 'Engage in Melee' : 'Engage at Range';
-                drama.gain(`A 6- on ${title}`);
+                drama.gain(`A 6− on ${title}`);
               }
               builderRef.current?.tierReported();
               onApplyToEnemy(result);

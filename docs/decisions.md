@@ -2246,4 +2246,9 @@ these rather than burying them:
     - **Darken Notice Board's `--gold-dark` and lighten its board backing** rather than switch gold labels to ink. Gold is the appearance's accent, and both changes are small (#86682c → #6b5323; 18% → 8% black).
     - **New tokens for the three real roles:** `--ink-on-ground-muted` (secondary text on the page), `--gold-on-ground` (gold text on the page) and `--gold-fill` (a gold fill ink reads on). Text faded with `opacity` is replaced by a colour, since `opacity` cannot be checked against a token.
     - **The rendered check runs on the tablets legs,** the shortest, once per appearance, as a step rather than a job, so no new required check name is needed.
+100. **One choice control and one tier spelling (`0.88.0`, GitHub #237/#235).** Calls made:
+    - **A radio group, not toggle buttons with `aria-pressed`,** for a row where exactly one option is chosen: it is what the control is, it gives arrow-key movement, and the chosen option is read out as "checked". A row that can return to nothing chosen (a filter, a declared Skill Tag) keeps toggle buttons with `aria-pressed`.
+    - **A tier row that acts at once is not a radio group.** In a radio group the arrow keys choose, so a row where choosing applies a result (Camp Actions' Project Clock, Downtime's Pursue, a Clock roll, a Move's result) would fire on every arrow key. `TierChoiceRow` without a `chosen` value renders plain buttons in the same look.
+    - **`6−` with a true minus** (owner decision 2026-12-11), though the ruleset mostly writes `6-`; it sits beside the en dash of `7–9`. Rules prose keeps "On a miss".
+    - **The Dying choice's three cards stay as they are:** stacked, left-aligned cards with a blurb, already announced with `aria-pressed`. Folding them into `ChoiceGroup` would need a second layout.
 

@@ -66,7 +66,7 @@ export function SetOutModal({ sheet, library, commitSheet, onClose }: { sheet: C
   }
 
   function applyScoutMiss() {
-    drama.gain('A 6- on Scout Ahead');
+    drama.gain('A 6− on Scout Ahead');
     commitSheet((d) => {
       addMotifPotential(d.Motifs[scoutMotifIndex], 1, library.settings.PotentialTrackLength);
       d.Advancement.History.unshift({ Id: newId('h'), At: nowIso(), Action: 'noted', Name: 'Scout Ahead', Effect: 'Marked Potential — the GM makes a hard move.' });
@@ -82,7 +82,7 @@ export function SetOutModal({ sheet, library, commitSheet, onClose }: { sheet: C
   }
 
   function applyVentureMiss() {
-    drama.gain('A 6- on Venture Forth');
+    drama.gain('A 6− on Venture Forth');
     commitSheet((d) => {
       addMotifPotential(d.Motifs[ventureMotifIndex], 1, library.settings.PotentialTrackLength);
       d.Advancement.History.unshift({ Id: newId('h'), At: nowIso(), Action: 'noted', Name: 'Venture Forth', Effect: 'Marked Potential — the GM makes a hard move.' });

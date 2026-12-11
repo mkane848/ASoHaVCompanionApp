@@ -89,7 +89,7 @@ export function KeepWatchModal({
   }
 
   function applyVolunteerMiss() {
-    drama.gain('A 6- on Keep Watch');
+    drama.gain('A 6− on Keep Watch');
     log("On a 6-, whatever it is gets to you before you notice it — the GM takes or holds a hard move.");
     setVolunteerApplied(true);
   }
@@ -166,7 +166,7 @@ export function KeepWatchModal({
             </div>
           )}
 
-          <p className={styles.hint}>Not keeping watch? Treat any threat as a 6- on this roll.</p>
+          <p className={styles.hint}>Not keeping watch? Treat any threat as a 6− on this roll.</p>
 
           <button type="button" className={`tap-inline ${modal.secondaryAction} ${styles.close}`} onClick={onClose}>Close</button>
         </div>

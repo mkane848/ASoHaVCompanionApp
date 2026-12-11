@@ -138,7 +138,7 @@ export function AdminListPane({
       {rows.map((r) => {
         const selected = selectedId === r.Id;
         return (
-          <button key={r.Id} className={`${styles.row} ${selected ? styles.rowSelected : ''}`} onClick={() => onOpen(r.Id)}>
+          <button key={r.Id} type="button" aria-current={selected ? 'true' : undefined} className={`${styles.row} ${selected ? styles.rowSelected : ''}`} onClick={() => onOpen(r.Id)}>
             <div className={styles.rowName}>{r.Name || '(unnamed)'}</div>
             <div className={styles.rowSubtitle}>{subtitleFor(col.key, r, library)}</div>
           </button>

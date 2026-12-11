@@ -51,6 +51,12 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   `--ink-on-ground` / `--ink-on-ground-muted`, and gold text there `--gold-on-ground`. Fade text with
   a text token, never `opacity`. `npm run test:contrast -w @asohav/web` measures every screen in both
   appearances and fails below 4.5:1.
+- **A row of mutually exclusive choices is a `ChoiceGroup` (`components/`, `0.88.0`).** A labelled
+  radio group, with the chosen option `aria-checked` and arrow keys that move and choose; one look.
+  Roll tiers use `TierChoiceRow` (built on it) with `TIER_LABELS`/`TIER_LONG` from `@asohav/shared`;
+  never write the tier labels by hand. A row that can return to "none" (a filter, a toggled tag)
+  uses buttons with `aria-pressed`; navigation uses `aria-current`; a row whose buttons act at once
+  is plain buttons, never a radio group.
 - **Short player-authored text is tap-to-edit, never a permanently-live input** — `InlineEdit`
   (`apps/web/src/components/`), and `TagList` for a list of them. This is not only a visual
   preference: the responsive smoke test requires every `button, a, input, select, textarea` to hold

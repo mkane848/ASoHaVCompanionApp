@@ -358,6 +358,37 @@ const TESTS = [
     },
   },
   {
+    // 0.88.0 (GitHub #235/#237): the tier picker announces the chosen tier (it is a radio group)
+    // and uses the one spelling, 10+ / 7–9 / 6−.
+    name: 'choice: the Recuperate tier picker announces the chosen tier',
+    route: 'route=/c/cm-1/sheet&as=ryan',
+    async run(page) {
+      await mockApi(page, []);
+      const open = page.getByRole('button', { name: /^Recuperate/ }).first();
+      await open.waitFor({ timeout: 8000 });
+      await open.click();
+      const group = page.getByRole('dialog').getByRole('radiogroup');
+      await group.waitFor({ timeout: 5000 });
+      const labels = await group.getByRole('radio').allTextContents();
+      if (labels.join(' ') !== '10+ 7–9 6−') return `tier labels are "${labels.join(' ')}"`;
+      await group.getByRole('radio', { name: '7–9' }).click();
+      const checked = await group.getByRole('radio', { name: '7–9' }).getAttribute('aria-checked');
+      return checked === 'true' ? null : `7–9 has aria-checked="${checked}" after a tap`;
+    },
+  },
+  {
+    // 0.88.0 (GitHub #237): Content Admin's navigation marks where you are for a screen reader.
+    name: 'choice: Content Admin navigation marks the current section',
+    route: 'route=/admin&as=mike',
+    async run(page) {
+      await mockApi(page, []);
+      const current = page.locator('[aria-current="page"]');
+      await current.first().waitFor({ timeout: 8000 });
+      const n = await current.count();
+      return n === 1 ? null : `${n} navigation items carry aria-current="page"`;
+    },
+  },
+  {
     // 0.77.1, R-08: a confirmation opened with the destructive button focused, so Enter on open
     // removed the Clock. The safe button must be the one focused.
     name: 'confirm dialog: Cancel is focused when it opens',
