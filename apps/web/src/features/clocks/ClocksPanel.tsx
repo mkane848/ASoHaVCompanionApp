@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CampaignBootstrap, Clock, ClockKind } from '@asohav/shared';
-import { applyClockRoll, clockOutcome, isClockFull, newId, nowIso, tickClock, type RollTier } from '@asohav/shared';
+import { applyClockRoll, clockOutcome, isClockFull, newId, nowIso, tickClock, type RollTier, TIER_LABELS, TIER_ORDER } from '@asohav/shared';
 import { useClockActions } from '../../lib/mutations.js';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
 import { GlossaryText } from '../../components/GlossaryText.js';
@@ -12,11 +12,7 @@ import { NumberInput } from '../../components/form/NumberInput.js';
 import { useDraftInt } from '../../lib/useDraftInt.js';
 import styles from './ClocksPanel.module.css';
 
-const TIER_BUTTONS: { tier: RollTier; label: string }[] = [
-  { tier: 'Tier3', label: '10+' },
-  { tier: 'Tier2', label: '7–9' },
-  { tier: 'Tier1', label: '6−' },
-];
+const TIER_BUTTONS = TIER_ORDER.map((tier) => ({ tier, label: TIER_LABELS[tier] }));
 
 const SPEND_OPTIONS = [
   'Learn something important about another side.',

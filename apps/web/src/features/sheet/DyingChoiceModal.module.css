@@ -45,15 +45,6 @@
     gap: var(--sp-2);
   }
 
-  .tier {
-    flex: 1;
-    min-height: var(--tap-min);
-    background: transparent;
-    border: 1px solid var(--ink-25);
-    color: var(--ink-70);
-    font-size: var(--fs-body);
-    font-weight: 600;
-  }
 
   .note {
     margin: var(--sp-2) 0 0;

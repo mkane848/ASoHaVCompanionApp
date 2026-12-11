@@ -1,0 +1,59 @@
+@layer components {
+  .label {
+    composes: label from '../styles/typography.module.css';
+    margin-bottom: var(--sp-2);
+  }
+
+  .row {
+    gap: var(--sp-2);
+  }
+
+  .stretch > .option {
+    flex: 1 1 0;
+  }
+
+  /* One look for every choice row (0.88.0, #237): an outlined option, and the chosen one filled
+     with --gold-fill, which ink text reads on at 4.5:1 in both appearances (scripts/check-contrast.mjs). */
+  .option {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: var(--tap-min);
+    min-width: var(--tap-min);
+    padding: var(--sp-1) var(--sp-3);
+    background: transparent;
+    border: 1px solid var(--gold-line);
+    color: var(--gold-dark);
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .checked {
+    background: var(--gold-fill);
+    border-color: var(--gold-fill);
+    color: var(--ink);
+  }
+
+  .option:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .option:disabled {
+    opacity: 0.45;
+  }
+
+  .optionLabel {
+    line-height: 1.2;
+  }
+
+  .caption {
+    font-size: var(--fs-label);
+    font-weight: 400;
+    color: inherit;
+    line-height: 1.3;
+  }
+}

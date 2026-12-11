@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import type { CharacterSheet, Library, Move, MoveResults, Party } from '@asohav/shared';
-import { newId } from '@asohav/shared';
+import { newId, TIER_LONG } from '@asohav/shared';
 import { useSheetUiStore } from '../../store/sheetUiStore.js';
 import { usePanelCollapseStore } from '../../store/panelCollapseStore.js';
 import { GlossaryText } from '../../components/GlossaryText.js';
@@ -15,7 +15,6 @@ import styles from './MovesDrawer.module.css';
 // once it is open.
 const MoveRollHelper = lazy(() => import('./MoveRollHelper.js').then((m) => ({ default: m.MoveRollHelper })));
 
-const TIER_LABELS: Record<keyof MoveResults, string> = { Tier3: 'On a 10+', Tier2: 'On a 7–9', Tier1: 'On a miss' };
 const TIER_ORDER: (keyof MoveResults)[] = ['Tier3', 'Tier2', 'Tier1'];
 
 const groupCollapseKey = (key: string) => `moves-group-${key}`;
@@ -122,6 +121,8 @@ export function MovesDrawer({
 
           <div className={`tap-row ${styles.filterRow}`}>
             <button
+              type="button"
+              aria-pressed={!moveVirtueFilter}
               className={`tap-inline ${styles.filterChip} ${!moveVirtueFilter ? styles.filterChipActive : ''}`}
               onClick={() => setMoveVirtueFilter(null)}
             >
@@ -130,6 +131,8 @@ export function MovesDrawer({
             {allGroupKeys.map((key) => (
               <button
                 key={key}
+                type="button"
+                aria-pressed={moveVirtueFilter === key}
                 className={`tap-inline ${styles.filterChip} ${moveVirtueFilter === key ? styles.filterChipActive : ''}`}
                 onClick={() => setMoveVirtueFilter(moveVirtueFilter === key ? null : key)}
               >
@@ -215,7 +218,7 @@ export function MovesDrawer({
                           const r = m.Results[k];
                           return (
                             <div key={k} className={styles.tier}>
-                              <div className={styles.tierLabel}>{TIER_LABELS[k]}</div>
+                              <div className={styles.tierLabel}>{TIER_LONG[k]}</div>
                               <div className={styles.tierText}><GlossaryText text={r.Description} matcher={matcher} /></div>
                               {r.Options.map((o, i) => (
                                 <div key={i} className={styles.option}>
@@ -232,7 +235,7 @@ export function MovesDrawer({
                               const r = m.PlayerVariantResults![k];
                               return (
                                 <div key={k} className={styles.tierTight}>
-                                  <div className={styles.tierLabel}>{TIER_LABELS[k]}</div>
+                                  <div className={styles.tierLabel}>{TIER_LONG[k]}</div>
                                   <div className={styles.tierText}><GlossaryText text={r.Description} matcher={matcher} /></div>
                                 </div>
                               );

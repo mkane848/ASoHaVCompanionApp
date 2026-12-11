@@ -4,12 +4,11 @@ import { useModalA11y } from '../../lib/useModalA11y.js';
 import modal from '../../styles/modal.module.css';
 import styles from './RecuperateModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TierChoiceRow } from './TierChoiceRow.js';
 
-const TIER_BUTTONS: { tier: RollTier; label: string; segments: number }[] = [
-  { tier: 'Tier3', label: '10+', segments: 3 },
-  { tier: 'Tier2', label: '7–9', segments: 2 },
-  { tier: 'Tier1', label: '6-', segments: 1 },
-];
+/** Healing Track segments each Recuperate tier marks. */
+const SEGMENTS: Record<RollTier, number> = { Tier3: 3, Tier2: 2, Tier1: 1 };
+
 
 /** Recuperate (V0.6 slice 1): take 2 Strain to remove any one Minor Status, then roll +Mettle to
  *  advance the Healing Track — 10+ marks 3 segments, 7-9 marks 2, 6- marks 1 (V0.7: no Drama on
@@ -67,20 +66,8 @@ export function RecuperateModal({
           )}
 
           <label className={styles.label} id="recuperate-tier-label">Roll +Mettle ({mettleScore >= 0 ? `+${mettleScore}` : mettleScore}) — which tier?</label>
-          <div className={`tap-row ${styles.tierRow}`} role="group" aria-labelledby="recuperate-tier-label">
-            {TIER_BUTTONS.map((t) => (
-              <button
-                key={t.tier}
-                type="button"
-                aria-pressed={tier === t.tier}
-                className={`tap-inline ${styles.tierButton} ${tier === t.tier ? styles.tierButtonActive : ''}`}
-                onClick={() => setTier(t.tier)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          {tier && <p className={styles.note}>Marks {TIER_BUTTONS.find((t) => t.tier === tier)!.segments} segment(s) on the Healing Track. Takes 2 Strain.</p>}
+          <TierChoiceRow className={styles.tierRow} ariaLabelledBy="recuperate-tier-label" chosen={tier} onChoose={setTier} />
+          {tier && <p className={styles.note}>Marks {SEGMENTS[tier]} segment(s) on the Healing Track. Takes 2 Strain.</p>}
 
           <button className={`tap-inline ${modal.primaryAction}`} disabled={!tier} onClick={() => {
             if (tier) {

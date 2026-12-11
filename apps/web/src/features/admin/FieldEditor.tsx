@@ -1,15 +1,12 @@
 import type { EnemyStatBlock, FieldDef, MoveResult, MoveResults } from '@asohav/shared';
+import { TIER_LABELS, TIER_ORDER } from '@asohav/shared';
 import shared from './adminShared.module.css';
 import styles from './FieldEditor.module.css';
 import { EnemyStatBlockEditor } from './EnemyStatBlockEditor.js';
 
 const EMPTY_MOVE_RESULT: MoveResult = { Description: '', Options: [], ChooseCount: 0 };
 const EMPTY_MOVE_RESULTS: MoveResults = { Tier3: EMPTY_MOVE_RESULT, Tier2: EMPTY_MOVE_RESULT, Tier1: EMPTY_MOVE_RESULT };
-const MOVE_RESULT_TIERS: { key: keyof MoveResults; label: string }[] = [
-  { key: 'Tier3', label: '10+' },
-  { key: 'Tier2', label: '7–9' },
-  { key: 'Tier1', label: 'Miss' },
-];
+const MOVE_RESULT_TIERS: { key: keyof MoveResults; label: string }[] = TIER_ORDER.map((key) => ({ key, label: TIER_LABELS[key] }));
 
 /** One Tier's Description/Options/ChooseCount, for the `moveResults` field type below. The
  *  Options textarea deliberately doesn't trim/filter blank lines on every keystroke (only on

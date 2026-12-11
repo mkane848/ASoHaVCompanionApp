@@ -10,12 +10,8 @@ import { HeroRollBuilder, type HeroRollBuilderHandle } from '../roll/HeroRollBui
 import modal from '../../styles/modal.module.css';
 import styles from './TakeStrainModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TierChoiceRow } from './TierChoiceRow.js';
 
-const TIER_BUTTONS: { tier: RollTier; label: string }[] = [
-  { tier: 'Tier3', label: '10+' },
-  { tier: 'Tier2', label: '7–9' },
-  { tier: 'Tier1', label: 'Miss' },
-];
 
 const SEVERITIES: StatusSeverity[] = ['Minor', 'Major', 'Severe'];
 
@@ -135,20 +131,8 @@ export function TakeStrainModal({
             <div className={styles.resistBox}>
               <HeroRollBuilder ref={builderRef} mode="Resist" virtueId={null} sheet={sheet} library={library} commit={commit} />
               <label className={styles.label} id="take-strain-tier-label">Which tier did you roll?</label>
-              <div className={`tap-row ${styles.tierRow}`} role="group" aria-labelledby="take-strain-tier-label">
-                {TIER_BUTTONS.map((t) => (
-                  <button
-                    key={t.tier}
-                    type="button"
-                    aria-pressed={tier === t.tier}
-                    className={`tap-inline ${styles.tierButton} ${tier === t.tier ? styles.tierButtonActive : ''}`}
-                    onClick={() => setTier(t.tier)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <p className={styles.helpText}>10+ reduces it by 2 · 7–9 by 1 · 6- by 0, and the GM gains a Drama.</p>
+              <TierChoiceRow className={styles.tierRow} ariaLabelledBy="take-strain-tier-label" chosen={tier} onChoose={setTier} />
+              <p className={styles.helpText}>10+ reduces it by 2 · 7–9 by 1 · 6− by 0, and the GM gains a Drama.</p>
             </div>
           )}
 
@@ -179,7 +163,7 @@ export function TakeStrainModal({
             onClick={() => {
               if (!canApply) return;
               if (method === 'resist' && tier === 'Tier1') {
-                drama.gain('A 6- on a Resist');
+                drama.gain('A 6− on a Resist');
               }
               if (method === 'resist') builderRef.current?.tierReported();
               const taken: TakenStatus[] = method === 'status' ? picks.map((p) => ({ Severity: p.Severity, Name: p.Name.trim(), Description: '' })) : [];

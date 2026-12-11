@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import type { CharacterSheet, Library, Move, RollTier } from '@asohav/shared';
-import { addMotifPotential, grantHold, holdGrantForTier } from '@asohav/shared';
+import { addMotifPotential, grantHold, holdGrantForTier, TIER_LABELS, TIER_ORDER } from '@asohav/shared';
 import { useDrama } from '../../lib/useDrama.js';
 import { useRollReported } from './rollReport.js';
 import heroStyles from './HeroRollBuilder.module.css';
 import styles from './TierReport.module.css';
 
-const TIER_LABELS: Record<RollTier, string> = { Tier3: '10+', Tier2: '7–9', Tier1: '6-' };
-const ALL_TIERS: RollTier[] = ['Tier3', 'Tier2', 'Tier1'];
 
 /** After the table rolls, the player reports the tier they hit and the app applies what follows
  *  from it — this app never rolls (CLAUDE.md). On any tier, a Move's Hold grant is applied.
@@ -38,7 +36,7 @@ export function TierReport({ move, sheet, library, commit, inCombat = false }: T
       commit((d) => { grantHold(d, move.Id, holdAmount); });
     }
     if (tier === 'Tier1') {
-      drama.gain(`A 6- on ${move.Name}`);
+      drama.gain(`A 6− on ${move.Name}`);
     }
     rollReported?.();
     setReportedTier(tier);
@@ -59,7 +57,7 @@ export function TierReport({ move, sheet, library, commit, inCombat = false }: T
     <div className={heroStyles.holdBlock}>
       <div className={heroStyles.holdLabel}>Report your result:</div>
       <div className={`tap-row ${heroStyles.holdRow}`}>
-        {ALL_TIERS.map((t) => {
+        {TIER_ORDER.map((t) => {
           const holdAmount = holdGrantForTier(move, t);
           const buttonText = holdAmount > 0
             ? `${TIER_LABELS[t]} · +${holdAmount} Hold`

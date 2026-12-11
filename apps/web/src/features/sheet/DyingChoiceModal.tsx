@@ -5,6 +5,7 @@ import { useModalA11y } from '../../lib/useModalA11y.js';
 import modal from '../../styles/modal.module.css';
 import styles from './DyingChoiceModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TierChoiceRow } from './TierChoiceRow.js';
 
 type Choice = 'Scar' | 'RiskDeath' | 'BlazeOfGlory';
 
@@ -14,11 +15,12 @@ const CHOICES: { key: Choice; label: string; blurb: string }[] = [
   { key: 'BlazeOfGlory', label: 'Blaze of Glory', blurb: 'One final heroic achievement, then your Hero dies.' },
 ];
 
-const TIERS: { tier: RollTier; label: string; result: string }[] = [
-  { tier: 'Tier3', label: '10+', result: 'You live, for now. Remove 1 Strain. You are no longer Dying.' },
-  { tier: 'Tier2', label: '7–9', result: 'You live, still Dying, at great cost. The GM decides what Scar you take. Accept it or perish.' },
-  { tier: 'Tier1', label: '6-', result: 'You are going to die shortly. What are the last things you experience? What are your last words?' },
-];
+/** What each Risk Death tier means, shown once the tier is reported. */
+const RESULTS: Record<RollTier, string> = {
+  Tier3: 'You live, for now. Remove 1 Strain. You are no longer Dying.',
+  Tier2: 'You live, still Dying, at great cost. The GM decides what Scar you take. Accept it or perish.',
+  Tier1: 'You are going to die shortly. What are the last things you experience? What are your last words?',
+};
 
 /** The Dying choice (V0.7 slice 8b, Ruleset-V0.7.md L615-656). The app never rolls: for Risk Death the
  *  player reports the tier the table rolled, and `onSubmit` sends it to the server, which applies
@@ -103,14 +105,8 @@ export function DyingChoiceModal({
           {choice === 'RiskDeath' && (
             <>
               <p className={styles.label} id="risk-tier-label">Roll +Nothing at the table. Which tier?</p>
-              <div className={`tap-row ${styles.tierRow}`} role="group" aria-labelledby="risk-tier-label">
-                {TIERS.map((t) => (
-                  <button key={t.tier} type="button" aria-pressed={tier === t.tier} className={`tap-inline ${styles.tier} ${tier === t.tier ? styles.active : ''}`} onClick={() => setTier(t.tier)}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              {tier && <p className={styles.note}>{TIERS.find((t) => t.tier === tier)!.result}</p>}
+              <TierChoiceRow className={styles.tierRow} ariaLabelledBy="risk-tier-label" chosen={tier} onChoose={setTier} />
+              {tier && <p className={styles.note}>{RESULTS[tier]}</p>}
             </>
           )}
 

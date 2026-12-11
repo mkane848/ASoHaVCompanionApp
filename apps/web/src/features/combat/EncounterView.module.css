@@ -358,21 +358,7 @@
     background: var(--gold-tint);
   }
 
-  .tierButton {
-    flex: 1;
-    min-height: var(--tap-min);
-    background: transparent;
-    border: 1px solid var(--ink-25);
-    color: var(--ink-70);
-    font-size: var(--fs-body);
-    font-weight: 600;
-  }
 
-  .tierButtonActive {
-    border-color: var(--gold);
-    color: var(--ink);
-    background: var(--gold-tint);
-  }
 
   .helpText {
     margin: var(--sp-1) 0 0;

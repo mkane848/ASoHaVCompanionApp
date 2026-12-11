@@ -110,7 +110,7 @@ export function AdminNav({
 
 function NavButton({ active, onClick, label, count }: { active: boolean; onClick: () => void; label: string; count: number | string }) {
   return (
-    <button className={`${styles.navButton} ${active ? styles.navButtonActive : ''}`} onClick={onClick}>
+    <button type="button" aria-current={active ? 'page' : undefined} className={`${styles.navButton} ${active ? styles.navButtonActive : ''}`} onClick={onClick}>
       <span className={styles.navLabel}>{label}</span>
       <span className={styles.navCount}>{count}</span>
     </button>

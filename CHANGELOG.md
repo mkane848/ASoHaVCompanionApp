@@ -30,6 +30,17 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.88.0] — 2026-12-11T21:00:00Z
+
+**One choice control, and one way to write a roll tier.** MINOR: a new shared component and visible label changes. No migration, no seed change. Second of five PRs from the UI consistency review (tracking #242); fixes #237 and #235.
+
+- **`ChoiceGroup`** (`components/ChoiceGroup.tsx`): a labelled `role="radiogroup"` of 44px `role="radio"` options with `aria-checked`, a roving tab stop, arrow keys that move and choose, an optional caption per option, and one look (chosen = `--gold-fill`).
+- **Tier pickers use it.** `TierChoiceRow` is now built on `ChoiceGroup` and replaces the hand-built tier rows in a Combat Move, Take Strain, Recuperate, an incoming Strain offer and the Dying choice's Risk Death, as well as Make Camp, Keep Watch, Set Out and Enjoy Downtime. The chosen tier is now announced everywhere; before, the shared row announced nothing. Rows where a tier acts at once (Camp Actions' Project Clock, Downtime's Pursue, a Clock roll, a Move's result) stay plain buttons, because arrow keys in a radio group would fire them.
+- **One tier spelling** (owner decision): `10+`, `7–9`, `6−` (true minus) for buttons, log lines and Drama notes, and "On a 10+ / On a 7–9 / On a miss" in rules text. They are defined once, as `TIER_LABELS`, `TIER_LONG` and `TIER_ORDER` in `@asohav/shared`. "Miss" (Take Strain, Content Admin's Move editor) and the hyphenated `6-` are gone.
+- **Other choices are announced too:** the roll builder's Skill Tags and the Moves drawer's filters set `aria-pressed`, and Content Admin's navigation and its selected record set `aria-current`.
+- **Tests:** jsdom tests for `ChoiceGroup` and `TierChoiceRow`, and two behaviour checks (the Recuperate tier is `aria-checked` after a tap; Content Admin marks the current section).
+- **Bundle:** `MakeCampModal` is now lazy-loaded to pay for the shared component; first-load JS is 219.35 kB gzip of the 220.00 kB budget.
+
 ## [0.87.0] — 2026-12-11T19:00:00Z
 
 **Every screen readable in both appearances, held by a rendered contrast check in CI.** MINOR: a new CI step and visible colour changes. No migration, no seed change. The first of five PRs from the UI consistency review (tracking #242); fixes #232 and #233, closes #145.
