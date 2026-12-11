@@ -12,6 +12,7 @@ import { NumberInput } from '../../components/form/NumberInput.js';
 import { useDraftInt } from '../../lib/useDraftInt.js';
 import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './ClocksPanel.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const TIER_BUTTONS = TIER_ORDER.map((tier) => ({ tier, label: TIER_LABELS[tier] }));
 
@@ -82,7 +83,7 @@ function NewClockForm({ onCreate, onCancel }: { onCreate: (title: string, kind: 
       <label className={styles.formLabel} htmlFor="new-clock-title">
         Title
       </label>
-      <input
+      <TextInput
         id="new-clock-title"
         className={styles.formInput}
         placeholder="Castle, Perimeter Guard, Revolution…"
@@ -104,9 +105,8 @@ function NewClockForm({ onCreate, onCancel }: { onCreate: (title: string, kind: 
       <label className={styles.formLabel} htmlFor="new-clock-segments">
         Segments
       </label>
-      <input
+      <NumberInput
         id="new-clock-segments"
-        type="number"
         className={styles.formInput}
         min={2}
         step={2}

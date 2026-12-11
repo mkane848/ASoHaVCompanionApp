@@ -2258,4 +2258,11 @@ these rather than burying them:
     - **Reminders and Scars lose their "Remove" text button for the ×,** so every removal looks the same.
     - **TrackStepper keeps its dots** (Potential, Act Breaks, Forsakes): the dots show a track's length, which a number cannot. It composes Stepper's button style.
     - **Loading has no spinner.** Every wait is short; a spinner adds motion for no information.
+102. **Every typed field is a form component (`0.90.0`, GitHub #243).** Calls made:
+    - **Creating the World reads as text, like the sheet.** Names and the Starting Place answers are `InlineEdit`; CATS and every card description are `ProseField`, so glossary terms link there too. Each card field gained a visible label. A write is skipped when the value did not change, where the old `onBlur` wrote the whole World document on every blur.
+    - **A new `TextArea`,** since `components/form/` had no multi-line field and the issue's "adopt, nothing new" could not cover the 20-odd raw textareas otherwise.
+    - **The conversion keeps each field's own class.** The shared box (border, padding, 44px floor, 16px on touch) sits underneath and a local class still wins where it sets the same property, so no screen was redesigned in passing. Fields on desktop grew to the shared 44px height.
+    - **The lint rule is an error, not a warning,** so a new raw field fails CI. Lint's warning ceiling (54) is unchanged.
+    - **The Moves drawer's search stays raw,** like the Glossary drawer's: a search box styled as part of its drawer, not a form field.
+    - **The contrast check now reads a control's own value** (a select's chosen option, typed text), which no text node carries. It found a World card's Place type select in light page ink on the light card in Notice Board; the card now sets panel ink for everything inside it.
 

@@ -50,7 +50,6 @@
     margin: 10px 0;
   }
 
-  .input,
   .textarea {
     width: 100%;
     min-height: var(--tap-min);
@@ -80,6 +79,9 @@
     padding: 12px 14px;
     margin-bottom: 10px;
     background: var(--panel);
+    /* Panel ink for everything inside, so a control that inherits its colour (the Place type
+       Select) is not left with Notice Board's light page ink on the light card (0.90.0). */
+    color: var(--ink);
   }
 
   .cardHead {
@@ -89,18 +91,48 @@
     margin-bottom: 6px;
   }
 
+  /* A card's name: display type, reading as a heading until tapped. */
   .cardName {
     flex: 1;
-    /* An input's own minimum width otherwise pushed the remove button off a 320px screen. */
+    /* The button's own minimum width otherwise pushed the remove button off a 320px screen. */
     min-width: 0;
-    min-height: var(--tap-min);
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--ink-28);
-    padding: 6px 10px;
-    font-size: var(--fs-input);
     font-family: var(--font-display);
     font-weight: 600;
+  }
+
+  /* A short answer (0.90.0, #243): text with a dashed underline that says "tap to edit", in
+     place of a bordered input that was always live. Its editor keeps the same box. */
+  .short {
+    display: block;
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: var(--sp-2) 0;
+    border-bottom: 1px dashed var(--ink-28);
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .shortInput {
+    padding: var(--sp-2) 0;
+    border-bottom: 1px solid var(--gold-dark);
+    color: var(--ink);
+  }
+
+  /* Archived: the answer as plain text. */
+  .readOnly {
+    margin: 0;
+    border-bottom: none;
+  }
+
+  .unset {
+    color: var(--ink-text-faint);
+    font-style: italic;
+  }
+
+  /* A card field's visible label (#243: no placeholder-only fields). */
+  .cardLabel {
+    composes: label from '../../styles/typography.module.css';
+    margin: var(--sp-2) 0 0;
   }
 
   .cardTextarea {

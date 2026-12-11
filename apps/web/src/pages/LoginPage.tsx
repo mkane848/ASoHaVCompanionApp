@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../lib/api.js';
 import styles from './LoginPage.module.css';
+import { TextInput } from '../components/form/TextInput.js';
 
 export default function LoginPage() {
   const qc = useQueryClient();
@@ -38,14 +39,14 @@ export default function LoginPage() {
         <form onSubmit={submit} className={styles.form}>
           {mode === 'register' && (
             <Field label="Name">
-              <input value={name} onChange={(e) => setName(e.target.value)} required className={`tap-inline ${styles.input}`} />
+              <TextInput value={name} onChange={(e) => setName(e.target.value)} required className={`tap-inline ${styles.input}`} />
             </Field>
           )}
           <Field label="Email">
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={`tap-inline ${styles.input}`} />
+            <TextInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={`tap-inline ${styles.input}`} />
           </Field>
           <Field label="Password">
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className={`tap-inline ${styles.input}`} />
+            <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className={`tap-inline ${styles.input}`} />
           </Field>
 
           {error && <div className={styles.error}>{error}</div>}

@@ -8,6 +8,7 @@ import modal from '../../styles/modal.module.css';
 import styles from './MotifPanel.module.css';
 import type { SheetCommit } from './Panel.js';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const ImprovementTreePicker = lazy(() => import('./ImprovementTreePicker.js').then((m) => ({ default: m.ImprovementTreePicker })));
 const TagRewriteModal = lazy(() => import('./TagRewriteModal.js').then((m) => ({ default: m.TagRewriteModal })));
@@ -194,7 +195,7 @@ function MotifAdvanceModal({ motif, library, eligible, virtueId, onVirtue, strai
           <div className={styles.thenHeading}>Always — choose one</div>
           {(['AddSkillTag', 'AddFlawTag'] as const).map((o) => (
             <div key={o} className={styles.advanceOption}>
-              <input
+              <TextInput
                 aria-label={`New ${o === 'AddSkillTag' ? 'Skill' : 'Flaw'} Tag`}
                 className={`tap-inline ${styles.advanceInput}`}
                 value={newTag}

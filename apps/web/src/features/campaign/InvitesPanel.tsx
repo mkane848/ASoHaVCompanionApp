@@ -4,6 +4,7 @@ import type { InviteDelivery } from '../../lib/api.js';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
 import { Toast } from '../../components/Toast.js';
 import styles from './InvitesPanel.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** A friendly line for the transient Toast fed by a `delivery` result (0.37.0, Issue 17) — the
  *  code/link stays authoritative regardless of what this says, so a failure reads as "share it by
@@ -75,7 +76,7 @@ export function InvitesPanel({
   return (
     <div className={styles.panel}>
       <div className={`tap-row ${styles.form}`}>
-        <input
+        <TextInput
           className={`tap-inline ${styles.email}`}
           value={email}
           onChange={(e) => setEmail(e.target.value)}

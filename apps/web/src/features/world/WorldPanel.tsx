@@ -1,8 +1,11 @@
-import type { CampaignBootstrap, Connector, PersonalPlace, PlaceOfInterest, PlaceOfInterestType, World, WorldRegion } from '@asohav/shared';
+import type { CampaignBootstrap, GlossaryMatcher, Connector, PersonalPlace, PlaceOfInterest, PlaceOfInterestType, World, WorldRegion } from '@asohav/shared';
 import { newId } from '@asohav/shared';
 import { useCommitWorld } from '../../lib/mutations.js';
 import { TagList } from '../../components/TagList.js';
 import { Field } from '../../components/form/Field.js';
+import { ProseField } from '../../components/form/ProseField.js';
+import { InlineEdit } from '../../components/InlineEdit.js';
+import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import { Select } from '../../components/form/Select.js';
 import { SectionHead } from '../../components/SectionHead.js';
 import { RemoveButton, type RemoveConfirm } from '../../components/RemoveButton.js';
@@ -14,6 +17,57 @@ const PLACE_TYPES: { key: PlaceOfInterestType; label: string }[] = [
   { key: 'Landmark', label: 'Landmark' },
 ];
 
+/** A short answer: reads as text and becomes an input when tapped (InlineEdit, 0.90.0, #243),
+ *  instead of the permanently live `<input>` that saved on blur. Archived shows the text alone. */
+function ShortField({ label, value, placeholder, readOnly, onCommit, className = '' }: {
+  label: string;
+  value: string;
+  placeholder: string;
+  readOnly: boolean;
+  onCommit: (next: string) => void;
+  className?: string;
+}) {
+  if (readOnly) return <p className={`${styles.short} ${styles.readOnly} ${value ? '' : styles.unset} ${className}`}>{value || 'Not set.'}</p>;
+  return (
+    <InlineEdit
+      value={value}
+      placeholder={placeholder}
+      ariaLabel={label}
+      className={`${styles.short} ${className}`}
+      inputClassName={styles.shortInput}
+      onCommit={(next) => { if (next !== value) onCommit(next); }}
+    />
+  );
+}
+
+/** Longer prose: glossary-linked text that becomes a textarea when tapped (ProseField). */
+function LongField({ label, value, placeholder, readOnly, matcher, onCommit, className }: {
+  label: string;
+  value: string;
+  placeholder: string;
+  readOnly: boolean;
+  matcher: GlossaryMatcher | null;
+  onCommit: (next: string) => void;
+  className: string;
+}) {
+  return (
+    <ProseField
+      label={label}
+      className={className}
+      value={value}
+      placeholder={placeholder}
+      disabled={readOnly}
+      matcher={matcher}
+      onCommit={(next) => { if (next !== value) onCommit(next); }}
+    />
+  );
+}
+
+/** A card field's visible label. */
+function CardLabel({ children }: { children: string }) {
+  return <p className={styles.cardLabel}>{children}</p>;
+}
+
 /** Removing a World entry anyone has written in asks first (owner rule, #238); an untouched
  *  blank one goes at once. */
 function worldRemoveConfirm(kind: string, name: string, fields: (string | undefined)[]): RemoveConfirm | null {
@@ -24,18 +78,11 @@ function worldRemoveConfirm(kind: string, name: string, fields: (string | undefi
   };
 }
 
-function RegionCard({ region, readOnly, onSave, onRemove }: { region: WorldRegion; readOnly: boolean; onSave: (r: WorldRegion) => void; onRemove: () => void }) {
+function RegionCard({ region, readOnly, matcher, onSave, onRemove }: { region: WorldRegion; readOnly: boolean; matcher: GlossaryMatcher | null; onSave: (r: WorldRegion) => void; onRemove: () => void }) {
   return (
     <div className={styles.card}>
       <div className={styles.cardHead}>
-        <input
-          aria-label="Region name"
-          className={styles.cardName}
-          defaultValue={region.Name}
-          placeholder="Name this region…"
-          disabled={readOnly}
-          onBlur={(e) => onSave({ ...region, Name: e.target.value })}
-        />
+        <ShortField label="Region name" value={region.Name} placeholder="Name this region…" readOnly={readOnly} className={styles.cardName} onCommit={(next) => onSave({ ...region, Name: next })} />
         {!readOnly && (
           <RemoveButton
             label={`Remove ${region.Name || 'this region'}`}
@@ -44,38 +91,19 @@ function RegionCard({ region, readOnly, onSave, onRemove }: { region: WorldRegio
           />
         )}
       </div>
-      <textarea
-        aria-label="Region description"
-        className={styles.cardTextarea}
-        defaultValue={region.Description}
-        placeholder="Terrain type or political occupant…"
-        disabled={readOnly}
-        onBlur={(e) => onSave({ ...region, Description: e.target.value })}
-      />
-      <textarea
-        aria-label="Region note"
-        className={styles.cardTextarea}
-        defaultValue={region.Note}
-        placeholder="One interesting truth or rumor about it (optional)…"
-        disabled={readOnly}
-        onBlur={(e) => onSave({ ...region, Note: e.target.value })}
-      />
+      <CardLabel>Description</CardLabel>
+      <LongField label="Region description" className={styles.cardTextarea} value={region.Description} placeholder="Terrain type or political occupant…" readOnly={readOnly} matcher={matcher} onCommit={(next) => onSave({ ...region, Description: next })} />
+      <CardLabel>A truth or rumor</CardLabel>
+      <LongField label="Region note" className={styles.cardTextarea} value={region.Note} placeholder="One interesting truth or rumor about it (optional)…" readOnly={readOnly} matcher={matcher} onCommit={(next) => onSave({ ...region, Note: next })} />
     </div>
   );
 }
 
-function PlaceCard({ place, readOnly, onSave, onRemove }: { place: PlaceOfInterest; readOnly: boolean; onSave: (p: PlaceOfInterest) => void; onRemove: () => void }) {
+function PlaceCard({ place, readOnly, matcher, onSave, onRemove }: { place: PlaceOfInterest; readOnly: boolean; matcher: GlossaryMatcher | null; onSave: (p: PlaceOfInterest) => void; onRemove: () => void }) {
   return (
     <div className={styles.card}>
       <div className={styles.cardHead}>
-        <input
-          aria-label="Place name"
-          className={styles.cardName}
-          defaultValue={place.Name}
-          placeholder="Name this place…"
-          disabled={readOnly}
-          onBlur={(e) => onSave({ ...place, Name: e.target.value })}
-        />
+        <ShortField label="Place name" value={place.Name} placeholder="Name this place…" readOnly={readOnly} className={styles.cardName} onCommit={(next) => onSave({ ...place, Name: next })} />
         {!readOnly && (
           <RemoveButton
             label={`Remove ${place.Name || 'this place'}`}
@@ -84,35 +112,23 @@ function PlaceCard({ place, readOnly, onSave, onRemove }: { place: PlaceOfIntere
           />
         )}
       </div>
+      <CardLabel>Type</CardLabel>
       <Select aria-label="Place type" value={place.Type} disabled={readOnly} onChange={(e) => onSave({ ...place, Type: e.target.value as PlaceOfInterestType })}>
         {PLACE_TYPES.map((t) => (
           <option key={t.key} value={t.key}>{t.label}</option>
         ))}
       </Select>
-      <textarea
-        aria-label="Place description"
-        className={styles.cardTextarea}
-        defaultValue={place.Description}
-        placeholder="What's interesting about it…"
-        disabled={readOnly}
-        onBlur={(e) => onSave({ ...place, Description: e.target.value })}
-      />
+      <CardLabel>Description</CardLabel>
+      <LongField label="Place description" className={styles.cardTextarea} value={place.Description} placeholder="What's interesting about it…" readOnly={readOnly} matcher={matcher} onCommit={(next) => onSave({ ...place, Description: next })} />
     </div>
   );
 }
 
-function PersonalPlaceCard({ place, readOnly, onSave, onRemove }: { place: PersonalPlace; readOnly: boolean; onSave: (p: PersonalPlace) => void; onRemove: () => void }) {
+function PersonalPlaceCard({ place, readOnly, matcher, onSave, onRemove }: { place: PersonalPlace; readOnly: boolean; matcher: GlossaryMatcher | null; onSave: (p: PersonalPlace) => void; onRemove: () => void }) {
   return (
     <div className={styles.card}>
       <div className={styles.cardHead}>
-        <input
-          aria-label="Personal place name"
-          className={styles.cardName}
-          defaultValue={place.Name}
-          placeholder="Name this place…"
-          disabled={readOnly}
-          onBlur={(e) => onSave({ ...place, Name: e.target.value })}
-        />
+        <ShortField label="Personal place name" value={place.Name} placeholder="Name this place…" readOnly={readOnly} className={styles.cardName} onCommit={(next) => onSave({ ...place, Name: next })} />
         {!readOnly && (
           <RemoveButton
             label={`Remove ${place.Name || 'this place'}`}
@@ -121,30 +137,17 @@ function PersonalPlaceCard({ place, readOnly, onSave, onRemove }: { place: Perso
           />
         )}
       </div>
-      <textarea
-        aria-label="Significant event"
-        className={styles.cardTextarea}
-        defaultValue={place.Event}
-        placeholder="An event that happened here — a celebration, a tragedy, a catalyst…"
-        disabled={readOnly}
-        onBlur={(e) => onSave({ ...place, Event: e.target.value })}
-      />
+      <CardLabel>Significant event</CardLabel>
+      <LongField label="Significant event" className={styles.cardTextarea} value={place.Event} placeholder="An event that happened here — a celebration, a tragedy, a catalyst…" readOnly={readOnly} matcher={matcher} onCommit={(next) => onSave({ ...place, Event: next })} />
     </div>
   );
 }
 
-function ConnectorCard({ connector, readOnly, onSave, onRemove }: { connector: Connector; readOnly: boolean; onSave: (c: Connector) => void; onRemove: () => void }) {
+function ConnectorCard({ connector, readOnly, matcher, onSave, onRemove }: { connector: Connector; readOnly: boolean; matcher: GlossaryMatcher | null; onSave: (c: Connector) => void; onRemove: () => void }) {
   return (
     <div className={styles.card}>
       <div className={styles.cardHead}>
-        <input
-          aria-label="Connector name"
-          className={styles.cardName}
-          defaultValue={connector.Name}
-          placeholder="Name this connector…"
-          disabled={readOnly}
-          onBlur={(e) => onSave({ ...connector, Name: e.target.value })}
-        />
+        <ShortField label="Connector name" value={connector.Name} placeholder="Name this connector…" readOnly={readOnly} className={styles.cardName} onCommit={(next) => onSave({ ...connector, Name: next })} />
         {!readOnly && (
           <RemoveButton
             label={`Remove ${connector.Name || 'this connector'}`}
@@ -153,14 +156,8 @@ function ConnectorCard({ connector, readOnly, onSave, onRemove }: { connector: C
           />
         )}
       </div>
-      <textarea
-        aria-label="Connector description"
-        className={styles.cardTextarea}
-        defaultValue={connector.Description}
-        placeholder="A road, a river, a secret path, a ley line — where does it go…"
-        disabled={readOnly}
-        onBlur={(e) => onSave({ ...connector, Description: e.target.value })}
-      />
+      <CardLabel>Description</CardLabel>
+      <LongField label="Connector description" className={styles.cardTextarea} value={connector.Description} placeholder="A road, a river, a secret path, a ley line — where does it go…" readOnly={readOnly} matcher={matcher} onCommit={(next) => onSave({ ...connector, Description: next })} />
     </div>
   );
 }
@@ -174,6 +171,7 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
   const world = boot.world;
   const commit = useCommitWorld(campaignId);
   const archived = boot.campaign.Status === 'Archived';
+  const matcher = useGlossaryMatcher();
 
   function set<K extends keyof World>(key: K, value: World[K]) {
     commit((d) => { d[key] = value; });
@@ -194,24 +192,24 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       <div className={styles.step}>
         <div className={styles.catsGrid}>
           <Field label="Concept" htmlFor="world-concept">
-            <textarea id="world-concept" className={styles.textarea} defaultValue={world.Concept} disabled={archived} placeholder="What's this game, at a high level?" onBlur={(e) => set('Concept', e.target.value)} />
+            <ProseField id="world-concept" label="Concept" className={styles.textarea} value={world.Concept} disabled={archived} matcher={matcher} placeholder="What's this game, at a high level?" onCommit={(next) => { if (next !== world.Concept) set('Concept', next); }} />
           </Field>
           <Field label="Aim" htmlFor="world-aim">
-            <textarea id="world-aim" className={styles.textarea} defaultValue={world.Aim} disabled={archived} placeholder="What kind of story are you trying to tell?" onBlur={(e) => set('Aim', e.target.value)} />
+            <ProseField id="world-aim" label="Aim" className={styles.textarea} value={world.Aim} disabled={archived} matcher={matcher} placeholder="What kind of story are you trying to tell?" onCommit={(next) => { if (next !== world.Aim) set('Aim', next); }} />
           </Field>
           <Field label="Tone" htmlFor="world-tone">
-            <textarea id="world-tone" className={styles.textarea} defaultValue={world.Tone} disabled={archived} placeholder="Serious vs. silly, action vs. drama…" onBlur={(e) => set('Tone', e.target.value)} />
+            <ProseField id="world-tone" label="Tone" className={styles.textarea} value={world.Tone} disabled={archived} matcher={matcher} placeholder="Serious vs. silly, action vs. drama…" onCommit={(next) => { if (next !== world.Tone) set('Tone', next); }} />
           </Field>
           <Field label="Subject Matter" htmlFor="world-subject-matter">
-            <textarea id="world-subject-matter" className={styles.textarea} defaultValue={world.SubjectMatter} disabled={archived} placeholder="What ideas might come up? Any boundaries?" onBlur={(e) => set('SubjectMatter', e.target.value)} />
+            <ProseField id="world-subject-matter" label="Subject Matter" className={styles.textarea} value={world.SubjectMatter} disabled={archived} matcher={matcher} placeholder="What ideas might come up? Any boundaries?" onCommit={(next) => { if (next !== world.SubjectMatter) set('SubjectMatter', next); }} />
           </Field>
         </div>
       </div>
 
       <SectionHead title="Step 1 — Where the Adventure Begins" spaced />
       <div className={styles.step}>
-        <Field label="Place name" htmlFor="world-place-name">
-          <input id="world-place-name" className={styles.input} defaultValue={world.StartingPlace.Name} disabled={archived} placeholder="Kaimora, Hillshire, the Forgotten Mausoleum…" onBlur={(e) => setStartingPlace('Name', e.target.value)} />
+        <Field label="Place name">
+          <ShortField label="Place name" value={world.StartingPlace.Name} placeholder="Kaimora, Hillshire, the Forgotten Mausoleum…" readOnly={archived} onCommit={(next) => setStartingPlace('Name', next)} />
         </Field>
         <p className={styles.groupLabel}>Local details — one per player</p>
         <TagList
@@ -223,26 +221,26 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
           emptyText="No details yet."
         />
         <div className={styles.promptGrid}>
-          <Field label="This place is famous for" htmlFor="world-famous-for">
-            <input id="world-famous-for" className={styles.input} defaultValue={world.StartingPlace.FamousFor} disabled={archived} onBlur={(e) => setStartingPlace('FamousFor', e.target.value)} />
+          <Field label="This place is famous for">
+            <ShortField label="This place is famous for" value={world.StartingPlace.FamousFor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('FamousFor', next)} />
           </Field>
-          <Field label="It is infamous for" htmlFor="world-infamous-for">
-            <input id="world-infamous-for" className={styles.input} defaultValue={world.StartingPlace.InfamousFor} disabled={archived} onBlur={(e) => setStartingPlace('InfamousFor', e.target.value)} />
+          <Field label="It is infamous for">
+            <ShortField label="It is infamous for" value={world.StartingPlace.InfamousFor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('InfamousFor', next)} />
           </Field>
-          <Field label="Its resources (natural or economic) are…" htmlFor="world-resource-situation">
-            <input id="world-resource-situation" className={styles.input} defaultValue={world.StartingPlace.ResourceSituation} disabled={archived} placeholder="Prospering, floundering, etc." onBlur={(e) => setStartingPlace('ResourceSituation', e.target.value)} />
+          <Field label="Its resources (natural or economic) are…">
+            <ShortField label="Its resources (natural or economic) are…" value={world.StartingPlace.ResourceSituation} placeholder="Prospering, floundering, etc." readOnly={archived} onCommit={(next) => setStartingPlace('ResourceSituation', next)} />
           </Field>
-          <Field label="Because of that, one thing happening here is" htmlFor="world-resource-consequence">
-            <input id="world-resource-consequence" className={styles.input} defaultValue={world.StartingPlace.ResourceConsequence} disabled={archived} onBlur={(e) => setStartingPlace('ResourceConsequence', e.target.value)} />
+          <Field label="Because of that, one thing happening here is">
+            <ShortField label="Because of that, one thing happening here is" value={world.StartingPlace.ResourceConsequence} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('ResourceConsequence', next)} />
           </Field>
-          <Field label="A notable organization or group that calls it home" htmlFor="world-notable-org">
-            <input id="world-notable-org" className={styles.input} defaultValue={world.StartingPlace.NotableOrganization} disabled={archived} onBlur={(e) => setStartingPlace('NotableOrganization', e.target.value)} />
+          <Field label="A notable organization or group that calls it home">
+            <ShortField label="A notable organization or group that calls it home" value={world.StartingPlace.NotableOrganization} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('NotableOrganization', next)} />
           </Field>
-          <Field label="The nearest neighboring town" htmlFor="world-nearest-neighbor">
-            <input id="world-nearest-neighbor" className={styles.input} defaultValue={world.StartingPlace.NearestNeighbor} disabled={archived} onBlur={(e) => setStartingPlace('NearestNeighbor', e.target.value)} />
+          <Field label="The nearest neighboring town">
+            <ShortField label="The nearest neighboring town" value={world.StartingPlace.NearestNeighbor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('NearestNeighbor', next)} />
           </Field>
-          <Field label="That town's relationship with this place" htmlFor="world-neighbor-relationship">
-            <input id="world-neighbor-relationship" className={styles.input} defaultValue={world.StartingPlace.NeighborRelationship} disabled={archived} placeholder="Amicable, competitive, envious, charitable, etc." onBlur={(e) => setStartingPlace('NeighborRelationship', e.target.value)} />
+          <Field label="That town's relationship with this place">
+            <ShortField label="That town's relationship with this place" value={world.StartingPlace.NeighborRelationship} placeholder="Amicable, competitive, envious, charitable, etc." readOnly={archived} onCommit={(next) => setStartingPlace('NeighborRelationship', next)} />
           </Field>
         </div>
         <p className={styles.groupLabel}>Rumors about this place — one per player</p>
@@ -259,7 +257,7 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       <SectionHead title="Step 2 — The Surrounding Regions" spaced />
       <p className={`prose ${styles.hint}`}>A big section of land or water — by terrain, by who occupies it, or both. The first should overlap your starting place.</p>
       {world.Regions.map((r) => (
-        <RegionCard key={r.Id} region={r} readOnly={archived} onSave={(next) => commit((d) => { d.Regions = d.Regions.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.Regions = d.Regions.filter((x) => x.Id !== r.Id); })} />
+        <RegionCard key={r.Id} region={r} readOnly={archived} matcher={matcher} onSave={(next) => commit((d) => { d.Regions = d.Regions.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.Regions = d.Regions.filter((x) => x.Id !== r.Id); })} />
       ))}
       {!archived && (
         <button type="button" className={`tap-inline ${styles.addButton}`} onClick={() => commit((d) => { d.Regions.push({ Id: newId('rg'), Name: '', Description: '', Note: '' }); })}>
@@ -270,7 +268,7 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       <SectionHead title="Step 3 — Places of Interest" spaced />
       <p className={`prose ${styles.hint}`}>Areas, Settlements, or Landmarks — specific places the party may visit, near or far.</p>
       {world.PlacesOfInterest.map((p) => (
-        <PlaceCard key={p.Id} place={p} readOnly={archived} onSave={(next) => commit((d) => { d.PlacesOfInterest = d.PlacesOfInterest.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.PlacesOfInterest = d.PlacesOfInterest.filter((x) => x.Id !== p.Id); })} />
+        <PlaceCard key={p.Id} place={p} readOnly={archived} matcher={matcher} onSave={(next) => commit((d) => { d.PlacesOfInterest = d.PlacesOfInterest.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.PlacesOfInterest = d.PlacesOfInterest.filter((x) => x.Id !== p.Id); })} />
       ))}
       {!archived && (
         <button type="button" className={`tap-inline ${styles.addButton}`} onClick={() => commit((d) => { d.PlacesOfInterest.push({ Id: newId('poi'), Type: 'Settlement', Name: '', Description: '' }); })}>
@@ -281,7 +279,7 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       <SectionHead title="Step 4 — Personal Places" spaced />
       <p className={`prose ${styles.hint}`}>A place each player's character calls home, or one that holds real significance to them — plus the event that made it matter.</p>
       {world.PersonalPlaces.map((p) => (
-        <PersonalPlaceCard key={p.Id} place={p} readOnly={archived} onSave={(next) => commit((d) => { d.PersonalPlaces = d.PersonalPlaces.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.PersonalPlaces = d.PersonalPlaces.filter((x) => x.Id !== p.Id); })} />
+        <PersonalPlaceCard key={p.Id} place={p} readOnly={archived} matcher={matcher} onSave={(next) => commit((d) => { d.PersonalPlaces = d.PersonalPlaces.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.PersonalPlaces = d.PersonalPlaces.filter((x) => x.Id !== p.Id); })} />
       ))}
       {!archived && (
         <button type="button" className={`tap-inline ${styles.addButton}`} onClick={() => commit((d) => { d.PersonalPlaces.push({ Id: newId('pp'), Name: '', Event: '' }); })}>
@@ -292,7 +290,7 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       <SectionHead title="Step 5 — Create Connectors" spaced />
       <p className={`prose ${styles.hint}`}>Anything that gets people or things from A to B — a road, a river, a secret path, a ley line. Aim for five or so.</p>
       {world.Connectors.map((c) => (
-        <ConnectorCard key={c.Id} connector={c} readOnly={archived} onSave={(next) => commit((d) => { d.Connectors = d.Connectors.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.Connectors = d.Connectors.filter((x) => x.Id !== c.Id); })} />
+        <ConnectorCard key={c.Id} connector={c} readOnly={archived} matcher={matcher} onSave={(next) => commit((d) => { d.Connectors = d.Connectors.map((x) => (x.Id === next.Id ? next : x)); })} onRemove={() => commit((d) => { d.Connectors = d.Connectors.filter((x) => x.Id !== c.Id); })} />
       ))}
       {!archived && (
         <button type="button" className={`tap-inline ${styles.addButton}`} onClick={() => commit((d) => { d.Connectors.push({ Id: newId('con'), Name: '', Description: '' }); })}>

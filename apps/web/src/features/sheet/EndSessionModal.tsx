@@ -6,6 +6,7 @@ import { useModalA11y } from '../../lib/useModalA11y.js';
 import modal from '../../styles/modal.module.css';
 import styles from './EndSessionModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 type GrowthMode = 'bond' | 'tag' | 'potential';
 
@@ -216,7 +217,7 @@ export function EndSessionModal({
                     )}
                     {tagExistingIndex !== null && (
                       <div className={`tap-row ${styles.holdInputRow}`}>
-                        <input className={`tap-inline ${styles.textInput}`} placeholder="New tag text…" value={tagText} onChange={(e) => setTagText(e.target.value)} />
+                        <TextInput className={`tap-inline ${styles.textInput}`} placeholder="New tag text…" value={tagText} onChange={(e) => setTagText(e.target.value)} />
                         <button className={`tap-inline ${modal.primaryAction}`} disabled={!tagText.trim()} onClick={applyRewriteTag}>Apply</button>
                       </div>
                     )}

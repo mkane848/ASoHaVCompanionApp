@@ -32,6 +32,12 @@
     outline: none;
   }
 
+  .textarea {
+    min-height: 72px;
+    resize: vertical;
+    font-family: inherit;
+  }
+
   .checkboxRow {
     display: flex;
     align-items: flex-start;

@@ -3,6 +3,8 @@ import type { Clock } from '@asohav/shared';
 import { isResurrectionClockComplete } from '@asohav/shared';
 import type { DeathActions } from '../../lib/mutations.js';
 import styles from './ResurrectionPanel.module.css';
+import { NumberInput } from '../../components/form/NumberInput.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** Resurrection on a Dead Hero's sheet (V0.7 slice 8c, Ruleset-V0.7.md L650-652), reusing the Clocks
  *  feature: the GM links a Clock (an existing one, or a new Project Clock made here) and, once it is
@@ -56,8 +58,8 @@ export function ResurrectionPanel({
       )}
       <div className={styles.row}>
         <label className={styles.label} htmlFor="res-clock-title">Or make a new Clock</label>
-        <input id="res-clock-title" className={styles.field} value={title} maxLength={120} placeholder="The rite of return" onChange={(e) => setTitle(e.target.value)} />
-        <input aria-label="Segments" className={`${styles.field} ${styles.segments}`} type="number" inputMode="numeric" min={2} max={12} value={segments} onChange={(e) => setSegments(e.target.value)} />
+        <TextInput id="res-clock-title" className={styles.field} value={title} maxLength={120} placeholder="The rite of return" onChange={(e) => setTitle(e.target.value)} />
+        <NumberInput aria-label="Segments" className={`${styles.field} ${styles.segments}`} inputMode="numeric" min={2} max={12} value={segments} onChange={(e) => setSegments(e.target.value)} />
         <button className={`tap-inline ${styles.button}`} disabled={!title.trim() || busy} onClick={() => void act(() => death.linkClock({ NewClock: { Title: title.trim(), Segments: Number(segments) || undefined } }))}>
           Make and link
         </button>

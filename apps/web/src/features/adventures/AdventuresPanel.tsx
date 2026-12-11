@@ -13,6 +13,7 @@ import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import { gmContentLabel, readOnlyExplanation, unresolvedIds, type GmEntry } from './gmContentUi.js';
 import { RemoveButton } from '../../components/RemoveButton.js';
 import styles from './AdventuresPanel.module.css';
+import { TextArea } from '../../components/form/TextArea.js';
 
 // The authoring form pulls in Content Admin's whole field editor (stat-block editor included), which
 // a GM only needs once they tap "New …"/"Edit" — so it loads then, not with the Adventure Prep page.
@@ -31,7 +32,7 @@ function NewAdventureForm({ onCreate, onCancel }: { onCreate: (concept: string, 
   return (
     <div className={styles.newForm}>
       <label className={styles.formLabel} htmlFor="new-adv-concept">Concept</label>
-      <textarea
+      <TextArea
         id="new-adv-concept"
         className={styles.formTextarea}
         placeholder="In a small hamlet, a pack of goblins…"
@@ -46,7 +47,7 @@ function NewAdventureForm({ onCreate, onCancel }: { onCreate: (concept: string, 
         ))}
       </select>
       <label className={styles.formLabel} htmlFor="new-adv-hook">Hook</label>
-      <textarea
+      <TextArea
         id="new-adv-hook"
         className={styles.formTextarea}
         placeholder="Devastated and desperate for help, Rosa the Blacksmith barges in…"

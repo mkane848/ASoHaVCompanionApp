@@ -5,6 +5,9 @@ import { useDraftInt } from '../../lib/useDraftInt.js';
 import modal from '../../styles/modal.module.css';
 import styles from './PartyPlaybookPanel.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { NumberInput } from '../../components/form/NumberInput.js';
+import { TextArea } from '../../components/form/TextArea.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** Adding a Camp Asset is a hybrid pick: a text input backed by a native `<datalist>` of
  *  `library.campAssets` names (an accessible, dependency-free "autocomplete, but freeSolo" —
@@ -46,7 +49,7 @@ export function AddCampAssetModal({ library, onAdd, onClose }: { library: Librar
           <h2 id="camp-asset-title" className={modal.title}>Add a Camp Asset</h2>
         </div>
         <div className={modal.body}>
-          <input
+          <TextInput
             className={`tap-inline ${styles.fieldInput}`}
             list="camp-asset-options"
             aria-label="Camp Asset name"
@@ -59,12 +62,12 @@ export function AddCampAssetModal({ library, onAdd, onClose }: { library: Librar
               <option key={a.Id} value={a.Name} />
             ))}
           </datalist>
-          <textarea aria-label="Description" className={`tap-inline ${styles.fieldTextarea}`} value={description} placeholder="Description…" onChange={(e) => setDescription(e.target.value)} />
+          <TextArea aria-label="Description" className={`tap-inline ${styles.fieldTextarea}`} value={description} placeholder="Description…" onChange={(e) => setDescription(e.target.value)} />
           <div className={styles.tierRow}>
             <label className={styles.fieldLabel}>Tier</label>
-            <input type="number" min={1} aria-label="Tier" className={`tap-inline ${styles.tierInput}`} {...tierDraft.inputProps} />
+            <NumberInput min={1} aria-label="Tier" className={`tap-inline ${styles.tierInput}`} {...tierDraft.inputProps} />
           </div>
-          <textarea aria-label="Effect" className={`tap-inline ${styles.fieldTextarea}`} value={effect} placeholder="Effect…" onChange={(e) => setEffect(e.target.value)} />
+          <TextArea aria-label="Effect" className={`tap-inline ${styles.fieldTextarea}`} value={effect} placeholder="Effect…" onChange={(e) => setEffect(e.target.value)} />
           <div className={`action-grid ${styles.dialogActions}`}>
             <button type="button" className={`tap-inline ${modal.secondaryAction}`} onClick={onClose}>Cancel</button>
             <button

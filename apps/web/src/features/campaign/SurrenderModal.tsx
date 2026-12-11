@@ -6,6 +6,7 @@ import { useModalA11y } from '../../lib/useModalA11y.js';
 import { useToastStore } from '../../store/toastStore.js';
 import modal from '../../styles/modal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TextArea } from '../../components/form/TextArea.js';
 
 /** GM-only "Record Surrender" (V0.7 slice 8c, Ruleset-V0.7.md L654-656): "At any point in a scene or
  *  Combat, the Party may decide to be placed at the mercy of their enemies or their environment. The GM
@@ -58,7 +59,7 @@ export function SurrenderModal({ campaignId, drama, onClose }: { campaignId: str
           {!recorded ? (
             <>
               <label htmlFor="surrender-note">What happened? (optional)</label>
-              <textarea id="surrender-note" className={modal.textarea} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+              <TextArea id="surrender-note" className={modal.textarea} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
               <button className={`tap-inline ${modal.primaryAction}`} disabled={busy} onClick={() => void record()}>
                 Record Surrender
               </button>

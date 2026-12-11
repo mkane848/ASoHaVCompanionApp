@@ -8,6 +8,8 @@ import modal from '../../styles/modal.module.css';
 import styles from './CampActionsModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
 import { useDraftInt } from '../../lib/useDraftInt.js';
+import { NumberInput } from '../../components/form/NumberInput.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const PROJECT_CLOCK_SEGMENTS: Record<RollTier, number> = { Tier3: 3, Tier2: 2, Tier1: 1 };
 
@@ -205,7 +207,7 @@ export function CampActionsModal({
                   <option value="">Choose a Threat…</option>
                   {threatClocks.map((c) => <option key={c.Id} value={c.Id}>{c.Title}</option>)}
                 </select>
-                <input type="number" min={1} className={`tap-inline ${styles.numberInput}`} {...daysDraft.inputProps} aria-label="Days at Camp" />
+                <NumberInput min={1} className={`tap-inline ${styles.numberInput}`} {...daysDraft.inputProps} aria-label="Days at Camp" />
                 <button type="button" className={`tap-inline ${modal.primaryAction}`} disabled={!badGuyClockId} onClick={advanceBadGuyClock}>Advance</button>
               </div>
             )}
@@ -237,7 +239,7 @@ export function CampActionsModal({
                 <option value="">Choose a tag…</option>
                 {partyTagOptions.map((t, i) => <option key={i} value={i}>Replace “{t}”</option>)}
               </select>
-              <input className={`tap-inline ${styles.textInput}`} value={partyTagText} placeholder="New tag…" onChange={(e) => setPartyTagText(e.target.value)} />
+              <TextInput className={`tap-inline ${styles.textInput}`} value={partyTagText} placeholder="New tag…" onChange={(e) => setPartyTagText(e.target.value)} />
               <button type="button" className={`tap-inline ${styles.choice}`} disabled={actionsLeft <= 0 || !partyTagText.trim() || partyTagExistingIndex === null} onClick={rewritePartyTag}>Rewrite Party Tag</button>
             </div>
 
@@ -255,7 +257,7 @@ export function CampActionsModal({
                 <option value="">Choose a tag…</option>
                 {existingTags.map((t, i) => <option key={i} value={i}>Replace “{t}”</option>)}
               </select>
-              <input className={`tap-inline ${styles.textInput}`} value={tagText} placeholder="New tag…" onChange={(e) => setTagText(e.target.value)} />
+              <TextInput className={`tap-inline ${styles.textInput}`} value={tagText} placeholder="New tag…" onChange={(e) => setTagText(e.target.value)} />
               <button type="button" className={`tap-inline ${styles.choice}`} disabled={actionsLeft <= 0 || !tagText.trim() || tagExistingIndex === null} onClick={rewriteHeroTag}>Rewrite Tag</button>
             </div>
 
@@ -273,7 +275,7 @@ export function CampActionsModal({
                   );
                 })}
               </select>
-              <input maxLength={80} className={`tap-inline ${styles.textInput}`} value={connectionTagText} placeholder="New tag…" onChange={(e) => setConnectionTagText(e.target.value)} disabled={!connectionBondId} />
+              <TextInput maxLength={80} className={`tap-inline ${styles.textInput}`} value={connectionTagText} placeholder="New tag…" onChange={(e) => setConnectionTagText(e.target.value)} disabled={!connectionBondId} />
               <button type="button" className={`tap-inline ${styles.choice}`} disabled={actionsLeft <= 0 || !connectionBondId || !connectionTagText.trim()} onClick={proposeConnectionTag}>Propose new tag</button>
             </div>
             {myBonds.length > 0 && myBonds.some((b) => b.PendingChange) && (

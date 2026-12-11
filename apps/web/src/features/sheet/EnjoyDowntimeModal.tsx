@@ -9,6 +9,8 @@ import modal from '../../styles/modal.module.css';
 import styles from './CampActionsModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
 import { useDraftInt } from '../../lib/useDraftInt.js';
+import { NumberInput } from '../../components/form/NumberInput.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const PURSUE_SEGMENTS: Record<RollTier, number> = { Tier3: 3, Tier2: 2, Tier1: 1 };
 
@@ -204,8 +206,8 @@ export function EnjoyDowntimeModal({
           <div className={styles.section}>
             <div className={styles.sectionLabel}>Acquire — spend Wealth to procure, repair, or restock</div>
             <div className={styles.actionRow}>
-              <input type="number" min={1} className={`tap-inline ${styles.numberInput}`} {...acquireDraft.inputProps} aria-label="Wealth to spend" />
-              <input className={`tap-inline ${styles.textInput}`} placeholder="What did you acquire?" value={acquireNote} onChange={(e) => setAcquireNote(e.target.value)} />
+              <NumberInput min={1} className={`tap-inline ${styles.numberInput}`} {...acquireDraft.inputProps} aria-label="Wealth to spend" />
+              <TextInput className={`tap-inline ${styles.textInput}`} placeholder="What did you acquire?" value={acquireNote} onChange={(e) => setAcquireNote(e.target.value)} />
               <button type="button" className={`tap-inline ${styles.choice}`} disabled={(sheet.Wealth ?? 0) < acquireCost} onClick={acquire}>Acquire</button>
             </div>
           </div>
@@ -231,7 +233,7 @@ export function EnjoyDowntimeModal({
                 <select className={`tap-inline ${styles.select}`} value={pivotMotifIndex} onChange={(e) => setPivotMotifIndex(Number(e.target.value))}>
                   {sheet.Motifs.map((m, i) => <option key={i} value={i}>{m.Name || `Motif ${i + 1}`}</option>)}
                 </select>
-                <input className={`tap-inline ${styles.textInput}`} placeholder="New Quest…" value={pivotDraft} onChange={(e) => setPivotDraft(e.target.value)} />
+                <TextInput className={`tap-inline ${styles.textInput}`} placeholder="New Quest…" value={pivotDraft} onChange={(e) => setPivotDraft(e.target.value)} />
                 <button type="button" className={`tap-inline ${styles.choice}`} disabled={!pivotDraft.trim()} onClick={pivot}>Pivot</button>
               </div>
             ) : (
@@ -250,7 +252,7 @@ export function EnjoyDowntimeModal({
                   <option value="">Write our own</option>
                   {library.partyMotifs.map((m) => <option key={m.Id} value={m.Id}>{m.Name}</option>)}
                 </select>
-                <input className={`tap-inline ${styles.textInput}`} placeholder={partyMotifId ? 'Name…' : 'Our Motif…'} value={partyMotifDraft} onChange={(e) => setPartyMotifDraft(e.target.value)} />
+                <TextInput className={`tap-inline ${styles.textInput}`} placeholder={partyMotifId ? 'Name…' : 'Our Motif…'} value={partyMotifDraft} onChange={(e) => setPartyMotifDraft(e.target.value)} />
                 <button type="button" className={`tap-inline ${styles.choice}`} disabled={!partyMotifDraft.trim()} onClick={pivot}>Pivot</button>
               </div>
             )}

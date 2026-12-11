@@ -6,6 +6,7 @@ import { SectionHead } from '../../components/SectionHead.js';
 import { useGlossaryMatcher } from '../../lib/useGlossaryMatcher.js';
 import { log } from './encounterLog.js';
 import styles from './EncounterView.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** "A minority may declare a Defiant Goal" — any Hero declares their own; the GM marks each one
  *  achieved. If an achieved Defiant Goal supersedes the main Combat Goal, the table can end Combat
@@ -68,7 +69,7 @@ export function DefiantGoals({
       })}
       {myParticipant && !readOnly && (
         <div className={styles.declareRow}>
-          <input className={styles.declareInput} value={declareText} onChange={(e) => setDeclareText(e.target.value)} placeholder="Declare your own Defiant Goal…" />
+          <TextInput className={styles.declareInput} value={declareText} onChange={(e) => setDeclareText(e.target.value)} placeholder="Declare your own Defiant Goal…" />
           <button
             className={`tap-inline ${styles.lightButton}`}
             disabled={!declareText.trim()}

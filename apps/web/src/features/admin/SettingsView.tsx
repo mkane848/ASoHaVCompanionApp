@@ -5,7 +5,7 @@ import shared from './adminShared.module.css';
 
 /** Game settings, rendered through the same `FieldEditor` every library collection uses.
  *
- *  Until 0.51.0 this file hand-rolled its own `<input type="number">` for *every* field,
+ *  Until 0.51.0 this file hand-rolled its own `<input>` for *every* field,
  *  unconditionally, ignoring the `type` each one declares in `schema.ts`. That made
  *  `GlossaryAutoLink` — declared `type: 'bool'` since 0.24.0 — both unreadable and destructive:
  *  a boolean rendered into a number input shows blank, and editing it ran the value through

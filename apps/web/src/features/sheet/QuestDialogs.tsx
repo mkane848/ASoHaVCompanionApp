@@ -5,6 +5,7 @@ import { CheckboxRow } from '../../components/form/CheckboxRow.js';
 import modal from '../../styles/modal.module.css';
 import styles from './QuestProgress.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** The two Quest procedures' dialogs, split from `QuestProgress` and lazy-loaded by it: they open a
  *  handful of times per campaign, and the sheet's first load is what the bundle budget measures. */
@@ -67,8 +68,7 @@ export function QuestCompletionDialog({
 
           <div className={styles.inputGroup}>
             <div className={styles.inputLabel}>New title</div>
-            <input
-              type="text"
+            <TextInput
               className={`tap-inline ${styles.dialogInput}`}
               aria-label="New title"
               value={newName}
@@ -81,9 +81,8 @@ export function QuestCompletionDialog({
             <div className={styles.inputLabel}>Skill Tags</div>
             <div className={styles.tagInputs}>
               {skillTags.map((tag, i) => (
-                <input
+                <TextInput
                   key={i}
-                  type="text"
                   className={`tap-inline ${styles.dialogInput}`}
                   aria-label={`Skill Tag ${i + 1}`}
                   defaultValue={tag}
@@ -102,9 +101,8 @@ export function QuestCompletionDialog({
             <div className={styles.inputLabel}>Flaw Tags</div>
             <div className={styles.tagInputs}>
               {flawTags.map((tag, i) => (
-                <input
+                <TextInput
                   key={i}
-                  type="text"
                   className={`tap-inline ${styles.dialogInput}`}
                   aria-label={`Flaw Tag ${i + 1}`}
                   defaultValue={tag}
@@ -121,8 +119,7 @@ export function QuestCompletionDialog({
 
           <div className={styles.inputGroup}>
             <div className={styles.inputLabel}>Revise or write a new Quest</div>
-            <input
-              type="text"
+            <TextInput
               className={`tap-inline ${styles.dialogInput}`}
               aria-label="Revise or write a new Quest"
               placeholder="Leave blank to keep the current Quest"
@@ -199,8 +196,7 @@ export function QuestAbandonmentDialog({
         <div className={modal.body}>
           <div className={styles.inputGroup}>
             <div className={styles.inputLabel}>New title</div>
-            <input
-              type="text"
+            <TextInput
               className={`tap-inline ${styles.dialogInput}`}
               aria-label="New title"
               placeholder={currentName || 'Untitled'}
@@ -211,8 +207,7 @@ export function QuestAbandonmentDialog({
 
           <div className={styles.inputGroup}>
             <div className={styles.inputLabel}>One new Skill Tag</div>
-            <input
-              type="text"
+            <TextInput
               className={`tap-inline ${styles.dialogInput}`}
               aria-label="One new Skill Tag"
               placeholder="Write a tag…"
@@ -223,8 +218,7 @@ export function QuestAbandonmentDialog({
 
           <div className={styles.inputGroup}>
             <div className={styles.inputLabel}>One new Flaw Tag</div>
-            <input
-              type="text"
+            <TextInput
               className={`tap-inline ${styles.dialogInput}`}
               aria-label="One new Flaw Tag"
               placeholder="Write a tag…"
@@ -235,8 +229,7 @@ export function QuestAbandonmentDialog({
 
           <div className={styles.inputGroup}>
             <div className={styles.inputLabel}>A new Quest</div>
-            <input
-              type="text"
+            <TextInput
               className={`tap-inline ${styles.dialogInput}`}
               aria-label="A new Quest"
               placeholder="A short sentence…"

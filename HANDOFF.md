@@ -4,7 +4,7 @@ Status snapshot and open threads for whoever (human or Claude) picks this projec
 you're starting new work here, read this first — especially "Open issues" below, so you don't
 duplicate a fix or lose track of something already in flight.
 
-Last updated: 2026-12-11 — the app is at `0.89.0`. `0.87.0` to `0.89.0` are the first three of five PRs from the UI consistency review (open issue 28, tracking GitHub #242). Earlier: (`0.83.0` was the fixes from a full audit and code review; `0.83.1` to `0.86.0` work through what it left open; `0.86.1` and `0.86.2` fix what a state-machine model check found, open issue 27)
+Last updated: 2026-12-11 — the app is at `0.90.0`. `0.87.0` to `0.90.0` are the first four of five PRs from the UI consistency review (open issue 28, tracking GitHub #242). Earlier: (`0.83.0` was the fixes from a full audit and code review; `0.83.1` to `0.86.0` work through what it left open; `0.86.1` and `0.86.2` fix what a state-machine model check found, open issue 27)
 (`docs/Audit-2026-11-12.md`; what it left open is open issue 26). The production Supabase project
 was paused on 2026-11-12 and restored on 2026-11-14, and the five demo accounts no longer accept the
 published password; the owner keeps them, admin flags included, for testing (open issue 26). The rest of this paragraph is the 2026-10-24 note. Ruleset V0.7 is canonical and its migration is
@@ -269,7 +269,7 @@ here was verified against the live services, not carried forward.*
   **Not built:** automatic Bond handling for a replaced Hero and adding the new Hero to a running
   Combat. "Known gaps in V0.6" below predates V0.7 — treat it as history where
   V0.7 changed the rule.
-- **Version:** `0.89.0`, synchronized across all four `package.json` files and the lockfile
+- **Version:** `0.90.0`, synchronized across all four `package.json` files and the lockfile
   (`scripts/check-versions.mjs` is CI's first `build` step and fails fast if they disagree).
 - **Printable GM Reference (`0.82.0`, `docs/decisions.md` item 90):** `/c/:campaignId/gm-reference/print`
   (GM only; Print link in the GM Reference drawer) renders `library.gmReference` for paper;
@@ -1690,8 +1690,9 @@ lowest roll result is written `6−` (#235). Five PRs, in order:
 - **`0.88.0`, done:** `ChoiceGroup` and one tier spelling, `10+ / 7–9 / 6−` (#237, #235).
 - **`0.89.0`, done:** `Stepper`, `RemoveButton` (always confirms player-written text) and `Loading`
   (#236, #238, #239).
-- **Next:** the form components and Creating the World (#243, #143); `EmptyState`, `Badge`,
-  `.callout` and `Timestamp` (#234, #240, #241).
+- **`0.90.0`, done:** every typed field a form component, Creating the World tap-to-edit, and a
+  lint rule against raw fields (#243; #143 commented).
+- **Next:** `EmptyState`, `Badge`, `.callout` and `Timestamp` (#234, #240, #241).
 
 ### 27. The 2026-11-20 state-machine model check
 

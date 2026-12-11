@@ -4,6 +4,7 @@ import styles from './QuestProgress.module.css';
 import typography from '../../styles/typography.module.css';
 import { TrackStepper } from './TrackStepper.js';
 import { PlayLockedNote } from './Panel.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const QuestCompletionDialog = lazy(() => import('./QuestDialogs.js').then((m) => ({ default: m.QuestCompletionDialog })));
 const QuestAbandonmentDialog = lazy(() => import('./QuestDialogs.js').then((m) => ({ default: m.QuestAbandonmentDialog })));
@@ -96,7 +97,7 @@ export function QuestProgress({
   return (
     <div className={styles.questBlock}>
       <div className={typography.label}>Quest</div>
-      <input
+      <TextInput
         key={quest}
         aria-label={`Quest — ${currentName || 'untitled'}`}
         className={`tap-inline ${styles.questInput}`}

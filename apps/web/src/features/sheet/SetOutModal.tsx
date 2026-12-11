@@ -7,6 +7,7 @@ import { TierChoiceRow } from './TierChoiceRow.js';
 import modal from '../../styles/modal.module.css';
 import styles from './CampActionsModal.module.css';
 import { backdropClose } from '../../lib/backdropClose.js';
+import { TextInput } from '../../components/form/TextInput.js';
 
 const sign = (n: number) => (n > 0 ? `+${n}` : String(n));
 
@@ -130,7 +131,7 @@ export function SetOutModal({ sheet, library, commitSheet, onClose }: { sheet: C
                       ))}
                     </div>
                     {scoutChosen.includes('status') && (
-                      <input className={`tap-inline ${styles.textInput}`} placeholder="Name the Boon…" value={scoutStatusName} onChange={(e) => setScoutStatusName(e.target.value)} />
+                      <TextInput className={`tap-inline ${styles.textInput}`} placeholder="Name the Boon…" value={scoutStatusName} onChange={(e) => setScoutStatusName(e.target.value)} />
                     )}
                     <button type="button" className={`tap-inline ${modal.primaryAction}`} disabled={scoutChosen.length === 0} onClick={applyScoutHit}>Apply</button>
                   </>
@@ -160,7 +161,7 @@ export function SetOutModal({ sheet, library, commitSheet, onClose }: { sheet: C
                   )}
                   {ventureTier === 'Tier2' && (
                     <>
-                      <input className={`tap-inline ${styles.textInput}`} placeholder="What did the GM choose?" value={ventureGmNote} onChange={(e) => setVentureGmNote(e.target.value)} />
+                      <TextInput className={`tap-inline ${styles.textInput}`} placeholder="What did the GM choose?" value={ventureGmNote} onChange={(e) => setVentureGmNote(e.target.value)} />
                       <button type="button" className={`tap-inline ${modal.primaryAction}`} onClick={() => applyVentureHit(ventureGmNote || 'The GM chose a complication.')}>Apply</button>
                     </>
                   )}

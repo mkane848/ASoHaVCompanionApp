@@ -8,6 +8,7 @@ import { EncounterView } from './EncounterView.js';
 import { myCurrentCharacter } from '../../lib/replacementHero.js';
 import { CheckboxRow } from '../../components/form/CheckboxRow.js';
 import styles from './CombatPanel.module.css';
+import { TextInput } from '../../components/form/TextInput.js';
 
 /** The "start form vs. live Encounter" switch, extracted from CombatPage (0.23.0) so it can also
  *  render inline on CampaignPage — Combat moved off its own navbar link and into both the GM and
@@ -45,7 +46,7 @@ export function CombatPanel({ me, campaignId, boot, library: sharedLibrary }: { 
         {isGM && !archived && (
           <div className={styles.startForm}>
             <label className={styles.label} htmlFor="combat-goal">Combat Goal</label>
-            <input
+            <TextInput
               id="combat-goal"
               className={styles.input}
               value={combatGoalDraft}
