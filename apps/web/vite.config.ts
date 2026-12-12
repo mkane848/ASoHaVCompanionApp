@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf-8'));
@@ -15,7 +16,11 @@ const releaseDateMatch = changelog.match(
 
 export default defineConfig({
   plugins: [
-    react({
+    react(),
+    // plugin-react 6 no longer runs Babel itself, so React Compiler runs through
+    // @rolldown/plugin-babel with plugin-react's own preset (the same babel-plugin-react-compiler
+    // as before; plugin-react's Rust compiler option is still experimental).
+    babel({
       // TechStackAudit.md D10/G13. The usual pitch ("delete your manual memoization") barely
       // applies here — apps/web has 8 useMemo, 2 useCallback, zero memo() across 93 files. The
       // real case is the opposite: the compiler *introduces* memoization this codebase has never
@@ -27,7 +32,7 @@ export default defineConfig({
       // so those are what would have caught a Rules-of-React violation instead. Also checked
       // directly in this sandbox before enabling (the audit's own couldn't):
       // `npx react-compiler-healthcheck` reports 88/88 components compiling successfully.
-      babel: { plugins: [['babel-plugin-react-compiler', {}]] },
+      presets: [reactCompilerPreset()],
     }),
     // Opt-in only (TechStackAudit.md D1) — an ordinary `vite build` emits no stats file.
     // `npm run build:visualize -w @asohav/web` writes apps/web/.stats/bundle.html for a human
@@ -49,7 +54,7 @@ export default defineConfig({
     // Dot-prefixed, so express.static's default `dotfiles: 'ignore'` never serves it
     // (confirmed against apps/server/src/index.ts's bare `express.static(webDist)` call).
     manifest: true,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Saves zero first-load bytes on its own — every chunk below still ships before first
         // paint. The entire payoff is keeping vendor content-hashes stable across deploys (only
@@ -68,10 +73,21 @@ export default defineConfig({
         // itself was swapped, not just its imports; a stale name here fails the build outright
         // (rollup can't resolve a manualChunks entry that names an uninstalled package), which
         // is exactly what caught this needing an update.
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router'],
-          supabase: ['@supabase/supabase-js'],
-          query: ['@tanstack/react-query'],
+        //
+        // Vite 8 bundles with Rolldown, which has no object form of manualChunks, so the same three
+        // chunks are codeSplitting groups. Each group also takes its packages' dependencies
+        // (includeDependenciesRecursively, on by default), as Rollup's object form did. The react
+        // group has the highest priority so query's dependency on react stays in the react chunk.
+        // A group's test must match a package name exactly (react, not react-hook-form) — a
+        // looser match would hoist one of the omissions above into an eager chunk. Unlike the old
+        // object form, a test that matches nothing no longer fails the build: the chunk just
+        // disappears from `npm run bundle-budget -w @asohav/web`'s list.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|react-router)[\\/]/, priority: 30 },
+            { name: 'supabase', test: /[\\/]node_modules[\\/]@supabase[\\/]supabase-js[\\/]/, priority: 20 },
+            { name: 'query', test: /[\\/]node_modules[\\/]@tanstack[\\/]react-query[\\/]/, priority: 10 },
+          ],
         },
       },
     },
