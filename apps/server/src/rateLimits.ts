@@ -1,5 +1,5 @@
 import type { Request, RequestHandler, Response } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 /** Request limits (docs/Audit-2026-11-12.md findings 4 and 11). Before 0.84.0 nothing bounded how
  *  fast one account could call the API, and two routes have a cost outside this app: sending an
@@ -28,8 +28,13 @@ export const DEFAULT_RATE_LIMITS: RateLimitSettings = { general: 600, campaigns:
 const FIVE_MINUTES = 5 * 60 * 1000;
 const ONE_HOUR = 60 * 60 * 1000;
 
-function keyFor(req: Request): string {
-  return req.user ? `user:${req.user.id}` : `ip:${req.ip ?? 'unknown'}`;
+/** An anonymous IPv6 caller is keyed by its /56 network, not its full address: one home or phone
+ *  network usually hands out a whole /64 or larger, so keying by address would let a single
+ *  household rotate through fresh budgets. `ipKeyGenerator` is express-rate-limit 8's helper for
+ *  this; IPv4 addresses pass through unchanged. */
+export function keyFor(req: Request): string {
+  if (req.user) return `user:${req.user.id}`;
+  return req.ip ? `ip:${ipKeyGenerator(req.ip)}` : 'ip:unknown';
 }
 
 function limiter(windowMs: number, limit: number, message: string, skip?: (req: Request) => boolean): RequestHandler {
