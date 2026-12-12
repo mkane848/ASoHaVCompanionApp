@@ -4,9 +4,10 @@
 // release" — Cut). The goal is finding the Rules-of-React violations that would make React
 // Compiler (G13) silently bail, not reformatting 93 files.
 //
-// react-hooks@^6 folded the React Compiler's own rule set into
-// reactHooks.configs['recommended-latest'], so there is no separate eslint-plugin-react-compiler
-// to install (confirmed against the installed version's own exports before relying on it here).
+// react-hooks folded the React Compiler's own rule set into its 'recommended-latest' preset, so
+// there is no separate eslint-plugin-react-compiler to install. From react-hooks@7 the flat-config
+// form of that preset lives at reactHooks.configs.flat['recommended-latest'] (a single object);
+// reactHooks.configs['recommended-latest'] is now the legacy eslintrc form.
 //
 // Non-type-checked on purpose: typescript-eslint's `recommendedTypeChecked` preset needs a
 // project service that resolves every workspace's cross-package imports (apps/server and
@@ -55,16 +56,16 @@ module.exports = tseslint.config(
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
-    // `configs['recommended-latest']` is itself an array of one ready-made flat-config object
-    // (confirmed against the installed version's own shape, not assumed from its name) — pull
-    // its plugins/rules out rather than spreading it unscoped, so react-hooks rules apply only
-    // where React actually is (apps/server and packages/shared have no JSX/hooks at all). The
-    // plugin registration and its rule severity overrides have to live in the same config object
-    // as each other — a later, unscoped block can widen severity but can't reach a plugin's
-    // rules without also re-registering the plugin.
-    plugins: { 'react-hooks': reactHooks.configs['recommended-latest'][0].plugins['react-hooks'] },
+    // `configs.flat['recommended-latest']` is one ready-made flat-config object (react-hooks@7's
+    // own shape, read from its published source) — pull its plugins/rules out rather than
+    // spreading it unscoped, so react-hooks rules apply only where React actually is (apps/server
+    // and packages/shared have no JSX/hooks at all). The plugin registration and its rule
+    // severity overrides have to live in the same config object as each other — a later,
+    // unscoped block can widen severity but can't reach a plugin's rules without also
+    // re-registering the plugin.
+    plugins: { 'react-hooks': reactHooks.configs.flat['recommended-latest'].plugins['react-hooks'] },
     rules: {
-      ...reactHooks.configs['recommended-latest'][0].rules,
+      ...reactHooks.configs.flat['recommended-latest'].rules,
       // Pre-existing findings (D8: "do not fix forty lint findings in the PR that introduces
       // the linter") — see the repo-wide any/unused-vars downgrade below for the full reasoning.
       'react-hooks/immutability': 'warn',
