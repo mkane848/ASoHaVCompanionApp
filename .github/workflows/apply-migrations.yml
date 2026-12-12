@@ -34,7 +34,7 @@ jobs:
       # release, and on 2026-11-17 that hit GitHub's rate limit and failed the run before it
       # reached the database. A fixed version also keeps a new major release from changing the
       # command under us (the CLI already warns that `--db-url` goes away in v4). Raise it by hand.
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 3.2.0
 
