@@ -1,0 +1,23 @@
+# Keeps dependencies and the Actions this repo uses up to date. Minor and patch
+# npm updates arrive as one grouped PR a week; a major gets its own PR so it can
+# be read on its own. All Actions updates arrive together.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
