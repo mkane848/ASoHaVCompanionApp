@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import type { Request } from 'express';
+import { describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { createRateLimits } from './rateLimits.js';
+import { createRateLimits, keyFor } from './rateLimits.js';
 
 /** The same mounting index.ts uses, with small limits and a stand-in for attachUser that reads the
  *  user from a header. */
@@ -52,5 +53,23 @@ describe('rate limits', () => {
   it('never limits the health routes', async () => {
     const a = app({ general: 1, campaigns: 1, invites: 1 });
     for (let i = 0; i < 5; i++) expect((await request(a).get('/api/health')).status).toBe(200);
+  });
+
+  it('passes express-rate-limit\'s own configuration checks', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      createRateLimits();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('keys an anonymous IPv6 caller by its /56 network', () => {
+    const key = (ip: string | undefined) => keyFor({ ip } as Request);
+    expect(key('2001:db8:1234:5600::1')).toBe(key('2001:db8:1234:56ff:aaaa::2'));
+    expect(key('2001:db8:1234:5600::1')).not.toBe(key('2001:db8:1234:5700::1'));
+    expect(key('203.0.113.7')).toBe('ip:203.0.113.7');
+    expect(key(undefined)).toBe('ip:unknown');
   });
 });
