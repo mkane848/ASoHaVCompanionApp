@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
+import { useForm, useStore } from '@tanstack/react-form';
 import type { Character, EnemyProfile, EnemyStatBlock, Library } from '@asohav/shared';
 import { gmContentLabel } from '../adventures/gmContentUi.js';
 import {
@@ -83,11 +84,31 @@ export function AddParticipantModal({
     saveToLibrary: false,
   });
 
-  // Ad-hoc state
-  const [adhocName, setAdhocName] = useState('');
-  const [adhocProfile, setAdhocProfile] = useState<EnemyProfile>('Standard');
-  const [adhocMinionCount, setAdhocMinionCount] = useState(3);
-  const [adhocSaveToLibrary, setAdhocSaveToLibrary] = useState(false);
+  // Ad-hoc enemy: one TanStack Form, kept here (not in the tab) so its values survive a tab switch.
+  const adhocDefaults: { name: string; profile: EnemyProfile; minionCount: number; saveToLibrary: boolean } = {
+    name: '',
+    profile: 'Standard',
+    minionCount: 3,
+    saveToLibrary: false,
+  };
+  const adhoc = useForm({
+    defaultValues: adhocDefaults,
+    onSubmit: ({ value: { name, profile, minionCount, saveToLibrary } }) => {
+      if (!name.trim()) return;
+      onAddEnemy(
+        {
+          RefId: '',
+          Name: name.trim(),
+          Stats: defaultStatBlock(profile),
+          ...(profile === 'Minion' && { MinionCount: minionCount }),
+        },
+        saveToLibrary,
+      );
+    },
+  });
+  const adhocName = useStore(adhoc.store, (s) => s.values.name);
+  const adhocProfile = useStore(adhoc.store, (s) => s.values.profile);
+  const adhocMinionCount = useStore(adhoc.store, (s) => s.values.minionCount);
 
   const dialogRef = useModalA11y<HTMLDivElement>(onClose);
 
@@ -528,68 +549,76 @@ export function AddParticipantModal({
                 ),
               )}
 
-              <Field label="Name" htmlFor="add-participant-adhoc-name">
-                <TextInput
-                  id="add-participant-adhoc-name"
-                  placeholder="Brigand, Cave Bear…"
-                  autoFocus
-                  value={adhocName}
-                  onChange={(e) => setAdhocName(e.target.value)}
-                />
-              </Field>
+              <adhoc.Field name="name">
+                {(field) => (
+                  <Field label="Name" htmlFor="add-participant-adhoc-name">
+                    <TextInput
+                      id="add-participant-adhoc-name"
+                      placeholder="Brigand, Cave Bear…"
+                      autoFocus
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                    />
+                  </Field>
+                )}
+              </adhoc.Field>
 
-              <Field label="Profile" htmlFor="add-participant-adhoc-profile">
-                <Select
-                  id="add-participant-adhoc-profile"
-                  value={adhocProfile}
-                  onChange={(e) => setAdhocProfile(e.target.value as EnemyProfile)}
-                >
-                  <option value="Minion">Minion</option>
-                  <option value="Standard">Standard</option>
-                  <option value="Elite">Elite</option>
-                  <option value="Legendary">Legendary</option>
-                </Select>
-              </Field>
+              <adhoc.Field name="profile">
+                {(field) => (
+                  <Field label="Profile" htmlFor="add-participant-adhoc-profile">
+                    <Select
+                      id="add-participant-adhoc-profile"
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value as EnemyProfile)}
+                      onBlur={field.handleBlur}
+                    >
+                      <option value="Minion">Minion</option>
+                      <option value="Standard">Standard</option>
+                      <option value="Elite">Elite</option>
+                      <option value="Legendary">Legendary</option>
+                    </Select>
+                  </Field>
+                )}
+              </adhoc.Field>
 
               {adhocProfile === 'Minion' && (
-                <Field label="How many?" htmlFor="add-participant-adhoc-minion">
-                  <NumberInput
-                    id="add-participant-adhoc-minion"
-                    min={1}
-                    value={adhocMinionCount}
-                    onChange={(e) =>
-                      setAdhocMinionCount(parseInt(e.target.value, 10) || 1)
-                    }
-                  />
-                </Field>
+                <adhoc.Field name="minionCount">
+                  {(field) => (
+                    <Field label="How many?" htmlFor="add-participant-adhoc-minion">
+                      <NumberInput
+                        id="add-participant-adhoc-minion"
+                        min={1}
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(parseInt(e.target.value, 10) || 1)}
+                        onBlur={field.handleBlur}
+                      />
+                    </Field>
+                  )}
+                </adhoc.Field>
               )}
 
               <p className={styles.hint}>{ENEMY_PROFILE_DEFAULTS[adhocProfile].Turn}</p>
 
-              <label className={styles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  checked={adhocSaveToLibrary}
-                  onChange={(e) => setAdhocSaveToLibrary(e.target.checked)}
-                  aria-label="Save this enemy to the Enemies library for reuse"
-                />
-                Save to the Enemies library
-              </label>
+              <adhoc.Field name="saveToLibrary">
+                {(field) => (
+                  <label className={styles.checkboxRow}>
+                    <input
+                      type="checkbox"
+                      checked={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.checked)}
+                      onBlur={field.handleBlur}
+                      aria-label="Save this enemy to the Enemies library for reuse"
+                    />
+                    Save to the Enemies library
+                  </label>
+                )}
+              </adhoc.Field>
 
               <button
                 className={`tap-inline ${modal.primaryAction}`}
                 disabled={!adhocName.trim()}
-                onClick={() => {
-                  onAddEnemy(
-                    {
-                      RefId: '',
-                      Name: adhocName.trim(),
-                      Stats: defaultStatBlock(adhocProfile),
-                      ...(adhocProfile === 'Minion' && { MinionCount: adhocMinionCount }),
-                    },
-                    adhocSaveToLibrary,
-                  );
-                }}
+                onClick={() => void adhoc.handleSubmit()}
               >
                 Add
               </button>

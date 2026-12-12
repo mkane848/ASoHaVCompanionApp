@@ -30,6 +30,13 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.92.2] — 2026-12-12T23:57:00Z
+
+**The ad-hoc enemy form in Add to Combat runs on TanStack Form.** PATCH: no visible change. No migration, no seed change.
+
+- The Ad-hoc tab of `AddParticipantModal.tsx` keeps its name, profile, Minion count and "Save to the Enemies library" choice in one TanStack Form instead of four pieces of local state. The form lives in the modal, not the tab, so its values still survive a switch to another tab. Add stays disabled until there is a name.
+- Two new tests in `AddParticipantModal.test.tsx` cover what Add sends, including a Minion count and the library choice after a tab switch. They pass against the old version too.
+
 ## [0.92.1] — 2026-12-12T23:53:00Z
 
 **The Villain and NPC editor in Adventure Prep runs on TanStack Form.** PATCH: no visible change. No migration, no seed change.
