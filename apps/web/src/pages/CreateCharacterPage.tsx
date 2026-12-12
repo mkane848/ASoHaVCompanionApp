@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   STANDARD_VIRTUE_ARRAYS,
@@ -96,7 +96,7 @@ function CreateCharacterForm({
 
   const {
     register,
-    watch,
+    control,
     setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -114,9 +114,12 @@ function CreateCharacterForm({
     },
   });
 
-  const looks = watch('looks');
-  const improvementIds = watch('improvementIds');
-  const loadTier = watch('loadTier');
+  // useWatch rather than useForm's watch(): watch() returns a value React Compiler can't track,
+  // so react-hooks 7 flags it and the compiler skips this whole page. useWatch subscribes to
+  // the same fields in a way the compiler understands.
+  const looks = useWatch({ control, name: 'looks' });
+  const improvementIds = useWatch({ control, name: 'improvementIds' });
+  const loadTier = useWatch({ control, name: 'loadTier' });
 
   // The Virtue array/assignment picker is intermediate UI state that *produces* the `virtues`
   // field react-hook-form actually tracks (via setValue below) — it doesn't map 1:1 onto a

@@ -37,6 +37,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^22.20.8",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.4",
     "@vitejs/plugin-react": "^6.3.1",
@@ -46,6 +47,6 @@
     "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.2",
-    "vitest": "^2.1.9"
+    "vitest": "^5.1.2"
   }
 }
