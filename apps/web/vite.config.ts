@@ -62,8 +62,8 @@ export default defineConfig({
         // anything — TechStackAudit.md D6/D7, must land after G9). Three deliberate omissions,
         // each one a real footgun if named here instead: react/react-dom/react-router stay
         // together because they co-initialize (splitting them risks a "cannot access before
-        // initialization" error at runtime for no benefit); zod/react-hook-form/
-        // @hookform/resolvers are never named, because naming them would hoist them into an
+        // initialization" error at runtime for no benefit); zod and
+        // @tanstack/react-form are never named, because naming them would hoist them into an
         // eagerly-referenced chunk and undo G4's lazy-loaded CreateCharacterPage entirely; and
         // @asohav/shared is never named, because it's a workspace source dependency — pinning it
         // into a vendor chunk would make that chunk's hash change on every game-content edit,
@@ -78,7 +78,7 @@ export default defineConfig({
         // chunks are codeSplitting groups. Each group also takes its packages' dependencies
         // (includeDependenciesRecursively, on by default), as Rollup's object form did. The react
         // group has the highest priority so query's dependency on react stays in the react chunk.
-        // A group's test must match a package name exactly (react, not react-hook-form) — a
+        // A group's test must match a package name exactly (react-query, not react-form) — a
         // looser match would hoist one of the omissions above into an eager chunk. Unlike the old
         // object form, a test that matches nothing no longer fails the build: the chunk just
         // disappears from `npm run bundle-budget -w @asohav/web`'s list.

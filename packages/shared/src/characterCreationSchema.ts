@@ -5,7 +5,7 @@ import type { Library } from './types.js';
 /** Character creation is the one place this app validates a real, cross-referenced payload
  *  against the content library rather than just checking field shapes — so the schema is a
  *  factory bound to a specific `Library` snapshot, not a static export. Both
- *  CreateCharacterPage.tsx (client-side, via @hookform/resolvers' zodResolver) and
+ *  CreateCharacterPage.tsx (client-side, as TanStack Form's Standard Schema validator) and
  *  apps/server/src/routes/characters.ts (server-side, the actual authority — this route has no
  *  other layer to catch a missing check) call this with the same `Library`, so the two can't
  *  silently drift the way two hand-written copies of this validation already had started to. */

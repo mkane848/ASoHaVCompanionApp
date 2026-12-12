@@ -532,7 +532,8 @@ Three deliberate omissions, each of which matters:
 
 - **React, react-dom and react-router-dom stay together.** They co-initialize; splitting them across
   chunks risks a "cannot access before initialization" error at runtime for zero benefit.
-- **Do not name `zod` / `react-hook-form` / `@hookform/resolvers`.** Naming them hoists them into
+- **Do not name `zod` / `@tanstack/react-form`** (`react-hook-form` and `@hookform/resolvers` until
+  `0.92.0`). Naming them hoists them into
   eagerly-referenced chunks and **undoes D3 entirely.** This is the easiest way to get this wrong.
 - **Do not name `@asohav/shared`.** It is a workspace source dependency — pinning it into a vendor
   chunk makes the vendor hash change on every game-content edit, destroying the cache stability that

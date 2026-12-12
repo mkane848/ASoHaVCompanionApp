@@ -1,6 +1,6 @@
 {
   "name": "@asohav/web",
-  "version": "0.91.0",
+  "version": "0.92.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,12 +22,11 @@
   },
   "dependencies": {
     "@asohav/shared": "*",
-    "@hookform/resolvers": "^7.0.12",
     "@supabase/supabase-js": "^2.111.0",
+    "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.101.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-hook-form": "^7.85.0",
     "react-router": "^8.5.3",
     "zustand": "^5.0.14"
   },
