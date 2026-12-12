@@ -66,6 +66,15 @@ that job a matrix, then blocked a PR fifteen versions later with green CI and no
 from `dist` (the `build`, `test` and `lint` jobs handle this automatically; the `responsive-matrix`
 job builds shared explicitly as a separate step since `npm ci` alone doesn't produce `dist`).
 
+**`ci.yml` runs with a read-only token** (`permissions: contents: read`): none of its jobs writes to the
+repo, and without the block the jobs get whatever the repository's default token allows. The
+workflows that do write (`tag-release.yml`, and the issue steps in `apply-migrations.yml`,
+`check-database.yml` and `verify-deploy.yml`) declare their own.
+
+**Dependabot** (`.github/dependabot.yml`) opens a weekly PR for the Actions these workflows use and
+one for minor and patch npm updates; a major npm update gets a PR of its own. Those PRs run the same
+required checks as any other.
+
 **Responsive smoke test** (`apps/web/scripts/responsive-smoke.mjs`): renders every real route
 through `apps/web/harness.html` against seed fixtures (no server, no Supabase) at ten viewports
 (360/390 phone; 678 iPad Split View, 768/1024 tablet, 820/1180 iPad portrait/landscape — the iPad trio

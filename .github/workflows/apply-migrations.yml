@@ -28,7 +28,7 @@ jobs:
   apply-migrations:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # A fixed version, not `latest`: resolving `latest` asks GitHub's API for the newest
       # release, and on 2026-11-17 that hit GitHub's rate limit and failed the run before it
@@ -50,7 +50,7 @@ jobs:
       # one, not only the push: a run that fails before the push has not applied anything either.
       - name: File an issue if the run failed
         if: failure()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.issues.create({

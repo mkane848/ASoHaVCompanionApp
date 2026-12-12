@@ -45,7 +45,7 @@ jobs:
       # One open issue at a time: a database that stays down would otherwise file one a day.
       - name: File an issue if it did not
         if: failure()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const label = 'database-unreachable';
