@@ -1,3 +1,6 @@
+/// <reference types="node" />
+// Reads a source file from disk; the web app's tsconfig loads only browser types, so the Node
+// types this test needs are pulled in here rather than for every file in apps/web.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
