@@ -13,7 +13,7 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   wraps `useMutation`. `useLiveCampaign` invalidates query keys on Realtime events rather than
   patching cache data directly — treat Realtime as a signal to refetch, not a data source.
   **The `me`, `library` and `bootstrap` queries are saved to localStorage** (`0.93.0`,
-  `lib/queryPersist.ts`, loaded lazily by `lib/queryCacheGate.tsx`; `docs/decisions.md` item 105).
+  `lib/queryPersist.ts`, loaded lazily by `lib/queryCacheGate.tsx`; `docs/decisions.md` item 106).
   A restored copy is always refetched on first use and never holds GM-only fields. A new query key
   is not saved unless it is added to `PERSISTED_ROOTS`; anything GM-only in a saved query must be
   stripped in `redactPersistedClient`. Code that signs a user in or out calls `clearUserQueries`.

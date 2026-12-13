@@ -2283,7 +2283,13 @@ these rather than burying them:
     - **The Villain and NPC editor followed in `0.92.1`,** in its own pull request (the owner keeps pull requests to about 400 lines). Its required-field check stays `missingRequired()` from `gmContentUi.ts`, now as the form's `onDynamic` validator returning the banner as the form error and "Required." per field. Unsaved-changes detection stays `isFormDirty()`, not TanStack's `isDirty`, which stays true after an edit is undone.
     - **The ad-hoc enemy form in Add to Combat followed in `0.92.2`,** also in its own pull request. Its form sits in the modal rather than the Ad-hoc tab so values survive a tab switch, as they did with plain state. The library tabs (one select and a Minion count each) stay plain state: there is nothing to validate and no draft to keep.
     - **Not moved:** fields that commit through the save queue (`InlineEdit`, `ProseField`, `TagList`) write each edit straight through `useOptimisticCommit`, which is what keeps two players' edits from overwriting each other, and have no draft or submit for a form library to manage. Anything on the character sheet's first-load path would also push first-load JavaScript past the 220 kB budget.
-105. **The Query cache is saved to localStorage (`0.93.0`).** Calls made:
+
+
+105. **React 19.3 with a temporary bundle budget of 228 kB.** Calls made:
+    - **The owner chose to move to React 19.3 now** and revisit optimization and performance afterwards, rather than hold React at 19.2 to stay inside the 220 kB first-load budget.
+    - **The budget rises just enough to fit.** react-dom 19.3 adds about 8 kB gzip to the react chunk, which is on the first-load path. CI measured 227.00 kB gzip on PR #275, and the limit is 228 kB, about 1 kB over that, instead of the usual measurement plus ~5%.
+    - **Temporary.** A later optimization pass should bring first-load JavaScript back down and lower the budget toward 220 kB again. Until then, new first-load weight has about 1 kB of room, so new screens and modals should keep lazy-loading.
+106. **The Query cache is saved to localStorage (`0.93.0`).** Calls made:
     - **The owner asked for it** after the December 2026 TanStack review of ASoHaV's multi-user state. It speeds up reloads and keeps sheets readable on bad table wifi; it is not offline editing.
     - **Only `me`, `library` and `bootstrap` are saved.** They are what every screen waits on. The rest is per-screen and cheap to refetch.
     - **Restored data is never trusted.** Every saved query is written with `isInvalidated: true`, so its first observer refetches it whatever its `staleTime`. An edit made on a stale copy still goes through `DocumentSaveQueue`, whose `UpdatedAt` check turns it into a 409 and a reapply on the fresh document, so no write path changed.
