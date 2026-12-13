@@ -86,7 +86,13 @@ console.log(`\n  TOTAL${' '.repeat(36)}${(rawTotal / 1024).toFixed(2).padStart(8
 // the same as the check above already does for Combat/Clocks/CreateCharacterPage. Measured
 // 208.74 kB gzip after that lazy-loading pass; this is that number plus the same ~5% headroom
 // policy, not a one-off exception to it.
-const BUDGET_GZIP_BYTES = 240 * 1024; // placeholder while measuring React 19.3
+//
+// Raised temporarily for React 19.3 (decisions.md item 105): react-dom 19.3 adds about 8 kB gzip
+// to the react chunk, all of it first-load. Measured 227.00 kB gzip in CI on PR #275. This limit
+// is that number plus about 1 kB, deliberately NOT the usual ~5% headroom: the owner chose to take
+// React 19.3 now and bring first-load JS back down in a later optimization pass, at which point
+// this should drop back toward 220 kB.
+const BUDGET_GZIP_BYTES = 228 * 1024; // 227.00 kB measured (React 19.3, PR #275) + ~1 kB; temporary
 
 if (BUDGET_GZIP_BYTES !== null && gzipTotal > BUDGET_GZIP_BYTES) {
   console.error(`\nFirst-load JS gzip (${(gzipTotal / 1024).toFixed(2)} kB) exceeds the ${(BUDGET_GZIP_BYTES / 1024).toFixed(2)} kB budget.`);

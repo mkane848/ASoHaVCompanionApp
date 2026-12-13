@@ -2285,3 +2285,7 @@ these rather than burying them:
     - **Not moved:** fields that commit through the save queue (`InlineEdit`, `ProseField`, `TagList`) write each edit straight through `useOptimisticCommit`, which is what keeps two players' edits from overwriting each other, and have no draft or submit for a form library to manage. Anything on the character sheet's first-load path would also push first-load JavaScript past the 220 kB budget.
 
 
+105. **React 19.3 with a temporary bundle budget of 228 kB.** Calls made:
+    - **The owner chose to move to React 19.3 now** and revisit optimization and performance afterwards, rather than hold React at 19.2 to stay inside the 220 kB first-load budget.
+    - **The budget rises just enough to fit.** react-dom 19.3 adds about 8 kB gzip to the react chunk, which is on the first-load path. CI measured 227.00 kB gzip on PR #275, and the limit is 228 kB, about 1 kB over that, instead of the usual measurement plus ~5%.
+    - **Temporary.** A later optimization pass should bring first-load JavaScript back down and lower the budget toward 220 kB again. Until then, new first-load weight has about 1 kB of room, so new screens and modals should keep lazy-loading.
