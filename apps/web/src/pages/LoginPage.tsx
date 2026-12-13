@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../lib/api.js';
+import { clearUserQueries } from '../lib/queryCacheGate.js';
 import styles from './LoginPage.module.css';
 import { TextInput } from '../components/form/TextInput.js';
 
@@ -20,6 +21,8 @@ export default function LoginPage() {
     try {
       if (mode === 'login') await api.auth.login(email, password);
       else await api.auth.register(name, email, password);
+      // Whoever was signed in before (a lapsed session, a shared device) leaves nothing behind.
+      clearUserQueries(qc);
       await qc.invalidateQueries({ queryKey: ['me'] });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong.');

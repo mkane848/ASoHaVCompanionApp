@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { MeResponse } from '@asohav/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api.js';
+import { clearUserQueries } from '../lib/queryCacheGate.js';
 import styles from './AppShell.module.css';
 import { Toast } from './Toast.js';
 import { useToastStore } from '../store/toastStore.js';
@@ -72,7 +73,11 @@ export default function AppShell({ me, children }: { me: MeResponse; children: R
         </span>
         <button
           className={`tap ${styles.signOut}`}
-          onClick={() => api.auth.logout().then(() => qc.invalidateQueries({ queryKey: ['me'] }))}
+          onClick={() => api.auth.logout().then(() => {
+            // Shared devices: nothing of this player's stays in memory or localStorage.
+            clearUserQueries(qc);
+            return qc.resetQueries({ queryKey: ['me'] });
+          })}
         >
           Sign out
         </button>

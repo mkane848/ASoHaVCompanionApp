@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
-import { useMe } from './lib/useMe.js';
+import { useIsRestoring } from '@tanstack/react-query';
+import { isUnauthorized, useMe } from './lib/useMe.js';
 import LoginPage from './pages/LoginPage.js';
 import HomePage from './pages/HomePage.js';
 import CharacterSheetPage from './pages/CharacterSheetPage.js';
@@ -35,8 +36,13 @@ const PrintGmReferencePage = lazy(() => import('./pages/PrintGmReferencePage.js'
 const PENDING_INVITE_KEY = 'asohav:pendingInviteCode';
 
 export default function App() {
-  const { data, isLoading, isError } = useMe();
-  const authed = !!data && !isError;
+  const { data, isLoading, error } = useMe();
+  // While the saved cache is being read back, useMe() reports neither loading nor data, which
+  // would flash the sign-in screen (queryPersist.ts).
+  const isRestoring = useIsRestoring();
+  // Only the server saying 401 signs someone out. A network error over a saved or earlier copy of
+  // ['me'] keeps them in, so the table can still read sheets on bad wifi.
+  const authed = !!data && !isUnauthorized(error);
   const location = useLocation();
 
   useEffect(() => {
@@ -46,7 +52,7 @@ export default function App() {
     }
   }, [location.search]);
 
-  if (isLoading) {
+  if (isLoading || isRestoring) {
     return (
       <Loading variant="page" />
     );
