@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { revalidateLogic, useForm, useStore } from '@tanstack/react-form';
 import type { GmContentKind, GmContentScope } from '@asohav/shared';
 import { getCollection, gmContentCollectionKey } from '@asohav/shared';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
@@ -50,17 +51,57 @@ export function GmContentFormModal({
 
   const [original] = useState<Draft>(() => (entry ? draftFromEntry(kind, entry) : blankDraft(kind)));
   const [originalScope] = useState<GmContentScope>(() => entry?.Custom?.Scope ?? 'Mine');
-  const [draft, setDraft] = useState<Draft>(original);
-  const [scope, setScope] = useState<GmContentScope>(originalScope);
-  const [showErrors, setShowErrors] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const scopeRef = useRef<HTMLDivElement>(null);
 
+  const defaultValues: { draft: Draft; scope: GmContentScope } = { draft: original, scope: originalScope };
+  const form = useForm({
+    defaultValues,
+    // Nothing is marked until the first save, then the marks follow each edit, as before 0.92.1.
+    validationLogic: revalidateLogic(),
+    validators: {
+      onDynamic: ({ value }) => {
+        const missing = missingRequired(kind, value.draft);
+        if (missing.length === 0) return undefined;
+        return {
+          form: `Not saved — fill in ${missing.length === 1 ? 'the field' : `the ${missing.length} fields`} marked below.`,
+          fields: Object.fromEntries(missing.map((name) => [`draft.${name}`, 'Required.'])),
+        };
+      },
+    },
+    onSubmit: async ({ value: { draft, scope } }) => {
+      try {
+        if (!entry) {
+          const saved = await actions.create({ kind, scope, data: createData(kind, draft) });
+          onSaved(saved, true);
+          return;
+        }
+        const data = changedData(kind, original, draft);
+        const scopeChanged = scope !== originalScope;
+        if (Object.keys(data).length === 0 && !scopeChanged) {
+          onClose();
+          return;
+        }
+        const saved = await actions.update(kind, entry.Id, {
+          ...(Object.keys(data).length > 0 ? { data } : {}),
+          ...(scopeChanged ? { scope } : {}),
+        });
+        onSaved(saved, false);
+      } catch (err) {
+        setServerError(err instanceof Error && err.message ? err.message : `Couldn't save this ${noun}. Try again.`);
+      }
+    },
+  });
+
+  const draft = useStore(form.store, (s) => s.values.draft);
+  const scope = useStore(form.store, (s) => s.values.scope);
+  const formError = useStore(form.store, (s) => s.errors.find((e) => typeof e === 'string'));
+  const busy = useStore(form.store, (s) => s.isSubmitting) || deleting;
   const dirty = isFormDirty({ original, draft, originalScope, scope });
-  const missing = missingRequired(kind, draft);
+  const setScope = (next: GmContentScope) => form.setFieldValue('scope', next);
 
   // Escape, a backdrop tap and Cancel all route through here, so none of them can silently throw
   // away what was typed. A pristine form closes straight away.
@@ -71,38 +112,15 @@ export function GmContentFormModal({
   };
   const dialogRef = useModalA11y<HTMLDivElement>(requestClose);
 
-  async function save() {
-    setShowErrors(true);
+  function save() {
     setServerError(null);
-    if (missing.length > 0) return;
-    setBusy(true);
-    try {
-      if (!entry) {
-        const saved = await actions.create({ kind, scope, data: createData(kind, draft) });
-        onSaved(saved, true);
-        return;
-      }
-      const data = changedData(kind, original, draft);
-      const scopeChanged = scope !== originalScope;
-      if (Object.keys(data).length === 0 && !scopeChanged) {
-        onClose();
-        return;
-      }
-      const saved = await actions.update(kind, entry.Id, {
-        ...(Object.keys(data).length > 0 ? { data } : {}),
-        ...(scopeChanged ? { scope } : {}),
-      });
-      onSaved(saved, false);
-    } catch (err) {
-      setServerError(err instanceof Error && err.message ? err.message : `Couldn't save this ${noun}. Try again.`);
-      setBusy(false);
-    }
+    void form.handleSubmit();
   }
 
   async function remove() {
     if (!entry) return;
     setConfirmingDelete(false);
-    setBusy(true);
+    setDeleting(true);
     setServerError(null);
     try {
       await actions.remove(kind, entry.Id);
@@ -110,7 +128,7 @@ export function GmContentFormModal({
       onClose();
     } catch (err) {
       setServerError(err instanceof Error && err.message ? err.message : `Couldn't delete this ${noun}. Try again.`);
-      setBusy(false);
+      setDeleting(false);
     }
   }
 
@@ -149,22 +167,21 @@ export function GmContentFormModal({
             </p>
           </div>
           <div className={`${modal.body} ${styles.form}`}>
-            {showErrors && missing.length > 0 && (
-              <div role="alert" className={styles.formError}>
-                Not saved — fill in {missing.length === 1 ? 'the field' : `the ${missing.length} fields`} marked below.
-              </div>
-            )}
+            {formError && <div role="alert" className={styles.formError}>{formError}</div>}
             {serverError && <div role="alert" className={styles.formError}>{serverError}</div>}
 
             {fields.map((f) => (
-              <FieldEditor
-                key={f.name}
-                field={f}
-                value={draft[f.name]}
-                options={NO_OPTIONS}
-                onChange={(v) => setDraft((d) => ({ ...d, [f.name]: v }))}
-                error={showErrors && missing.includes(f.name) ? 'Required.' : undefined}
-              />
+              <form.Field key={f.name} name={`draft.${f.name}`}>
+                {(field) => (
+                  <FieldEditor
+                    field={f}
+                    value={field.state.value}
+                    options={NO_OPTIONS}
+                    onChange={field.handleChange}
+                    error={field.state.meta.errors.find((e) => typeof e === 'string')}
+                  />
+                )}
+              </form.Field>
             ))}
 
             <div className={styles.scope}>

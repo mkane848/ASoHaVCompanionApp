@@ -30,6 +30,13 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.92.1] — 2026-12-12T23:53:00Z
+
+**The Villain and NPC editor in Adventure Prep runs on TanStack Form.** PATCH: no visible change. No migration, no seed change.
+
+- `GmContentFormModal.tsx` keeps its fields, the "Who can use it" choice, the saving state and the required-field marks in one TanStack Form instead of five pieces of local state. Required fields are still marked only after the first save, then clear as you fill them in. Cancel still asks before discarding edits.
+- A first test for the editor (`GmContentFormModal.test.tsx`) covers the required-field marks, discarding edits and a refused save. It passes against the old version too.
+
 ## [0.92.0] — 2026-12-12T23:27:00Z
 
 **Character creation and Engage's target picker run on TanStack Form, and react-hook-form is gone.** MINOR: a form-library swap with no visible change. No migration, no seed change.
