@@ -22,13 +22,13 @@
   },
   "dependencies": {
     "@asohav/shared": "*",
-    "@hookform/resolvers": "^7.0.12",
+    "@hookform/resolvers": "^7.0.13",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
-    "react": "~19.2.9",
-    "react-dom": "~19.2.9",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
     "react-hook-form": "^7.93.0",
-    "react-router": "^8.5.3",
+    "react-router": "^8.5.4",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -38,8 +38,8 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
     "@types/node": "^22.20.8",
-    "@types/react": "~19.2.18",
-    "@types/react-dom": "~19.2.4",
+    "@types/react": "~19.3.3",
+    "@types/react-dom": "~19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^25.0.1",
