@@ -30,6 +30,17 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.0] — 2026-12-13T01:26:31Z
+
+**A reload paints the last known sheet and campaign at once, and the app stays readable on bad wifi.** MINOR: a saved TanStack Query cache. No migration, no seed change.
+
+- **The `me`, `library` and `bootstrap` queries are saved to localStorage** (`asohav:queryCache`) and read back on the next load, for up to 24 hours and only by the same app version. Every restored query is marked stale and refetched from Express straight away, so the saved copy is only what shows while that request is out.
+- **GM-only data is never saved:** a campaign's Adventures (with their Secrets) and its Invites are stripped from the saved copy. A GM reloading the Adventures page sees the list fill in once the refetch lands.
+- **Signing out, or signing in as someone else, clears the saved cache** and every user-scoped query in memory, keeping only the library.
+- **A network error no longer signs you out.** `useMe()` keeps a saved or earlier copy of `me` when its refetch fails, and only a 401 sends you to the sign-in screen.
+- **First-load JavaScript grows by about 0.3 kB gzip.** The persister loads in its own small chunk (`queryPersist.ts`), and a reload with a saved cache waits for it before queries run.
+- **Tests:** `queryPersist.test.ts` (what is saved, what is stripped, the write throttle, sign-out clearing) and `queryCacheGate.test.tsx` (restore, then refetch).
+
 ## [0.92.2] — 2026-12-12T23:57:00Z
 
 **The ad-hoc enemy form in Add to Combat runs on TanStack Form.** PATCH: no visible change. No migration, no seed change.

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient.js';
+import { QueryCacheGate } from './lib/queryCacheGate.js';
 import { api } from './lib/api.js';
 /* Stylesheets first, and layers.css before all of them.
  *
@@ -34,11 +35,14 @@ queryClient.prefetchQuery({
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      {/* Both future flags below are default behavior as of react-router 7 (TechStackAudit.md
-          D11) — the prop is gone, not just emptied, since v7 warns on unrecognized future keys. */}
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      {/* Restores the saved me/library/bootstrap cache before queries run; App waits on it. */}
+      <QueryCacheGate client={queryClient}>
+        {/* Both future flags below are default behavior as of react-router 7 (TechStackAudit.md
+            D11) — the prop is gone, not just emptied, since v7 warns on unrecognized future keys. */}
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryCacheGate>
     </QueryClientProvider>
   </React.StrictMode>,
 );
