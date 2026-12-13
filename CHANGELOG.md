@@ -30,6 +30,16 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.92.0] — 2026-12-12T23:27:00Z
+
+**Character creation and Engage's target picker run on TanStack Form, and react-hook-form is gone.** MINOR: a form-library swap with no visible change. No migration, no seed change.
+
+- **Character creation** (`CreateCharacterPage.tsx`) uses `@tanstack/react-form`. The shared `characterCreationSchema` is its form-level validator, passed straight in as a Standard Schema, so `@hookform/resolvers` is no longer needed. Errors still appear on the first submit and then update as you type, and "Choose two Hero Improvements." still appears as soon as the first is taken.
+- **Looks and the three Motifs are form fields**, not local state copied into the form by two effects. Submit sends the schema's parsed output (trimmed text, blank Looks dropped), as before.
+- **Engage in Melee / Engage at Range** (`CombatMoveModal.tsx`) holds its Target select in TanStack Form. The Gambits stay local state.
+- **Removed** `react-hook-form` and `@hookform/resolvers`. First-load JavaScript is unchanged (215.4 kB gzip). The form library loads with the character creation and Combat screens, about 4.8 kB gzip more than react-hook-form.
+- **A first test for character creation** (`CreateCharacterPage.test.tsx`) covers when errors show, the Improvement hint and the payload sent.
+
 ## [0.91.0] — 2026-12-11T22:20:00Z
 
 **One look for empty notes, status pills, callouts and times, and one way to say something failed.** MINOR: a new component and visible style changes. No migration, no seed change. The last of five PRs from the UI consistency review; fixes #234, #240 and #241, and completes #242.

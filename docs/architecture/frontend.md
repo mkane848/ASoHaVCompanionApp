@@ -416,26 +416,26 @@ _Part of `docs/architecture/`. Index: [`docs/architecture/README.md`](README.md)
   Applied to all 13 modals in the app (`HistoryModal.tsx`, `0.24.0`, is the newest). Extend this
   hook, don't fork it, for any new modal.
 - **Form fields: a shared `Field`/`TextInput`/`Select`/`NumberInput`/`CheckboxRow` set
-  (`apps/web/src/components/form/`, `0.23.0`), and react-hook-form + zod scoped to where they
+  (`apps/web/src/components/form/`, `0.23.0`), and TanStack Form + zod scoped to where they
   replace real duplicated logic, not adopted everywhere.** `Field` is a label+control pair (a
   `Fragment`, not a wrapping `<div>` — matches the plain sibling `<label>`/`<input>` markup it
   replaces exactly, so it carries zero layout risk); `TextInput`/`Select`/`NumberInput` are thin
-  styled wrappers taking `ref` as a plain React 19 prop so `register()`'s returned `ref` spreads
-  straight through for an uncontrolled RHF field. `characterCreationSchema(library)`
+  styled wrappers taking `ref` as a plain React 19 prop. `characterCreationSchema(library)`
   (`packages/shared/src/characterCreationSchema.ts`) is a zod schema factory — `zod` is
   `@asohav/shared`'s first-ever runtime dependency — bound to a `Library` snapshot since character
   creation is the one form in this app that validates against real content, not just field shapes;
-  `apps/server/src/routes/characters.ts` (`safeParse`) and `CreateCharacterPage.tsx`
-  (`zodResolver` via `useForm`) both call it, replacing what used to be two independently
-  hand-maintained copies of the same rules. `AddParticipantModal.tsx`/`CombatMoveModal.tsx` only
-  `register()` their simple, independent fields — no zod schema, since there was no duplicated
-  validation to unify there, just repeated markup the new primitives replace. Both modals'
-  genuinely dynamic per-row arrays (Gambits, an enemy's attacks) deliberately stayed local `useState`
-  rather than `useFieldArray`, to avoid rebuilding already-working Combat state management with no
-  live-QA path in this sandbox to catch a regression. See `../decisions.md` item 22 for the full scoping rationale, including which of the five modals
-  sharing this CSS actually migrated (two) versus were deliberately left alone (three, plus
-  `CreateCharacterPage`'s own differently-styled fields) and the bundle-size cost of not
-  lazy-loading `CreateCharacterPage` the way `/admin`/`/combat` are (below).
+  `apps/server/src/routes/characters.ts` (`safeParse`) and `CreateCharacterPage.tsx` both call it,
+  replacing what used to be two independently hand-maintained copies of the same rules. Since
+  `0.92.0` (`../decisions.md` item 104) the page is a TanStack Form (`@tanstack/react-form`): the
+  schema is its form-level Standard Schema validator under `revalidateLogic()` (validate on
+  submit, then on every change), Looks and the three Motifs are `form.Field` arrays rather than
+  local state copied in by effects, and submit sends `schema.parse(value)` so the server gets the
+  trimmed output. `CombatMoveModal.tsx` holds its one Target select in a TanStack Form with no
+  schema; its per-row Gambits deliberately stay local `useState`, to avoid rebuilding
+  already-working Combat state management with no live-QA path in this sandbox to catch a
+  regression. Inline fields that commit through the save queue (`InlineEdit`, `ProseField`,
+  `TagList`) are deliberately not form-library fields. See `../decisions.md` items 22 and 104 for
+  the scoping rationale and the bundle-size cost.
 - **`/admin` and `/combat` are behind `React.lazy`/`Suspense` (`0.19.0`)** in `App.tsx` — Content
   Admin is designer/admin-only (~960 lines of schema-driven CRUD) and Combat is only relevant
   mid-session, so neither belongs in the bundle every player downloads just to open their

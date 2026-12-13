@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useStore } from '@tanstack/react-form';
 import type { CharacterSheet, ChosenGambit, CombatParticipant, EngageKind, GambitKey, Library, RollTier } from '@asohav/shared';
 import { engageStrain, GAMBITS, gambitConditionCost, guardedStrain, enemyVirtueRollHints } from '@asohav/shared';
 import { useModalA11y } from '../../lib/useModalA11y.js';
@@ -25,8 +25,8 @@ export interface CombatMoveResult {
   gambits: ChosenGambit[];
 }
 
-/** targetId is a simple, independent field — react-hook-form-registered, same as
- *  AddParticipantModal's scoping. tier/rolledTwelve/gambits/virtueChoice stay local useState: tier
+/** targetId is a simple, independent field held by TanStack Form (react-hook-form until 0.92.0).
+ *  tier/rolledTwelve/gambits/virtueChoice stay local useState: tier
  *  is a button group (not a native control) whose selection resets the Gambits, gambits is a
  *  genuinely dynamic array with its own per-row fields, and virtueChoice belongs to whichever
  *  target is currently selected — pulling any of this apart across two state systems would be a
@@ -63,10 +63,9 @@ export function CombatMoveModal({
 }) {
   const drama = useDrama();
   const builderRef = useRef<HeroRollBuilderHandle>(null);
-  const { register, watch } = useForm<FormValues>({
-    defaultValues: { targetId: targets[0]?.Id ?? '' },
-  });
-  const targetId = watch('targetId');
+  const defaultValues: FormValues = { targetId: targets[0]?.Id ?? '' };
+  const form = useForm({ defaultValues });
+  const targetId = useStore(form.store, (s) => s.values.targetId);
 
   const [tier, setTier] = useState<RollTier | null>(null);
   const [rolledTwelve, setRolledTwelve] = useState(false);
@@ -147,13 +146,23 @@ export function CombatMoveModal({
         </div>
         <div className={modal.body}>
           <Field label="Target" htmlFor="combat-move-target">
-            <Select id="combat-move-target" {...register('targetId')}>
-              {targets.map((t) => (
-                <option key={t.Id} value={t.Id}>
-                  {t.Name}
-                </option>
-              ))}
-            </Select>
+            <form.Field name="targetId">
+              {(field) => (
+                <Select
+                  id="combat-move-target"
+                  name={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                >
+                  {targets.map((t) => (
+                    <option key={t.Id} value={t.Id}>
+                      {t.Name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </form.Field>
           </Field>
 
           <CheckboxRow checked={targetHasCover} onToggle={() => setTargetHasCover((v) => !v)}>

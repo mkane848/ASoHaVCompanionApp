@@ -13,8 +13,8 @@ import { Loading } from './components/Loading.js';
 // schema-driven CRUD (library editing, changelog, user/campaign management) is designer/admin-only,
 // and character creation is a one-time-per-character screen — none belongs in the chunk every
 // player downloads just to open their character sheet. CreateCharacterPage also pulls in
-// react-hook-form/@hookform/resolvers, which otherwise ship to every player unconditionally
-// (`docs/decisions.md` item 22; TechStackAudit.md D3/C3).
+// zod and @tanstack/react-form, which otherwise ship to every player unconditionally
+// (`docs/decisions.md` items 22 and 104; TechStackAudit.md D3/C3).
 const CombatPage = lazy(() => import('./pages/CombatPage.js'));
 const AdventuresPage = lazy(() => import('./pages/AdventuresPage.js'));
 const WorldPage = lazy(() => import('./pages/WorldPage.js'));
