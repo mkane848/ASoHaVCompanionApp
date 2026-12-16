@@ -72,7 +72,8 @@ async function runOnce(browser, target, scenario, tracePath) {
 
     await page.goto(target.url + scenario.path, { waitUntil: 'load', timeout: 120000 });
     await page.locator(scenario.ready).first().waitFor({ state: 'visible', timeout: 60000 });
-    await page.waitForLoadState('networkidle');
+    // A page that keeps retrying a blocked host never goes network-idle; that's no reason to fail.
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await settle(page);
     const m = await page.evaluate(() => {
       const p = window.__perf;
@@ -194,32 +195,38 @@ export async function runSuite({ title, targets, scenarios, runs, outDir }) {
   });
   const results = {};
   const failures = [];
-  for (let i = 0; i < runs; i++) {
+  // PERF_BUDGET_MIN stops starting new rounds once that many minutes have passed, so a slow
+  // runner still produces a report (with fewer runs) instead of hitting the job's timeout.
+  const deadline = Date.now() + (Number(process.env.PERF_BUDGET_MIN) || Infinity) * 60000;
+  let rounds = 0;
+  for (let i = 0; i < runs && Date.now() < deadline; i++, rounds++) {
     for (const scenario of scenarios) {
       for (const target of i % 2 ? [...targets].reverse() : targets) {
         const trace =
           i === 0 && process.env.PERF_TRACE && target === targets.at(-1)
             ? path.join(outDir, `${scenario.name.replace(/\W+/g, '-')}.trace.json`)
             : null;
+        const started = Date.now();
+        const tag = `run ${i + 1}/${runs} ${target.name} / ${scenario.name}`;
         try {
           const m = await runOnce(browser, target, scenario, trace);
           const slot = ((results[scenario.name] ??= {})[target.name] ??= {});
           for (const [k, v] of Object.entries(m)) (slot[k] ??= []).push(v);
-          process.stdout.write('.');
+          console.log(`${tag}: ok in ${((Date.now() - started) / 1000).toFixed(1)} s`);
         } catch (err) {
-          failures.push(`${target.name} / ${scenario.name}: ${String(err.message).split('\n')[0]}`);
-          process.stdout.write('x');
+          const message = String(err.message).split('\n')[0];
+          failures.push(`${target.name} / ${scenario.name}: ${message}`);
+          console.log(`${tag}: FAILED in ${((Date.now() - started) / 1000).toFixed(1)} s: ${message}`);
         }
       }
     }
   }
   await browser.close();
-  process.stdout.write('\n');
 
-  const body = [`## ${title}`, '', report(results, targets, runs)];
+  const body = [`## ${title}`, '', report(results, targets, rounds)];
   if (failures.length) body.push('Failed runs:', '', ...failures.map((f) => `- ${f}`), '');
   const md = body.join('\n');
-  writeFileSync(path.join(outDir, 'results.json'), JSON.stringify({ targets, runs, profile: PROFILE, results, failures }, null, 2));
+  writeFileSync(path.join(outDir, 'results.json'), JSON.stringify({ targets, runs: rounds, profile: PROFILE, results, failures }, null, 2));
   writeFileSync(path.join(outDir, 'report.md'), md);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`);
   console.log(md);
