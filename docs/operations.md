@@ -135,7 +135,7 @@ their runs, and posts a table with each metric's change and Mann-Whitney p-value
 the job summary). A change is marked only at p < 0.05, so read the marks rather than raw
 differences: runner noise moves single numbers by several percent. Report-only; it fails only when a
 scenario cannot run, and its two check runs (`perf`, `comment`) are not ones to require in branch
-protection: it skips PRs that touch nothing under `apps/web`, `packages/shared` or the lockfile. `PERF_TRACE=1` saves a Chrome trace per scenario (in CI, the `perf-results`
+protection: it skips PRs that touch nothing under `apps/web`, `packages/shared` or the lockfile. `PERF_BUDGET_MIN` (25 in CI) stops starting new rounds after that many minutes. `PERF_TRACE=1` saves a Chrome trace per scenario (in CI, the `perf-results`
 artifact): open it in DevTools' Performance panel to see which task is slow. Locally:
 `npm run build -w @asohav/shared && npm run build:perf -w @asohav/web && npm run perf -w @asohav/web`,
 with `PERF_RUNS=`/`PERF_SCENARIO=` and `-- --base <dir>` to compare two builds.

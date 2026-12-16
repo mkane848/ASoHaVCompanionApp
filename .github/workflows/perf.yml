@@ -59,6 +59,8 @@ jobs:
         working-directory: head
         env:
           PERF_TRACE: '1'
+          # Leaves time for builds and upload inside the job's 45 minutes.
+          PERF_BUDGET_MIN: '25'
           PERF_OUT: ${{ github.workspace }}/perf-results
           BASE_ARGS: ${{ github.event_name == 'pull_request' && '--base ../base/apps/web/dist-perf' || '' }}
         run: |
