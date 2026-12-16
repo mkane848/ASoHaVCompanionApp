@@ -1,49 +1,33 @@
 import { useState } from 'react';
+import { Field, useStore } from '@tanstack/react-form';
 import type { CollectionDef, Library, ReferencedByRow } from '@asohav/shared';
 import { ConfirmModal } from '../../components/ConfirmModal.js';
+import { adminRecordForm, type AdminRecordValues } from '../../store/adminUiStore.js';
 import { FieldEditor } from './FieldEditor.js';
 import styles from './AdminDetailForm.module.css';
 
-/** Which `required` fields are still empty. Read off the same `schema.ts` flag the server enforces
- *  in `validateCollectionBody` — the same declaration consulted on both sides, not a second copy of
- *  a rule — and matched to its emptiness test exactly (null/undefined, or a blank string). Type
- *  checking stays server-side; this exists so a rejected save points at the field instead of
- *  putting one terse line at the bottom of a long form. */
-function missingRequired(col: CollectionDef, draft: Record<string, unknown>): string[] {
-  return col.fields
-    .filter((f) => f.required)
-    .filter((f) => {
-      const v = draft[f.name];
-      return v === null || v === undefined || (typeof v === 'string' && v.trim() === '');
-    })
-    .map((f) => f.name);
-}
-
+/** The open record in Content Admin. Its fields, raw JSON text and required-field marks live in
+ *  `adminRecordForm` (TanStack Form), which the store loads whenever another record opens. */
 export function AdminDetailForm({
   col,
-  draft,
   library,
   referencedBy,
-  jsonTexts,
-  onChangeField,
-  onChangeJsonText,
   onSave,
   onDuplicate,
   onDelete,
 }: {
   col: CollectionDef;
-  draft: Record<string, any> | null;
   library: Library;
   referencedBy: ReferencedByRow[];
-  jsonTexts: Record<string, string>;
-  onChangeField: (name: string, value: unknown) => void;
-  onChangeJsonText: (name: string, text: string) => void;
-  onSave: () => void;
+  /** Runs only once every required field is filled in. */
+  onSave: (values: AdminRecordValues) => void;
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [showErrors, setShowErrors] = useState(false);
+  const draft = useStore(adminRecordForm.store, (s) => s.values.draft);
+  const jsonTexts = useStore(adminRecordForm.store, (s) => s.values.jsonTexts);
+  const formError = useStore(adminRecordForm.store, (s) => s.errors.find((e) => typeof e === 'string'));
 
   if (!draft) {
     return <p className={styles.placeholder}>Choose something on the left, or create a new one.</p>;
@@ -53,7 +37,6 @@ export function AdminDetailForm({
      the confirm is reserved for a record that actually exists on the server. */
   const isPersisted = Boolean(draft.Id);
   const breaksRefs = referencedBy.length;
-  const missing = missingRequired(col, draft);
 
   return (
     <div className={styles.record}>
@@ -61,10 +44,7 @@ export function AdminDetailForm({
         <h2 className={styles.title}>{draft.Name || `New ${col.singular}`}</h2>
         <button
           className={styles.save}
-          onClick={() => {
-            setShowErrors(missing.length > 0);
-            if (!missing.length) onSave();
-          }}
+          onClick={() => void adminRecordForm.handleSubmit({ save: onSave })}
         >
           Save
         </button>
@@ -82,9 +62,9 @@ export function AdminDetailForm({
         </button>
       </div>
       <div className={styles.id}>{draft.Id ?? 'unsaved'}</div>
-      {showErrors && missing.length > 0 && (
+      {formError && (
         <div role="alert" className={styles.formError}>
-          Not saved — fill in {missing.length === 1 ? 'the field' : `the ${missing.length} fields`} marked below.
+          {formError}
         </div>
       )}
 
@@ -94,16 +74,19 @@ export function AdminDetailForm({
           options = (((library as any)[f.collection] as any[]) ?? []).map((o) => ({ value: o.Id, label: o.Name || o.Id }));
         }
         return (
-          <FieldEditor
-            key={f.name}
-            field={f}
-            value={draft[f.name]}
-            jsonText={jsonTexts[f.name]}
-            options={options}
-            onChange={(v) => onChangeField(f.name, v)}
-            onChangeJsonText={(t) => onChangeJsonText(f.name, t)}
-            error={showErrors && missing.includes(f.name) ? 'Required.' : undefined}
-          />
+          <Field key={f.name} form={adminRecordForm} name={`draft.${f.name}`}>
+            {(field) => (
+              <FieldEditor
+                field={f}
+                value={field.state.value}
+                jsonText={jsonTexts[f.name]}
+                options={options}
+                onChange={field.handleChange}
+                onChangeJsonText={(t) => adminRecordForm.setFieldValue(`jsonTexts.${f.name}`, t)}
+                error={field.state.meta.errors.find((e) => typeof e === 'string')}
+              />
+            )}
+          </Field>
         );
       })}
 

@@ -30,6 +30,15 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.1] — 2026-12-16T15:08:55Z
+
+**The Content Admin record editor runs on TanStack Form.** PATCH: no visible change but one fix. No migration, no seed change.
+
+- The open record's fields, the raw text of its JSON fields and its required-field marks live in one TanStack Form (`adminRecordForm` in `adminUiStore.ts`) instead of the Zustand store and local state. The form sits beside the store, not in the detail pane, so a half-typed record still survives stepping back to the list below 1024px. Opening, creating, duplicating, saving and deleting a record still go through the store's actions, which now load the record into the form.
+- Required fields are still marked only after the first Save, then clear as you fill them in. Unsaved-changes warnings, Duplicate, Delete and JSON parsing at save are unchanged.
+- **Fix:** the required-field marks no longer carry over to the next record you open after a refused Save.
+- New `AdminDetailForm.test.tsx` (3 tests) covers the required-field marks, JSON text kept apart until save, and a draft surviving the pane unmounting. `adminUiStore.test.ts` moves onto the form and gains 3 tests.
+
 ## [0.93.0] — 2026-12-13T01:26:31Z
 
 **A reload paints the last known sheet and campaign at once, and the app stays readable on bad wifi.** MINOR: a saved TanStack Query cache. No migration, no seed change.
