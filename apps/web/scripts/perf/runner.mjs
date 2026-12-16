@@ -104,9 +104,10 @@ async function runOnce(browser, target, scenario, tracePath) {
         return Math.max(0, ...worst.values());
       }, seen);
     }
-    if (tracePath) await browser.stopTracing();
     return m;
   } finally {
+    // Also on failure: a trace left recording makes every later run's startTracing throw.
+    if (tracePath) await browser.stopTracing().catch(() => {});
     await context.close();
   }
 }

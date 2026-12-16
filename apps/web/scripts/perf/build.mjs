@@ -21,6 +21,12 @@ await build({
   root: webRoot,
   configFile: path.join(webRoot, 'vite.config.ts'),
   logLevel: 'warn',
+  // supabaseClient.ts throws at import time without these, which blanks the page (as in
+  // harnessConfig.mjs). Always the local stub: a perf build must never point at a real project.
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('http://127.0.0.1:59999/stub'),
+    'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify('stub-anon-key'),
+  },
   build: {
     outDir: path.join(webRoot, 'dist-perf'),
     emptyOutDir: true,
