@@ -1,6 +1,6 @@
 name: Performance
 
-# Measures load and interaction speed of the main pages (apps/web/scripts/perf-test.mjs). On a PR it
+# Measures load and interaction speed of every page (apps/web/scripts/perf-test.mjs). On a PR it
 # builds the PR and its base side by side on one runner and alternates their runs, so the report
 # shows what the PR itself changed, with a p-value for each metric. On main it records the numbers
 # as an artifact. Report-only: it fails only when a scenario cannot run at all, never on a number.
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   perf:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     outputs:
       report: ${{ steps.measure.outputs.report }}
     steps:
@@ -59,8 +59,9 @@ jobs:
         working-directory: head
         env:
           PERF_TRACE: '1'
-          # Leaves time for builds and upload inside the job's 45 minutes.
-          PERF_BUDGET_MIN: '25'
+          # 13 scenarios take about 28 minutes; this leaves time for builds and upload inside the
+          # job's 60 minutes, and a slow runner still gets most rounds.
+          PERF_BUDGET_MIN: '40'
           PERF_OUT: ${{ github.workspace }}/perf-results
           BASE_ARGS: ${{ github.event_name == 'pull_request' && '--base ../base/apps/web/dist-perf' || '' }}
         run: |
