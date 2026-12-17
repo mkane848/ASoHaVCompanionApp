@@ -30,6 +30,15 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.3] — 2026-12-17T21:57:15Z
+
+**Render deploys a merge only after its checks pass, and skips docs-only commits.** PATCH: deploy config only, no app change. No migration, no seed change.
+
+- **`render.yaml`: `autoDeployTrigger: checksPass`** (was `commit`). Render waits for every GitHub check on a commit to `main` before deploying it, so a red merge never reaches players and `apply-migrations` finishes before the code that needs its migration starts. A merge now goes live about 25 minutes after it lands (the `responsive` matrix), not about 2. A failed check means no deploy; the dashboard's "Deploy latest commit" still works.
+- **`render.yaml`: `buildFilter.ignoredPaths`** for `docs/`, `Planning Docs/`, `.github/`, `.agents/`, `.claude/`, every `AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`, `SECURITY.md`, `LICENSE` and `skills-lock.json`. A commit that changes only these is not deployed. `CHANGELOG.md` still deploys: the About modal bundles it.
+- **`verify-deploy.yml` runs on Render's GitHub deployment status instead of on push.** On push it would be one of the checks Render now waits for, while itself waiting for that deploy. It now starts once Render reports the deploy `in_progress`, treats `deactivated` (went live, since replaced) as reached, and files at most one `deploy-failed` issue per commit. Its manual `workflow_dispatch` trigger is gone for the same deadlock reason.
+- `docs/operations.md`, the `release-reliability-checklist` and `steward` skills describe the new timing.
+
 ## [0.93.2] — 2026-12-17T08:34:57Z
 
 **The Content Admin record editor runs on TanStack Form.** PATCH: no visible change but one fix. No migration, no seed change.

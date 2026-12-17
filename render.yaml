@@ -9,7 +9,32 @@ services:
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeployTrigger: commit
+    # Deploy a commit to main only once every GitHub check on it has passed (CI, apply-migrations,
+    # CodeQL, tag-release and the rest), so a red build never reaches players and a new migration
+    # is applied before the code that needs it. A failed check means no deploy at all; the
+    # dashboard's "Deploy latest commit" still works by hand. The cost is time: a merge now goes
+    # live about 25 minutes later, once the responsive matrix finishes, instead of about 2.
+    # verify-deploy.yml runs on Render's deployment status, not on push, for this reason: on push
+    # it would be one of the checks this waits for while it waits for the deploy.
+    autoDeployTrigger: checksPass
+    # A commit that changes only these files is not deployed: nothing in `npm ci && npm run build`
+    # or at runtime reads them (Planning Docs/ is read only by tests). CHANGELOG.md is deliberately
+    # absent: apps/web/vite.config.ts bundles it for the About modal. Render skips a commit only
+    # when every changed file matches, and render.yaml itself always syncs.
+    buildFilter:
+      ignoredPaths:
+        - docs/**
+        - Planning Docs/**
+        - .github/**
+        - .agents/**
+        - .claude/**
+        - '**/AGENTS.md'
+        - CLAUDE.md
+        - HANDOFF.md
+        - README.md
+        - SECURITY.md
+        - LICENSE
+        - skills-lock.json
     envVars:
       - key: NODE_ENV
         value: production

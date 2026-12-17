@@ -126,11 +126,11 @@ Run these **after** the merge, not instead of the pre-merge gate. The
 have an automated safety net (two GitHub Actions workflows plus a UI banner), but none of them
 retire the manual check — they just give it something to confirm rather than a blind diff.
 
-1. **Confirm the deploy reached `live`.** Render auto-deploys `main`, but a *failed* deploy leaves
-   the previous build serving. `list_deploys` on service `srv-d9nqoqlaeets73ch25q0`; the top entry
+1. **Confirm the deploy reached `live`.** Render auto-deploys `main` once every check on the merge
+   commit passes (about 25 minutes), but a *failed* deploy leaves the previous build serving. `list_deploys` on service `srv-d9nqoqlaeets73ch25q0`; the top entry
    must match the merge commit with `status: live`. `/api/health` cannot tell you — the old build
-   answers it just as happily. `.github/workflows/verify-deploy.yml` polls this on every push to
-   `main` and files a `deploy-failed` issue if it misses `live` within 15 minutes (needs a
+   answers it just as happily. `.github/workflows/verify-deploy.yml` polls this once Render reports
+   the deploy started and files a `deploy-failed` issue if it misses `live` within 15 minutes (needs a
    `RENDER_API_KEY` secret) — check that run first.
 2. **Apply any new migration.** Nothing in `render.yaml` runs `supabase db push` and never has.
    `.github/workflows/apply-migrations.yml` now does this on every push to `main` (needs a

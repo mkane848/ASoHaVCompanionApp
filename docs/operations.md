@@ -213,7 +213,9 @@ A player's red "The server was restarting" toast with no matching `[api]` line m
 never reached the app: it landed in a deploy or restart window at Render's proxy.
 
 **A merged PR with green CI is not a shipped change — verify the deploy reached `live`.** Render
-auto-deploys every commit to `main`, which starts a deploy but doesn't make it succeed, and **a
+auto-deploys each commit to `main` once every GitHub check on it has passed (`render.yaml`'s
+`autoDeployTrigger: checksPass` since `0.93.3`; before that, at once on every commit), which starts a
+deploy but doesn't make it succeed, and **a
 failed deploy leaves the previous build serving**. So the site answers `200`, the PR is merged, CI
 is green, and the new code isn't running anywhere — nothing reports a problem. This is not
 hypothetical: the `0.28.0` slice-1 merge built fine, crashed on boot (a transient Supabase 521
@@ -221,10 +223,22 @@ thrown out of the unguarded `await runSeedIfEmpty()` at `apps/server/src/index.t
 `HANDOFF.md` open issue 18 for that bug), and served a two-week-old build for about four hours
 before anyone looked.
 
-As of the release that ships this line, `.github/workflows/verify-deploy.yml` polls Render on every
-push to `main` and fails (plus files a `deploy-failed`-labeled GitHub issue) if the commit's deploy
-doesn't reach `status: live` within 15 minutes — needs a `RENDER_API_KEY` repository secret (Render
-dashboard → Account Settings → API Keys) to run at all. Enabling Render's own dashboard
+As of the release that ships this line, `.github/workflows/verify-deploy.yml` polls Render once a
+deploy has started and fails (plus files a `deploy-failed`-labeled GitHub issue) if the commit's
+deploy doesn't reach `status: live` within 15 minutes — needs a `RENDER_API_KEY` repository secret
+(Render dashboard → Account Settings → API Keys) to run at all. Since `0.93.3` it runs on Render's
+GitHub deployment status, not on push: Render now waits for every check on the commit, and a
+push-triggered poll would be one of those checks waiting for the deploy it holds back.
+
+**What `checksPass` changes (`0.93.3`).** A merge goes live about 25 minutes after it lands, once
+the `responsive` matrix finishes, instead of about 2. Any failed check on the merge commit (CI,
+`apply-migrations`, CodeQL, `tag-release`, Supabase Preview) means Render doesn't deploy it at all;
+fix forward, or use the dashboard's "Deploy latest commit". `apply-migrations.yml` finishes before
+the deploy starts, so a new migration is in place before the code that needs it; but a merge whose
+CI fails still has its migration applied while the old code keeps serving. A commit that changes
+only `render.yaml`'s `buildFilter.ignoredPaths` (docs, `Planning Docs/`, `.github/`, agent files)
+is not deployed and gets no verify run; `CHANGELOG.md` is not on that list, since the About modal
+bundles it. Enabling Render's own dashboard
 notification (workspace Settings → Notifications, email/Slack on failed deploy) is a second,
 independent net and has to be done by hand in the dashboard — nothing in this repo can toggle it.
 Neither replaces knowing how to check by hand: `list_deploys` on service `srv-d9nqoqlaeets73ch25q0`

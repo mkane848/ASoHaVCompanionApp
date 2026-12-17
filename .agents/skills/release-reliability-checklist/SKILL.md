@@ -33,9 +33,9 @@ required name survives future matrix changes. There is no `typecheck` job (it's 
 for status to be reported" while CI is entirely green; that has already happened once, which
 is why the gate job exists. Never require a bare `responsive-matrix` or one of its legs.
 
-Protection stops a *red* merge, but it does not make a merge safe: Render auto-deploys on
-every commit to `main` (`render.yaml`'s `autoDeployTrigger: commit`), so "merged" and "about
-to be live" are effectively the same moment in this project. There is no separate release-cut
+Protection stops a *red* merge, but it does not make a merge safe: Render auto-deploys each
+commit to `main` once its checks pass (`render.yaml`'s `autoDeployTrigger: checksPass`, about
+25 minutes after the merge), so "merged" means "about to be live" in this project. There is no separate release-cut
 step and no second reviewer. Run this checklist before merging a release-bound change to
 `main`; treat "about to deploy" and "about to merge" as the same trigger, not two separate
 checkpoints.
@@ -152,10 +152,12 @@ healthy site.
       `list_deploys` on service `srv-d9nqoqlaeets73ch25q0` (workspace
       `tea-d9hs81ernols73aknf00`) and check the top entry's `commit.id` matches the merge
       and its `status` is `live`. Otherwise the Render dashboard shows the same thing.
-      `.github/workflows/verify-deploy.yml` now polls this automatically on every push to
-      `main` and files a `deploy-failed` GitHub issue if it doesn't reach `live` within 15
-      minutes (needs a `RENDER_API_KEY` repo secret) — check that workflow run first, but
-      still confirm by hand if it hasn't run yet, its secret is missing, or you don't trust it.
+      `.github/workflows/verify-deploy.yml` polls this automatically once Render reports the
+      deploy started, and files a `deploy-failed` GitHub issue if it doesn't reach `live`
+      within 15 minutes (needs a `RENDER_API_KEY` repo secret) — check that workflow run first,
+      but still confirm by hand if it hasn't run yet, its secret is missing, or you don't trust
+      it. No deploy at all for the merge commit usually means one of its checks failed (Render
+      waits for all of them) or it changed only `render.yaml`'s `ignoredPaths`.
 - [ ] Hit the health endpoint: `curl -sS https://asohav.onrender.com/api/health` should
       return `{"ok":true}`. Note this is **necessary but not sufficient** on its own — a
       failed deploy leaves the *old* build serving, which answers `200` perfectly happily.
