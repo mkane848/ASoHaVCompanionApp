@@ -37,6 +37,7 @@ worse than leaving it alone.
 - The open record's fields, the raw text of its JSON fields and its required-field marks live in one TanStack Form (`adminRecordForm` in `adminUiStore.ts`) instead of the Zustand store and local state. The form sits beside the store, not in the detail pane, so a half-typed record still survives stepping back to the list below 1024px. Opening, creating, duplicating, saving and deleting a record still go through the store's actions, which now load the record into the form.
 - Required fields are still marked only after the first Save, then clear as you fill them in. Unsaved-changes warnings, Duplicate, Delete and JSON parsing at save are unchanged.
 - **Fix:** the required-field marks no longer carry over to the next record you open after a refused Save.
+- TanStack Form now builds into one lazy `form` chunk (a fourth `codeSplitting` group in `vite.config.ts`). Content Admin's partial use of the library had split it into two chunks, which the perf run measured as the New NPC form opening 420 ms slower. First-load bytes are unchanged.
 - New `AdminDetailForm.test.tsx` (3 tests) covers the required-field marks, JSON text kept apart until save, and a draft surviving the pane unmounting. `adminUiStore.test.ts` moves onto the form and gains 3 tests.
 
 ## [0.93.1] — 2026-12-17T03:00:38Z

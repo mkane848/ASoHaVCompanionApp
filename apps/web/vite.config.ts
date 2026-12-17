@@ -82,11 +82,19 @@ export default defineConfig({
         // looser match would hoist one of the omissions above into an eager chunk. Unlike the old
         // object form, a test that matches nothing no longer fails the build: the chunk just
         // disappears from `npm run bundle-budget -w @asohav/web`'s list.
+        //
+        // The fourth group, 'form', is lazy despite the note above: only lazy route chunks import
+        // @tanstack/react-form, so its chunk loads with them and never before first paint. Without
+        // it, Rolldown split the library by which pages use which parts once Content Admin (Field
+        // and useStore only) joined the useForm callers in 0.93.2, and the New NPC form waited on
+        // two chunks instead of one (+420 ms on the perf run's slow phone). react-store is named
+        // too, or its tiny useStore wrapper becomes a third chunk.
         codeSplitting: {
           groups: [
             { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|react-router)[\\/]/, priority: 30 },
             { name: 'supabase', test: /[\\/]node_modules[\\/]@supabase[\\/]supabase-js[\\/]/, priority: 20 },
             { name: 'query', test: /[\\/]node_modules[\\/]@tanstack[\\/]react-query[\\/]/, priority: 10 },
+            { name: 'form', test: /[\\/]node_modules[\\/]@tanstack[\\/](react-form|react-store)[\\/]/, priority: 5 },
           ],
         },
       },
