@@ -1,5 +1,5 @@
 /**
- * Performance test: the pages people use most, loaded and clicked through under a slow-phone
+ * Performance test: every page of the app, loaded and clicked through under a slow-phone
  * profile, with medians over several runs (scripts/perf/runner.mjs says what is measured).
  *
  * Run: npm run build -w @asohav/shared && npm run build:perf -w @asohav/web && npm run perf -w @asohav/web
@@ -71,6 +71,24 @@ const SCENARIOS = [
     // Each keystroke is its own interaction; the step reports the slowest, as INP would.
     steps: [{ name: 'Type in Name', act: (p) => p.locator('#field-Name').pressSequentially(' edited', { delay: 80 }) }],
   },
+  /* The remaining page areas, load only unless noted, so every route in App.tsx has a number. */
+  { name: 'Sign in (signed out)', path: at('route=/&anon=1'), ready: 'h1' },
+  {
+    name: 'Create character',
+    path: at('route=/c/cm-3/create-character&as=dax'),
+    ready: 'h1',
+    steps: [
+      {
+        name: 'Pick a Virtue array',
+        act: (p) => p.getByRole('radiogroup', { name: 'Virtue array' }).getByRole('radio').nth(1).click(),
+      },
+    ],
+  },
+  { name: 'Creating the World (populated)', path: at('route=/c/cm-1/world&as=ryan&world=1'), ready: 'h1' },
+  { name: 'Party (player)', path: at('route=/c/cm-1/party&as=ryan'), ready: 'h1' },
+  { name: 'Safety Tools', path: at('route=/c/cm-1/safety&as=ryan'), ready: 'h1' },
+  { name: 'Print sheet', path: at('route=/c/cm-1/sheet/print&as=ryan&printdemo=1'), ready: 'h1' },
+  { name: 'Print GM reference', path: at('route=/c/cm-1/gm-reference/print&as=mike'), ready: 'h1' },
 ];
 
 const { values } = parseArgs({ options: { base: { type: 'string' }, head: { type: 'string' } } });
