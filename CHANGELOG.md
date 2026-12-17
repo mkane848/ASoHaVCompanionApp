@@ -30,6 +30,12 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.1] — 2026-12-17T03:00:38Z
+
+**Creating the World's card names read as card headings again.** PATCH: CSS only. No migration, no seed change.
+
+- **Region, Place of Interest, Personal Place and Connector names are `--fs-title`** in the display font, the size every other card heading uses (Clocks, Adventures, the GM's peek cards, Combat participants). `0.90.0` (#247) turned each name into tap-to-edit text and dropped the old input's 16px without giving it a heading size, so the names had fallen to body size. Found in the before/after screenshots for #143.
+
 ## [0.93.0] — 2026-12-13T01:26:31Z
 
 **A reload paints the last known sheet and campaign at once, and the app stays readable on bad wifi.** MINOR: a saved TanStack Query cache. No migration, no seed change.
