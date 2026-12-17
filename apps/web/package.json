@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:visualize": "VISUALIZE=1 vite build",
+    "build:perf": "node scripts/perf/build.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "bundle-budget": "node scripts/bundle-budget.mjs",
@@ -17,6 +18,7 @@
     "test:behavior": "node scripts/behavior-smoke.mjs",
     "test:contrast": "node scripts/contrast-smoke.mjs",
     "test:fonts": "node scripts/font-smoke.mjs",
+    "perf": "node scripts/perf-test.mjs",
     "print:sheet": "node scripts/print-sheet.mjs",
     "print:gm": "node scripts/print-gm-reference.mjs"
   },

@@ -13,5 +13,7 @@ apps/server/data/*.sqlite-*
 coverage/
 apps/web/.screenshots/
 apps/web/.stats/
+apps/web/dist-perf/
+apps/web/.perf/
 
 apps/web/.print/
