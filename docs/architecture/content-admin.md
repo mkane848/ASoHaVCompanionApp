@@ -42,11 +42,14 @@ GM-authored Villains and NPCs (`0.67.0`)" in `gm-content.md`.
   whole reason it is a route rather than the client re-POSTing the stored `Before` payload: a
   `create` would mint a fresh Id and leave every ref that pointed at the deleted record dangling.
 
-**The draft is dirty-tracked against a `pristine` snapshot** (`apps/web/src/store/adminUiStore.ts`),
-and every navigation out of one goes through `guardNav()` in `AdminPanelPage.tsx`. Compared by
-serialisation, not reference — `setDraftField` rebuilds the object on every keystroke. A pending
-`jsonTexts` entry counts as dirty on its own, since raw JSON text is held outside the draft and only
-parsed at save time. **If you add another way to leave a draft, route it through `guardNav`** —
+**The draft is a TanStack Form, dirty-tracked against a `pristine` snapshot**
+(`apps/web/src/store/adminUiStore.ts`, `0.93.2`, `../decisions.md` item 104). `adminRecordForm` is
+one `FormApi` beside the Zustand store, not a component's `useForm`, so the draft survives the
+detail pane unmounting below 1024px; the store's actions load each record into it. Every navigation
+out of a draft goes through `guardNav()` in `AdminPanelPage.tsx`. Compared by serialisation, not
+reference or the form's own `isDirty` — every keystroke rebuilds the object, and `isDirty` stays true
+after an edit is typed back. A pending `jsonTexts` entry counts as dirty on its own, since raw JSON
+text is held outside the draft and only parsed at save time. **If you add another way to leave a draft, route it through `guardNav`** —
 Duplicate is currently the only control on the detail pane that does, which is what makes the guard
 reachable below 1024px where the three panes become a drill-down.
 
@@ -65,7 +68,8 @@ distinct element type and this code is generic over all of them by design, so th
 once per side rather than as an `as any` at each call site.
 
 **Coverage**: `apps/server/src/routes/library.test.ts` (35 tests) and
-`apps/web/src/store/adminUiStore.test.ts` (11). The panel is also in both browser passes now, which
+`apps/web/src/store/adminUiStore.test.ts` (14) and
+`apps/web/src/features/admin/AdminDetailForm.test.tsx` (3). The panel is also in both browser passes now, which
 it never was before `0.51.0`: the at-rest pass only ever saw `/admin`'s opening nav, so the list
 pane, detail form and tool views were entirely unmeasured — which is how every control in the
 detail form came to be under the 44×44 floor (Save 58×29, a text input 316×35 at 360px) with

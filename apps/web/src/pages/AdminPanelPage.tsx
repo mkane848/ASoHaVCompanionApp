@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useStore } from '@tanstack/react-form';
 import { getCollection, type Library, type MeResponse } from '@asohav/shared';
 import { api } from '../lib/api.js';
 import { useLibrary } from '../lib/useLibrary.js';
-import { useAdminUiStore, isDraftDirty } from '../store/adminUiStore.js';
+import { useAdminUiStore, isDraftDirty, adminRecordForm, type AdminRecordValues } from '../store/adminUiStore.js';
 import { ConfirmModal } from '../components/ConfirmModal.js';
 import { BP, useNarrowerThan } from '../lib/useMediaQuery.js';
 import styles from './AdminPanelPage.module.css';
@@ -34,7 +35,10 @@ function isAdminView(v: string): boolean {
 export default function AdminPanelPage({ me }: { me: MeResponse }) {
   const qc = useQueryClient();
   const { data: library, isLoading } = useLibrary();
-  const { view, setView, selectedId, draft, pristine, jsonTexts, note, selectObject, createNew, duplicateDraft, setDraftField, setDraft, setJsonText, setNote } = useAdminUiStore();
+  const { view, setView, selectedId, pristine, note, selectObject, createNew, duplicateDraft, setDraft, setNote } = useAdminUiStore();
+  // The open record's edits live in a TanStack Form beside the store (`adminUiStore.ts`).
+  const draft = useStore(adminRecordForm.store, (s) => s.values.draft);
+  const jsonTexts = useStore(adminRecordForm.store, (s) => s.values.jsonTexts);
   /* Where to go once the admin confirms abandoning unsaved edits. Held rather than executed so
      the confirm can be a plain yes/no over one deferred action, whatever kind of navigation it
      was — another record, another collection, or the New button. */
@@ -182,7 +186,8 @@ export default function AdminPanelPage({ me }: { me: MeResponse }) {
     });
   }
 
-  function onSave() {
+  /* Reached only through the form's submit, so the required fields are already filled in. */
+  function onSave({ draft, jsonTexts }: AdminRecordValues) {
     if (!col || !draft) return;
     const values: Record<string, any> = {};
     try {
@@ -297,12 +302,8 @@ export default function AdminPanelPage({ me }: { me: MeResponse }) {
           {col && (
             <AdminDetailForm
               col={col}
-              draft={draft}
               library={library}
               referencedBy={refByQuery.data ?? []}
-              jsonTexts={jsonTexts}
-              onChangeField={setDraftField}
-              onChangeJsonText={setJsonText}
               onSave={onSave}
               onDuplicate={onDuplicate}
               onDelete={onDelete}
