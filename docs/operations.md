@@ -123,6 +123,23 @@ and it runs against mock data, so server-side races (two concurrent Start Combat
 reach. Add a check here when a fix is about what an input *does*; before trusting a new one, run it
 against the pre-fix source (`git checkout <old tag> -- apps/web/src`) and confirm it fails.
 
+**Performance test** (`apps/web/scripts/perf-test.mjs`, workflow `perf.yml`): loads the main pages
+(Home, the character sheet, the GM's Campaign page, Combat, Adventure Prep, Content Admin) and clicks
+through a few steps on each, in Chromium with Lighthouse's mobile throttling (4x CPU slowdown, slow
+4G), seven times each, and reports medians of FCP, LCP, TBT, CLS, JS bytes transferred and each
+step's interaction time (the Event Timing measure INP uses). It times a **production build of the
+harness** (`npm run build:perf -w @asohav/web` → `apps/web/dist-perf/`), not the dev server, so React
+runs in production mode; the harness entry also carries the seed fixtures, so its first-load bytes
+sit above the real app's. On a PR the workflow builds the PR and its base on one runner and alternates
+their runs, and posts a table with each metric's change and Mann-Whitney p-value as a PR comment (and
+the job summary). A change is marked only at p < 0.05, so read the marks rather than raw
+differences: runner noise moves single numbers by several percent. Report-only; it fails only when a
+scenario cannot run, and its two check runs (`perf`, `comment`) are not ones to require in branch
+protection: it skips PRs that touch nothing under `apps/web`, `packages/shared` or the lockfile. `PERF_BUDGET_MIN` (25 in CI) stops starting new rounds after that many minutes. `PERF_TRACE=1` saves a Chrome trace per scenario (in CI, the `perf-results`
+artifact): open it in DevTools' Performance panel to see which task is slow. Locally:
+`npm run build -w @asohav/shared && npm run build:perf -w @asohav/web && npm run perf -w @asohav/web`,
+with `PERF_RUNS=`/`PERF_SCENARIO=` and `-- --base <dir>` to compare two builds.
+
 **WebKit and iPad (`0.79.1`).** Every script reads `TEST_BROWSER` (`chromium`, the default, or `webkit`;
 not `BROWSER`, which Vite uses to open a browser). `TEST_BROWSER=webkit` drives Playwright's WebKit build,
 the engine Safari and every iPhone/iPad browser use, so it catches CSS, layout and touch-event
