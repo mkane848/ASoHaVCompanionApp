@@ -97,6 +97,9 @@
     /* The button's own minimum width otherwise pushed the remove button off a 320px screen. */
     min-width: 0;
     font-family: var(--font-display);
+    /* Card-heading size, like the Clocks, Adventures, peek and Combat card names (0.93.1). 0.90.0
+       dropped the old input's 16px and left the name at body size. */
+    font-size: var(--fs-title);
     font-weight: 600;
   }
 

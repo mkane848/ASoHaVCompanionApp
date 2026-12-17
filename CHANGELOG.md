@@ -30,7 +30,7 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
-## [0.93.1] — 2026-12-16T15:08:55Z
+## [0.93.2] — 2026-12-17T08:34:57Z
 
 **The Content Admin record editor runs on TanStack Form.** PATCH: no visible change but one fix. No migration, no seed change.
 
@@ -38,6 +38,12 @@ worse than leaving it alone.
 - Required fields are still marked only after the first Save, then clear as you fill them in. Unsaved-changes warnings, Duplicate, Delete and JSON parsing at save are unchanged.
 - **Fix:** the required-field marks no longer carry over to the next record you open after a refused Save.
 - New `AdminDetailForm.test.tsx` (3 tests) covers the required-field marks, JSON text kept apart until save, and a draft surviving the pane unmounting. `adminUiStore.test.ts` moves onto the form and gains 3 tests.
+
+## [0.93.1] — 2026-12-17T03:00:38Z
+
+**Creating the World's card names read as card headings again.** PATCH: CSS only. No migration, no seed change.
+
+- **Region, Place of Interest, Personal Place and Connector names are `--fs-title`** in the display font, the size every other card heading uses (Clocks, Adventures, the GM's peek cards, Combat participants). `0.90.0` (#247) turned each name into tap-to-edit text and dropped the old input's 16px without giving it a heading size, so the names had fallen to body size. Found in the before/after screenshots for #143.
 
 ## [0.93.0] — 2026-12-13T01:26:31Z
 

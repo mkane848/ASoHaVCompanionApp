@@ -1,0 +1,98 @@
+name: Performance
+
+# Measures load and interaction speed of the main pages (apps/web/scripts/perf-test.mjs). On a PR it
+# builds the PR and its base side by side on one runner and alternates their runs, so the report
+# shows what the PR itself changed, with a p-value for each metric. On main it records the numbers
+# as an artifact. Report-only: it fails only when a scenario cannot run at all, never on a number.
+on:
+  pull_request:
+    paths: ['apps/web/**', 'packages/shared/**', 'package-lock.json', '.github/workflows/perf.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      report: ${{ steps.measure.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: head
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - name: Build head
+        working-directory: head
+        run: npm ci && npm run build -w @asohav/shared && npm run build:perf -w @asohav/web
+      # The PR's own measuring scripts build and time both sides, so a change to the scripts can't
+      # show up as a change in the app, and the PR that adds them still gets a comparison.
+      - name: Build base
+        if: github.event_name == 'pull_request'
+        working-directory: base
+        run: |
+          rm -rf apps/web/scripts/perf
+          cp -r ../head/apps/web/scripts/perf apps/web/scripts/perf
+          npm ci && npm run build -w @asohav/shared && node apps/web/scripts/perf/build.mjs
+      # Same reason as ci.yml's responsive job: Google's apt repo can break `apt-get update`.
+      - run: sudo rm -f /etc/apt/sources.list.d/google-chrome* /etc/apt/sources.list.d/google.*
+      - run: npx playwright install --with-deps chromium
+        working-directory: head
+      - name: Measure
+        id: measure
+        working-directory: head
+        env:
+          PERF_TRACE: '1'
+          # Leaves time for builds and upload inside the job's 45 minutes.
+          PERF_BUDGET_MIN: '25'
+          PERF_OUT: ${{ github.workspace }}/perf-results
+          BASE_ARGS: ${{ github.event_name == 'pull_request' && '--base ../base/apps/web/dist-perf' || '' }}
+        run: |
+          node apps/web/scripts/perf-test.mjs $BASE_ARGS
+          { echo 'report<<PERF_REPORT_EOF'; cat "$PERF_OUT/report.md"; echo 'PERF_REPORT_EOF'; } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: perf-results
+          path: perf-results/
+          retention-days: 90
+
+  # A separate job so the token that can write a PR comment never runs the PR's code.
+  comment:
+    needs: perf
+    if: github.event_name == 'pull_request' && needs.perf.outputs.report != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    # Dependabot PRs get a read-only token; the report is still in the job summary.
+    continue-on-error: true
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          REPORT: ${{ needs.perf.outputs.report }}
+        with:
+          script: |
+            const marker = '<!-- perf-report -->';
+            const body = `${marker}\n${process.env.REPORT}\n\nTraces and raw numbers: the perf-results artifact of [this run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}).`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find((c) => c.user.type === 'Bot' && c.body.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });

@@ -43,7 +43,7 @@ GM-authored Villains and NPCs (`0.67.0`)" in `gm-content.md`.
   `create` would mint a fresh Id and leave every ref that pointed at the deleted record dangling.
 
 **The draft is a TanStack Form, dirty-tracked against a `pristine` snapshot**
-(`apps/web/src/store/adminUiStore.ts`, `0.93.1`, `../decisions.md` item 104). `adminRecordForm` is
+(`apps/web/src/store/adminUiStore.ts`, `0.93.2`, `../decisions.md` item 104). `adminRecordForm` is
 one `FormApi` beside the Zustand store, not a component's `useForm`, so the draft survives the
 detail pane unmounting below 1024px; the store's actions load each record into it. Every navigation
 out of a draft goes through `guardNav()` in `AdminPanelPage.tsx`. Compared by serialisation, not
