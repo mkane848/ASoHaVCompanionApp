@@ -1,6 +1,6 @@
 {
   "name": "@asohav/server",
-  "version": "0.93.2",
+  "version": "0.93.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,7 @@
     "@asohav/shared": "*",
     "@supabase/supabase-js": "^2.120.0",
     "dotenv": "^17.4.2",
-    "express": "^4.22.2",
+    "express": "^4.22.3",
     "express-rate-limit": "^8.7.6",
     "pg": "^8.23.1"
   },

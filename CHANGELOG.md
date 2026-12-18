@@ -30,6 +30,14 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.4] — 2026-12-18T15:41:36Z
+
+**Dependency security fixes: `npm audit` is clean again.** PATCH: no visible change. No migration, no seed change.
+
+- `express` `^4.22.2` → `^4.22.3` in `@asohav/server`, which moves its `qs` range to `~6.16.0` (`qs` 6.15.3 → 6.16.3; moderate, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw).
+- Lockfile-only patch bumps under `express`: `proxy-addr` 2.0.7 → 2.0.8 (critical, GHSA-jqcg-44mw-7w3h, IP spoofing through an IPv4-mapped IPv6 trust subnet; the server's `trust proxy` is a hop count of 1, so it was not exposed) and `body-parser` 1.20.6 → 1.20.9 (high, GHSA-27r3-jxmh-p828, denial of service through trailing bytes after a compressed request body; reachable through `express.json`).
+- Lockfile-only bump under `eslint`: `cross-spawn` 7.0.6 → 7.1.2 (critical, GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f; Windows-only command and argument injection in a lint-time dependency that never runs in the deployed server).
+
 ## [0.93.2] — 2026-12-17T08:34:57Z
 
 **The Content Admin record editor runs on TanStack Form.** PATCH: no visible change but one fix. No migration, no seed change.
