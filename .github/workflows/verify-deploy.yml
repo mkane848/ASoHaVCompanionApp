@@ -7,7 +7,7 @@ name: Verify deploy reached live
 # someone remembering to check the Render dashboard. See docs/operations.md's Deployment section
 # and HANDOFF.md item 7 / the `steward` skill for the fuller incident history.
 #
-# Why deployment_status and not push (0.93.3): render.yaml's `autoDeployTrigger: checksPass` makes
+# Why deployment_status and not push (0.93.5): render.yaml's `autoDeployTrigger: checksPass` makes
 # Render wait for every check on the commit before it deploys, and on push this workflow is one of
 # those checks while it waits for that deploy — neither could finish. Render's GitHub app records
 # each deploy as a GitHub deployment (environment "main - asohav") and posts `in_progress` when it

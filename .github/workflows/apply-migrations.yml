@@ -1,8 +1,8 @@
 name: Apply migrations
 
-# Since 0.93.3 this is a manual fallback only. Render applies migrations itself, as the last step of
+# Since 0.93.5 this is a manual fallback only. Render applies migrations itself, as the last step of
 # render.yaml's buildCommand (scripts/migrate-on-deploy.sh), so a migration lands only when the code
-# that needs it is about to go live and only once the merge's checks have passed. Until 0.93.3 this
+# that needs it is about to go live and only once the merge's checks have passed. Until 0.93.5 this
 # workflow ran `supabase db push` on every push to main; with Render waiting for checks
 # (autoDeployTrigger: checksPass), that left the old code serving a migrated database for about 25
 # minutes, or indefinitely when CI failed. Before this workflow existed, applying a migration was a

@@ -114,7 +114,7 @@ quiet on a step looks the same whether it was checked and passed or just forgott
       may not exist on `main` yet at the point you run this step, and even when it does,
       confirming it live is exactly the kind of check that's easy to do here and then skip
       again after merging. Step 5 below has the mandatory version of this check; treat this
-      bullet as "the file is well-formed," not "the database has it." (Since `0.93.3` the Render
+      bullet as "the file is well-formed," not "the database has it." (Since `0.93.5` the Render
       build applies it as its last step, `scripts/migrate-on-deploy.sh` — this pre-merge
       bullet is still about the file being well-formed, not a substitute for confirming in
       step 5 that the deploy, and with it the migration, went through. Keep the migration
@@ -177,7 +177,7 @@ healthy site.
       HANDOFF open issue 19.
 - [ ] **If this release added a file to `supabase/migrations/`, confirm it has actually
       been applied to the live Supabase project — this is not optional and is not the same
-      check as "the deploy reached `live`" above.** Until `0.93.3` nothing in
+      check as "the deploy reached `live`" above.** Until `0.93.5` nothing in
       `render.yaml` applied a migration. Now the build's last step,
       `scripts/migrate-on-deploy.sh`, runs `supabase db push` against the live project
       (needs `SUPABASE_DB_URL` on the Render service; it's a no-op when there's nothing

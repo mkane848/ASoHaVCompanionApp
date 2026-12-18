@@ -214,7 +214,7 @@ never reached the app: it landed in a deploy or restart window at Render's proxy
 
 **A merged PR with green CI is not a shipped change — verify the deploy reached `live`.** Render
 auto-deploys each commit to `main` once every GitHub check on it has passed (`render.yaml`'s
-`autoDeployTrigger: checksPass` since `0.93.3`; before that, at once on every commit), which starts a
+`autoDeployTrigger: checksPass` since `0.93.5`; before that, at once on every commit), which starts a
 deploy but doesn't make it succeed, and **a
 failed deploy leaves the previous build serving**. So the site answers `200`, the PR is merged, CI
 is green, and the new code isn't running anywhere — nothing reports a problem. This is not
@@ -226,11 +226,11 @@ before anyone looked.
 As of the release that ships this line, `.github/workflows/verify-deploy.yml` polls Render once a
 deploy has started and fails (plus files a `deploy-failed`-labeled GitHub issue) if the commit's
 deploy doesn't reach `status: live` within 15 minutes — needs a `RENDER_API_KEY` repository secret
-(Render dashboard → Account Settings → API Keys) to run at all. Since `0.93.3` it runs on Render's
+(Render dashboard → Account Settings → API Keys) to run at all. Since `0.93.5` it runs on Render's
 GitHub deployment status, not on push: Render now waits for every check on the commit, and a
 push-triggered poll would be one of those checks waiting for the deploy it holds back.
 
-**What `checksPass` changes (`0.93.3`).** A merge goes live about 25 minutes after it lands, once
+**What `checksPass` changes (`0.93.5`).** A merge goes live about 25 minutes after it lands, once
 the `responsive` matrix finishes, instead of about 2. Any failed check on the merge commit (CI,
 CodeQL, `tag-release`, Supabase Preview) means Render doesn't deploy it at all, and its migration
 isn't applied either, since the build applies it (below); fix forward, or use the dashboard's
@@ -261,7 +261,7 @@ remember to diff by hand. `normalizeLibrary()` backfills a pre-existing row with
 than silently passing.
 
 **A merged PR that adds a `supabase/migrations/*.sql` file has shipped that migration only once
-the deploy that applies it has built.** Until `0.93.3`, Render's `buildCommand`/`startCommand` only
+the deploy that applies it has built.** Until `0.93.5`, Render's `buildCommand`/`startCommand` only
 built and started the Node server and never ran `supabase db push`, and applying a migration was a
 separate step. That gap caused three real incidents — `20260809124554_combat_encounters.sql` (`0.14.0`, then named
 `0010_combat_encounters.sql` — see the renaming note below), caught and fixed by a dedicated
@@ -275,7 +275,7 @@ database), the deploy reaches `live`, and the feature still breaks — silently 
 staleness case like the library, loudly (but unnoticed until someone reads the logs) for a missing
 table.
 
-This step is automated rather than manual. Since `0.93.3` Render applies migrations itself:
+This step is automated rather than manual. Since `0.93.5` Render applies migrations itself:
 `render.yaml`'s `buildCommand` ends with `scripts/migrate-on-deploy.sh`, which runs
 `supabase db push` against the live project once the app has built. It only applies migrations
 not yet recorded there, so it's a no-op on a release that adds none. Because Render builds a commit
@@ -295,7 +295,7 @@ already works; a replaced policy that narrows access is the case to watch.
 Render's rollback reuses an old build without running the build command, so it never undoes a
 migration.
 
-Until `0.93.3`, `.github/workflows/apply-migrations.yml` ran the push on every push to `main`. With
+Until `0.93.5`, `.github/workflows/apply-migrations.yml` ran the push on every push to `main`. With
 `checksPass` that would have left the old code on a migrated database for about 25 minutes, or for
 good when CI failed, so it's now a manual fallback (`workflow_dispatch`) that files a
 `migration-failed` issue if it fails. The Supabase CLI version is pinned in both places (`3.2.0` as

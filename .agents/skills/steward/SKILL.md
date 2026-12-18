@@ -132,7 +132,7 @@ retire the manual check — they just give it something to confirm rather than a
    answers it just as happily. `.github/workflows/verify-deploy.yml` polls this once Render reports
    the deploy started and files a `deploy-failed` issue if it misses `live` within 15 minutes (needs a
    `RENDER_API_KEY` secret) — check that run first.
-2. **Apply any new migration.** Since `0.93.3` the Render build applies it as its last step
+2. **Apply any new migration.** Since `0.93.5` the Render build applies it as its last step
    (`scripts/migrate-on-deploy.sh`, needs `SUPABASE_DB_URL` on the Render service — the pooler URL
    in *session* mode, DDL needs it), so it ships with the deploy in step 1 and a failed migration
    fails that deploy. Confirm with `list_migrations` on project `ihrtdbknhpgysgwaqnfj`; if it's
