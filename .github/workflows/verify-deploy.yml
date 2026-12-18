@@ -1,29 +1,53 @@
 name: Verify deploy reached live
 
-# Render auto-deploys every commit to main (render.yaml's autoDeployTrigger: commit), but a failed
-# deploy silently keeps the previous build serving — /api/health answers 200 either way, so nothing
-# reports a problem. The 0.28.0 boot-crash incident served a two-week-old build for about four
-# hours before anyone noticed. This workflow polls Render's API for the deploy triggered by this
-# push and fails loudly (plus files an issue) if it doesn't reach `live`, instead of relying on
+# A failed Render deploy silently keeps the previous build serving — /api/health answers 200 either
+# way, so nothing reports a problem. The 0.28.0 boot-crash incident served a two-week-old build for
+# about four hours before anyone noticed. This workflow polls Render's API for a deploy once it has
+# started and fails loudly (plus files an issue) if it doesn't reach `live`, instead of relying on
 # someone remembering to check the Render dashboard. See docs/operations.md's Deployment section
 # and HANDOFF.md item 7 / the `steward` skill for the fuller incident history.
 #
+# Why deployment_status and not push (0.93.5): render.yaml's `autoDeployTrigger: checksPass` makes
+# Render wait for every check on the commit before it deploys, and on push this workflow is one of
+# those checks while it waits for that deploy — neither could finish. Render's GitHub app records
+# each deploy as a GitHub deployment (environment "main - asohav") and posts `in_progress` when it
+# starts and `success` when it is live, so this runs after the deploy has started and can't hold it
+# up. A `success` status needs no polling. A commit Render doesn't deploy (a failed check, or only
+# render.yaml's ignoredPaths changed) gets no deployment and so no run, which is right: nothing was
+# meant to go live. Gap: Render has been seen to skip a status (of 100 deploys up to 0.93.2, 8 had
+# no `in_progress` and 1 no `success`), so a deploy that fails without ever posting `in_progress`
+# goes unchecked here; Render's own failed-deploy notification (docs/operations.md) is the net for
+# that, where it has been turned on in the dashboard.
+#
+# No workflow_dispatch: a manual run would wait for main's latest deploy as a check on that same
+# commit, the deadlock above. To check again, re-run this workflow's run from the Actions tab.
+#
 # Needs a RENDER_API_KEY repository secret (Render dashboard -> Account Settings -> API Keys).
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  deployment_status:
 
 # The failure-issue step needs write access; many repos default GITHUB_TOKEN to read-only.
 permissions:
   contents: read
   issues: write
 
+# If Render ever posts a failure status after `in_progress`, both start a run: one run at a time
+# per commit, and the issue step skips a duplicate.
+concurrency:
+  group: verify-deploy-${{ github.event.deployment.sha }}
+  cancel-in-progress: false
+
 env:
   RENDER_SERVICE_ID: srv-d9nqoqlaeets73ch25q0
 
 jobs:
   verify-deploy:
+    # Only Render's deployments of this service, and not the `success` status, which already means
+    # live. The environment name is Render's ("<branch> - <service name>"); renaming the service on
+    # Render changes it, and this job would then quietly never run.
+    if: >-
+      github.event.deployment.environment == 'main - asohav' &&
+      github.event.deployment_status.state != 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Poll Render until this commit's deploy reaches a terminal state
@@ -31,7 +55,7 @@ jobs:
         timeout-minutes: 15
         run: |
           set -euo pipefail
-          SHA="${GITHUB_SHA}"
+          SHA="${DEPLOY_SHA}"
           echo "Waiting for a deploy of $SHA on service $RENDER_SERVICE_ID to reach a terminal state..."
           while true; do
             RESPONSE=$(curl -sS -H "Authorization: Bearer $RENDER_API_KEY" -H "Accept: application/json" \
@@ -46,12 +70,14 @@ jobs:
               DEPLOY_ID=$(echo "$MATCH" | jq -r '.id')
               echo "Deploy $DEPLOY_ID status: $STATUS"
               case "$STATUS" in
-                live)
-                  echo "status=live" >> "$GITHUB_OUTPUT"
+                # deactivated: it went live and a newer deploy has since replaced it. A run
+                # that starts late (a queued runner) can find it already in that state.
+                live|deactivated)
+                  echo "status=$STATUS" >> "$GITHUB_OUTPUT"
                   echo "deploy_id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
                   exit 0
                   ;;
-                build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                build_failed|update_failed|pre_deploy_failed|canceled)
                   echo "status=$STATUS" >> "$GITHUB_OUTPUT"
                   echo "deploy_id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
                   echo "::error::Deploy $DEPLOY_ID for $SHA ended in status '$STATUS', not live. Render will still be serving the previous build."
@@ -65,6 +91,7 @@ jobs:
           done
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
 
       # Mirrors apply-migrations.yml's failure handling — a red run alone is easy to miss on a
       # solo-maintainer repo, and this is exactly the failure shape (green CI, merged PR, nothing
@@ -74,13 +101,25 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
+            const sha = context.payload.deployment.sha;
+            const title = `Deploy did not reach live for ${sha.slice(0, 7)}`;
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'deploy-failed',
+              state: 'open',
+            });
+            if (open.data.some((issue) => issue.title === title)) {
+              core.info(`An open issue already reports ${sha.slice(0, 7)}; not filing another.`);
+              return;
+            }
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: `Deploy did not reach live for ${context.sha.slice(0, 7)}`,
+              title,
               labels: ['deploy-failed'],
               body: [
-                `The Render deploy for commit ${context.sha} did not reach status \`live\` within 15 minutes.`,
+                `The Render deploy for commit ${sha} did not reach status \`live\` within 15 minutes.`,
                 '',
                 `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
                 '',
@@ -88,5 +127,10 @@ jobs:
                 'this will not announce itself anywhere else. Check the Render dashboard (or `list_deploys` /',
                 '`list_logs` via the Render MCP tool) for the actual failure, fix it, and confirm the next',
                 'deploy reaches `live` before treating this release as shipped.',
+                '',
+                'The build\'s last step applies pending migrations (scripts/migrate-on-deploy.sh). If the build',
+                'log shows that step failing, no migration from this commit was applied unless the log says so,',
+                'and the database still matches the build that is serving. A failure after that step means',
+                'the migration is in place while the previous build serves.',
               ].join('\n'),
             });
