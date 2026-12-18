@@ -114,10 +114,11 @@ quiet on a step looks the same whether it was checked and passed or just forgott
       may not exist on `main` yet at the point you run this step, and even when it does,
       confirming it live is exactly the kind of check that's easy to do here and then skip
       again after merging. Step 5 below has the mandatory version of this check; treat this
-      bullet as "the file is well-formed," not "the database has it." (As of the release that
-      added `.github/workflows/apply-migrations.yml`, the push to `main` itself now triggers
-      an automatic `supabase db push` — this pre-merge bullet is still about the file being
-      well-formed, not a substitute for confirming that workflow run succeeded in step 5.)
+      bullet as "the file is well-formed," not "the database has it." (Since `0.93.3` the Render
+      build applies it as its last step, `scripts/migrate-on-deploy.sh` — this pre-merge
+      bullet is still about the file being well-formed, not a substitute for confirming in
+      step 5 that the deploy, and with it the migration, went through. Keep the migration
+      backward compatible: the previous build serves against it for a minute or two.)
 - [ ] If this is a deploy to an **already-seeded production project** (not a fresh one):
       `apps/server/src/seed.ts` seeding eight dev accounts on first boot is expected
       behavior on an empty database, but unexpected — and worth investigating, not
@@ -176,12 +177,13 @@ healthy site.
       HANDOFF open issue 19.
 - [ ] **If this release added a file to `supabase/migrations/`, confirm it has actually
       been applied to the live Supabase project — this is not optional and is not the same
-      check as "the deploy reached `live`" above.** Render never runs `supabase db push` or
-      anything equivalent; nothing in `render.yaml` applies a migration, ever.
-      `.github/workflows/apply-migrations.yml` now runs `supabase db push` against the live
-      project on every push to `main` (needs a `SUPABASE_DB_URL` repo secret; it's a safe
-      no-op when there's nothing pending) and files a `migration-failed` GitHub issue if it
-      fails — check that workflow run first. With Supabase MCP access as the fallback or
+      check as "the deploy reached `live`" above.** Until `0.93.3` nothing in
+      `render.yaml` applied a migration. Now the build's last step,
+      `scripts/migrate-on-deploy.sh`, runs `supabase db push` against the live project
+      (needs `SUPABASE_DB_URL` on the Render service; it's a no-op when there's nothing
+      pending), so a failed migration fails the deploy above — check that deploy's build log
+      first. `.github/workflows/apply-migrations.yml` is the manual fallback
+      (`workflow_dispatch`) and files a `migration-failed` issue if it fails. With Supabase MCP access as the fallback or
       double-check: `list_migrations` on project `ihrtdbknhpgysgwaqnfj` and confirm this
       release's migration file(s) appear by name; if not, `apply_migration` with the exact
       SQL from the repo file, then re-run `list_migrations` to confirm. This is not
@@ -196,8 +198,8 @@ healthy site.
       in the very same merge that fixed the `0011` gap, because that release's own
       verification pass never ran this check
       either. CI's own `build`/`test`/`lint`/`responsive` jobs cannot catch this — they never
-      touch the live database — which is exactly why `apply-migrations.yml` exists as a
-      separate workflow rather than a step inside them. HANDOFF open issue 20.
+      touch the live database — which is exactly why the Render build applies migrations
+      rather than a step inside them. HANDOFF open issue 20.
 - [ ] Confirm the release got tagged: `git ls-remote --tags origin | grep vX.Y.Z` (never
       `git tag` in a session here — HANDOFF.md item 3 explains why it lies).
       `.github/workflows/tag-release.yml` (added `0.64.2`) does this automatically on every
@@ -226,9 +228,10 @@ findings rather than a pass/fail summary judgment.
 ## Reference files
 
 - `.github/workflows/ci.yml` — the four CI jobs this mirrors
-- `.github/workflows/apply-migrations.yml` / `verify-deploy.yml` — the two post-merge automated
-  safety nets for step 5's migration and deploy checks; each needs its own repo secret
-  (`SUPABASE_DB_URL`, `RENDER_API_KEY`) to run, and files a GitHub issue on failure
+- `scripts/migrate-on-deploy.sh` / `.github/workflows/verify-deploy.yml` — the build step that
+  applies migrations and the post-deploy check for step 5; they need `SUPABASE_DB_URL` on the
+  Render service and the `RENDER_API_KEY` repo secret, and verify-deploy files a GitHub issue on
+  failure. `apply-migrations.yml` is the manual fallback.
 - `.github/workflows/tag-release.yml` — tags the merge commit `vX.Y.Z` automatically; needs no
   secret, files a GitHub issue on failure
 - `CHANGELOG.md` — versioning policy (top of file) and the entry format to match

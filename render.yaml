@@ -6,14 +6,17 @@ services:
     region: oregon
     branch: main
     rootDir: .
-    buildCommand: npm ci && npm run build
+    # The last step applies pending Supabase migrations (scripts/migrate-on-deploy.sh), so the
+    # database changes only when the code that needs it is about to start. Render's pre-deploy
+    # command would be the usual place, but it isn't available on the free instance type.
+    buildCommand: npm ci && npm run build && bash scripts/migrate-on-deploy.sh
     startCommand: npm start
     healthCheckPath: /api/health
-    # Deploy a commit to main only once every GitHub check on it has passed (CI, apply-migrations,
-    # CodeQL, tag-release and the rest), so a red build never reaches players and a new migration
-    # is applied before the code that needs it. A failed check means no deploy at all; the
-    # dashboard's "Deploy latest commit" still works by hand. The cost is time: a merge now goes
-    # live about 25 minutes later, once the responsive matrix finishes, instead of about 2.
+    # Deploy a commit to main only once every GitHub check on it has passed (CI, CodeQL,
+    # tag-release and the rest), so a red build never reaches players, and its migration, applied
+    # by buildCommand above, waits for the same green checks. A failed check means no deploy at
+    # all; the dashboard's "Deploy latest commit" still works by hand. The cost is time: a merge
+    # now goes live about 25 minutes later, once the responsive matrix finishes, instead of about 2.
     # verify-deploy.yml runs on Render's deployment status, not on push, for this reason: on push
     # it would be one of the checks this waits for while it waits for the deploy.
     autoDeployTrigger: checksPass
@@ -58,6 +61,12 @@ services:
       # string (aws-*.pooler.supabase.com) — the direct-connection hostname is IPv6-only and
       # Render's network doesn't reach it.
       - key: DATABASE_URL
+        sync: false
+      # The same project's pooler connection string in *session* mode (port 5432), for
+      # scripts/migrate-on-deploy.sh: DDL needs session mode, and DATABASE_URL above is the
+      # transaction-mode string. Same value as the GitHub secret of this name. Every build fails on
+      # purpose while it's unset, rather than deploy code whose migration never ran.
+      - key: SUPABASE_DB_URL
         sync: false
       # Same Project Settings → API values as above, but VITE_-prefixed so Vite inlines them into
       # the client bundle at build time — these are read during `buildCommand`, not at runtime.

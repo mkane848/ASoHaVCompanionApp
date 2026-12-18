@@ -89,7 +89,8 @@ green.
 - **A merged PR with green CI is not a shipped change.** All three of the following have happened
   more than once:
   - A failed Render deploy keeps the old build serving. `verify-deploy.yml` catches this.
-  - Render never applies migrations. `apply-migrations.yml` does.
+  - A migration is applied by the Render build (`scripts/migrate-on-deploy.sh`), so it ships only
+    when that deploy does. A failed build means it didn't apply; check the deploy.
   - A `seedLibrary.ts` change never reaches an existing library. A `SEED_VERSION` mismatch banner
     appears in Content Admin → Data.
 

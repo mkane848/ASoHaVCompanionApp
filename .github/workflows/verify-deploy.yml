@@ -127,5 +127,10 @@ jobs:
                 'this will not announce itself anywhere else. Check the Render dashboard (or `list_deploys` /',
                 '`list_logs` via the Render MCP tool) for the actual failure, fix it, and confirm the next',
                 'deploy reaches `live` before treating this release as shipped.',
+                '',
+                'The build\'s last step applies pending migrations (scripts/migrate-on-deploy.sh). If the build',
+                'log shows that step failing, no migration from this commit was applied unless the log says so,',
+                'and the database still matches the build that is serving. A failure after that step means',
+                'the migration is in place while the previous build serves.',
               ].join('\n'),
             });

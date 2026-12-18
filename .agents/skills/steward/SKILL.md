@@ -132,12 +132,13 @@ retire the manual check — they just give it something to confirm rather than a
    answers it just as happily. `.github/workflows/verify-deploy.yml` polls this once Render reports
    the deploy started and files a `deploy-failed` issue if it misses `live` within 15 minutes (needs a
    `RENDER_API_KEY` secret) — check that run first.
-2. **Apply any new migration.** Nothing in `render.yaml` runs `supabase db push` and never has.
-   `.github/workflows/apply-migrations.yml` now does this on every push to `main` (needs a
-   `SUPABASE_DB_URL` secret — the pooler URL in *session* mode, DDL needs it) and files a
-   `migration-failed` issue if it fails; fall back to applying by hand and confirming with
-   `list_migrations` on project `ihrtdbknhpgysgwaqnfj` if that workflow hasn't run or its secret
-   isn't set yet. Three incidents so far, one an 8+ hour production outage of a shipped feature.
+2. **Apply any new migration.** Since `0.93.3` the Render build applies it as its last step
+   (`scripts/migrate-on-deploy.sh`, needs `SUPABASE_DB_URL` on the Render service — the pooler URL
+   in *session* mode, DDL needs it), so it ships with the deploy in step 1 and a failed migration
+   fails that deploy. Confirm with `list_migrations` on project `ihrtdbknhpgysgwaqnfj`; if it's
+   missing, run `apply-migrations.yml` by hand (`workflow_dispatch`) or apply it by hand. Keep
+   migrations backward compatible, since the previous build serves against them for a minute or
+   two. Three incidents so far, one an 8+ hour production outage of a shipped feature.
 3. **Reset the live library if `seedLibrary.ts` changed.** `runSeedIfEmpty()` skips a library that
    already exists, and a stale library used to degrade *silently* into wrong gameplay math rather
    than erroring — which is why it went unnoticed for four versions, and recurred after `0.56.0`
@@ -187,6 +188,7 @@ approving or merging a PR** — those are always the repo owner's.
 - `HANDOFF.md` — "Current state" and the open-issue list; items 3, 4, 7, 19 and 20 are the ones
   this file draws on.
 - `AGENTS.md` (root, plus the nested ones in `apps/server`, `apps/web`, `packages/shared`, `supabase`) — the invariants a change must not violate.
-- `.github/workflows/apply-migrations.yml` / `verify-deploy.yml` — the two post-merge safety nets
-  "Three ways a merged PR still has not shipped" above describes; each needs its own repo secret
-  (`SUPABASE_DB_URL`, `RENDER_API_KEY`) to actually run.
+- `scripts/migrate-on-deploy.sh` / `.github/workflows/verify-deploy.yml` — the build step that
+  applies migrations and the post-deploy check that "Three ways a merged PR still has not shipped"
+  above describes; they need `SUPABASE_DB_URL` on the Render service and the `RENDER_API_KEY` repo
+  secret. `apply-migrations.yml` is the manual fallback.
