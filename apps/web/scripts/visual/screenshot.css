@@ -1,0 +1,8 @@
+/* Applied only while a screenshot is taken. The paper and wood textures are noise that PNG can't
+   compress (a single textured page came to 2.6 MB), and they're fixed assets, not layout: without
+   them the 64 committed screenshots are a fraction of the size and still show every colour,
+   border, font and position. */
+* {
+  --ground-texture: none !important;
+  --panel-texture: none !important;
+}

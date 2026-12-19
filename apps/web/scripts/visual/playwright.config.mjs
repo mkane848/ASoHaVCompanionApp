@@ -28,7 +28,12 @@ export default defineConfig({
   updateSnapshots: CI ? 'none' : 'missing',
   expect: {
     // Anti-aliasing varies by a few pixels between runs; a real change moves far more.
-    toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled', caret: 'hide' },
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.001,
+      animations: 'disabled',
+      caret: 'hide',
+      stylePath: `${webRoot}/scripts/visual/screenshot.css`,
+    },
   },
   use: {
     baseURL: `http://localhost:${PORT}`,
