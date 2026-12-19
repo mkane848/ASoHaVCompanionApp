@@ -20,6 +20,7 @@ npm run test:responsive -w @asohav/web   # Playwright smoke test, see below
 npm run test:interaction -w @asohav/web   # the same checks over interaction-gated states, see below
 npm run test:behavior -w @asohav/web      # what taps DO under latency / refusal / double-tap, see below
 npm run test:contrast -w @asohav/web      # rendered text/placeholder contrast on every route, both appearances (CI: tablets legs)
+npm run test:visual -w @asohav/web        # screenshots of 16 pages compared with committed ones, see below (CI: tablets legs)
 node scripts/check-contrast.mjs           # muted text tones keep 4.5:1 in both appearances (a step in CI's `lint`)
 ```
 
@@ -122,6 +123,22 @@ request. Runs on a phone (390) and a desktop (1440) viewport in both appearances
 and it runs against mock data, so server-side races (two concurrent Start Combats) are out of its
 reach. Add a check here when a fix is about what an input *does*; before trusting a new one, run it
 against the pre-fix source (`git checkout <old tag> -- apps/web/src`) and confirm it fails.
+
+**Visual check** (`apps/web/scripts/visual/`, Playwright Test): the passes above assert layout
+and what taps do, so a page can pass every one of them and still look wrong (a colour on the wrong
+surface, a lost border, a section drawn twice). This takes a full-page screenshot of 16 harness
+routes, one or two per page area (`PAGES` in `pages.visual.mjs`), on a phone (390) and a desktop
+(1440) in both appearances, and compares each with the screenshot committed in
+`scripts/visual/__screenshots__/`; more than 0.1% of the pixels different, or an uncaught page error,
+fails it. The clock is held at a fixed time so relative dates don't drift. In CI it is a step on each
+appearance's `tablets` leg of `responsive-matrix` (so the `responsive` gate requires it), and a
+failure uploads the `visual-report` artifact: Playwright's HTML report with the committed, new and
+difference images side by side. **To accept a change in how a page looks**, add the
+`update-screenshots` label to the PR: `update-screenshots.yml` remakes the screenshots that changed on
+the same runner image, commits them to the PR's branch, starts CI on that commit and removes the
+label, so the new pictures are reviewed in the PR's diff. Screenshots are only made in CI (fonts and
+anti-aliasing differ between machines); locally the check needs Chromium and will report any
+rendering difference from the runner's.
 
 **Performance test** (`apps/web/scripts/perf-test.mjs`, workflow `perf.yml`): loads every page
 (Home, the character sheet, the GM's Campaign page, Combat, Adventure Prep, Content Admin, sign-in,

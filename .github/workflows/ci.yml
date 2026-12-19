@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # update-screenshots.yml starts this on the commit it pushes, since a push made with a workflow's
+  # own token starts no workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -147,6 +150,20 @@ jobs:
         if: matrix.group == 'tablets'
         env:
           CONTRAST_APPEARANCE: ${{ matrix.appearance }}
+      # Visual check (scripts/visual/): full-page screenshots of 16 pages on a phone and a desktop,
+      # compared with the committed ones. The layout passes above can't see a page that still fits
+      # but looks wrong. On the tablets legs, one appearance each, for the same reason as contrast.
+      # A change meant to look different is accepted with the update-screenshots label.
+      - run: npm run test:visual -w @asohav/web
+        if: matrix.group == 'tablets'
+        env:
+          VISUAL_APPEARANCE: ${{ matrix.appearance }}
+      - uses: actions/upload-artifact@v7
+        if: failure() && matrix.group == 'tablets'
+        with:
+          name: visual-report-${{ matrix.appearance }}
+          path: apps/web/.visual/
+          retention-days: 14
       # WebKit: the engine Safari and every iPhone/iPad browser use. The three passes above run in
       # Chromium, which accepts CSS and touch behaviour that Safari renders differently. This is
       # WebKit on Linux with iPhone- and iPad-shaped windows and touch emulation, NOT iOS Safari:
