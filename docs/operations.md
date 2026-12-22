@@ -230,7 +230,9 @@ A player's red "The server was restarting" toast with no matching `[api]` line m
 never reached the app: it landed in a deploy or restart window at Render's proxy.
 
 **A merged PR with green CI is not a shipped change — verify the deploy reached `live`.** Render
-auto-deploys every commit to `main`, which starts a deploy but doesn't make it succeed, and **a
+auto-deploys each commit to `main` once every GitHub check on it has passed (`render.yaml`'s
+`autoDeployTrigger: checksPass` since `0.93.5`; before that, at once on every commit), which starts a
+deploy but doesn't make it succeed, and **a
 failed deploy leaves the previous build serving**. So the site answers `200`, the PR is merged, CI
 is green, and the new code isn't running anywhere — nothing reports a problem. This is not
 hypothetical: the `0.28.0` slice-1 merge built fine, crashed on boot (a transient Supabase 521
@@ -238,10 +240,21 @@ thrown out of the unguarded `await runSeedIfEmpty()` at `apps/server/src/index.t
 `HANDOFF.md` open issue 18 for that bug), and served a two-week-old build for about four hours
 before anyone looked.
 
-As of the release that ships this line, `.github/workflows/verify-deploy.yml` polls Render on every
-push to `main` and fails (plus files a `deploy-failed`-labeled GitHub issue) if the commit's deploy
-doesn't reach `status: live` within 15 minutes — needs a `RENDER_API_KEY` repository secret (Render
-dashboard → Account Settings → API Keys) to run at all. Enabling Render's own dashboard
+As of the release that ships this line, `.github/workflows/verify-deploy.yml` polls Render once a
+deploy has started and fails (plus files a `deploy-failed`-labeled GitHub issue) if the commit's
+deploy doesn't reach `status: live` within 15 minutes — needs a `RENDER_API_KEY` repository secret
+(Render dashboard → Account Settings → API Keys) to run at all. Since `0.93.5` it runs on Render's
+GitHub deployment status, not on push: Render now waits for every check on the commit, and a
+push-triggered poll would be one of those checks waiting for the deploy it holds back.
+
+**What `checksPass` changes (`0.93.5`).** A merge goes live about 25 minutes after it lands, once
+the `responsive` matrix finishes, instead of about 2. Any failed check on the merge commit (CI,
+CodeQL, `tag-release`, Supabase Preview) means Render doesn't deploy it at all, and its migration
+isn't applied either, since the build applies it (below); fix forward, or use the dashboard's
+"Deploy latest commit". A commit that changes
+only `render.yaml`'s `buildFilter.ignoredPaths` (docs, `Planning Docs/`, `.github/`, agent files)
+is not deployed and gets no verify run; `CHANGELOG.md` is not on that list, since the About modal
+bundles it. Enabling Render's own dashboard
 notification (workspace Settings → Notifications, email/Slack on failed deploy) is a second,
 independent net and has to be done by hand in the dashboard — nothing in this repo can toggle it.
 Neither replaces knowing how to check by hand: `list_deploys` on service `srv-d9nqoqlaeets73ch25q0`
@@ -264,11 +277,10 @@ remember to diff by hand. `normalizeLibrary()` backfills a pre-existing row with
 `'unknown'`, which deliberately never equals a real version, so an old row reads as stale too rather
 than silently passing.
 
-**A merged PR that adds a `supabase/migrations/*.sql` file has not shipped that migration —
-applying it to the live Supabase project is a separate action Render never performs.**
-`render.yaml`'s `buildCommand`/`startCommand` build and start the Node server; neither runs
-`supabase db push` or anything equivalent, and never has. This is not a one-off gap: it has now
-caused three real incidents — `20260809124554_combat_encounters.sql` (`0.14.0`, then named
+**A merged PR that adds a `supabase/migrations/*.sql` file has shipped that migration only once
+the deploy that applies it has built.** Until `0.93.5`, Render's `buildCommand`/`startCommand` only
+built and started the Node server and never ran `supabase db push`, and applying a migration was a
+separate step. That gap caused three real incidents — `20260809124554_combat_encounters.sql` (`0.14.0`, then named
 `0010_combat_encounters.sql` — see the renaming note below), caught and fixed by a dedicated
 live-ops session; `20260903212433_clocks.sql` (`0.33.0`, then `0011_clocks.sql`), which shipped
 unapplied and stayed that way for **8+ hours in production**, with Render's own logs showing the
@@ -280,18 +292,38 @@ database), the deploy reaches `live`, and the feature still breaks — silently 
 staleness case like the library, loudly (but unnoticed until someone reads the logs) for a missing
 table.
 
-As of the release that ships this line, this step is automated rather than manual:
-`.github/workflows/apply-migrations.yml` runs `supabase db push` against the live project on every
-push to `main` — it only applies migrations not yet recorded there, so it's a safe no-op on a
-release that adds none, and files a `migration-failed`-labeled GitHub issue if any step fails.
-The Supabase CLI version is pinned in the workflow (`3.2.0` as of 2026-11-17) and raised by hand:
-`latest` once failed a run on GitHub's API rate limit before it reached the database.
-Needs a `SUPABASE_DB_URL` repository secret: the project's pooler connection string in **session**
-mode (Project Settings → Database → Connection pooling → "Session", port 5432) — DDL needs session
-mode, and transaction-mode pooling (what Render's own `DATABASE_URL` uses) doesn't reliably support
-it. Until that secret exists, or if the workflow run itself fails, fall back to the manual path:
-apply it via the Supabase MCP `apply_migration` tool and confirm with `list_migrations` that it now
-appears. `HANDOFF.md` open issue 20.
+This step is automated rather than manual. Since `0.93.5` Render applies migrations itself:
+`render.yaml`'s `buildCommand` ends with `scripts/migrate-on-deploy.sh`, which runs
+`supabase db push` against the live project once the app has built. It only applies migrations
+not yet recorded there, so it's a no-op on a release that adds none. Because Render builds a commit
+only after all its checks pass (`checksPass`), the database and the code move together:
+
+- **CI fails:** nothing deploys and nothing migrates. Old code, old schema.
+- **The migration fails:** the build fails, Render keeps serving the previous build on the
+  unchanged schema, and `verify-deploy.yml` files a `deploy-failed` issue.
+- **The migration succeeds:** Render starts the new build and switches traffic once it's healthy,
+  usually within a minute or two. In that gap, or if the new build never becomes healthy, the old
+  code runs against the new schema.
+
+So keep migrations backward compatible: add tables, columns and policies first, and drop or rename
+only in a later release, once no live code reads the old shape. Every migration since August 4 has
+only added things or replaced an RLS policy or check constraint, so this matches how the project
+already works; a replaced policy that narrows access is the case to watch.
+Render's rollback reuses an old build without running the build command, so it never undoes a
+migration.
+
+Until `0.93.5`, `.github/workflows/apply-migrations.yml` ran the push on every push to `main`. With
+`checksPass` that would have left the old code on a migrated database for about 25 minutes, or for
+good when CI failed, so it's now a manual fallback (`workflow_dispatch`) that files a
+`migration-failed` issue if it fails. The Supabase CLI version is pinned in both places (`3.2.0` as
+of 2026-11-17) and raised by hand: `latest` once failed a run on GitHub's API rate limit before it
+reached the database. Both need `SUPABASE_DB_URL`, the project's pooler connection string in
+**session** mode (Project Settings → Database → Connection pooling → "Session", port 5432): as a
+repository secret for the workflow, and as an env var on the Render service for the build. DDL
+needs session mode, and transaction-mode pooling (what Render's own `DATABASE_URL` uses) doesn't
+reliably support it. Without the Render env var the build fails on purpose rather than deploy code
+whose migration never ran. If both paths fail, apply it via the Supabase MCP `apply_migration` tool
+and confirm with `list_migrations` that it now appears. `HANDOFF.md` open issue 20.
 
 **`supabase/migrations/*.sql` filenames were renamed from a sequential `NNNN_` scheme to timestamp
 versions in `0.64.1`, purely to make `apply-migrations.yml` work.** All 15 migrations up to that

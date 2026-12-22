@@ -269,7 +269,7 @@ here was verified against the live services, not carried forward.*
   **Not built:** automatic Bond handling for a replaced Hero and adding the new Hero to a running
   Combat. "Known gaps in V0.6" below predates V0.7 — treat it as history where
   V0.7 changed the rule.
-- **Version:** `0.93.4`, synchronized across all four `package.json` files and the lockfile
+- **Version:** `0.93.5`, synchronized across all four `package.json` files and the lockfile
   (`scripts/check-versions.mjs` is CI's first `build` step and fails fast if they disagree).
 - **Printable GM Reference (`0.82.0`, `docs/decisions.md` item 90):** `/c/:campaignId/gm-reference/print`
   (GM only; Print link in the GM Reference drawer) renders `library.gmReference` for paper;
@@ -297,11 +297,11 @@ here was verified against the live services, not carried forward.*
 - **Database:** Supabase project `ihrtdbknhpgysgwaqnfj`, answering queries again on 2026-11-14 (it was found paused on 2026-11-12 and nothing had noticed; open issue 26), **18 migrations** in the repo (the 18th is `20261117120000_profiles_own_row.sql`, `0.86.0`, applied by `apply-migrations.yml` on merge; the 17th is `20261023120000_combat_one_active_encounter.sql`, `0.78.0`)
   (`20260802163411_init.sql` through `20261006120000_gm_content.sql`; the last confirmed applied
   on 2026-10-06 with `list_migrations`). No release since `0.67.0` added a migration, so the local
-  count is still 16; `apply-migrations.yml` checks every push. Local filenames were renamed from a sequential `NNNN_` scheme to these
+  count is still 16; since `0.93.5` the Render build applies pending migrations (`scripts/migrate-on-deploy.sh`), with `apply-migrations.yml` as a manual fallback. Local filenames were renamed from a sequential `NNNN_` scheme to these
   timestamp versions in `0.64.1` to match what Supabase's tracking table already recorded — see
   `docs/operations.md`'s Deployment section. The migration-not-applied failure mode that caused
-  three incidents is currently clean, and `.github/workflows/apply-migrations.yml` now checks it on
-  every push. One cosmetic wrinkle: the live row for the `sheet_realtime_rls` migration is recorded
+  three incidents is currently clean, and since `0.93.5` each deploy's build applies pending
+  migrations, so a failed migration fails that deploy. One cosmetic wrinkle: the live row for the `sheet_realtime_rls` migration is recorded
   under that name without its old `0006_` prefix, so a name-based diff reports a false mismatch.
 - **Git tags:** `tag-release.yml` has tagged every release since `0.64.2`; tags `v0.67.0`–`v0.77.0`
   (including the patch releases) exist, re-checked 2026-10-23. The `0.38.0`–`0.54.0` gap is not
