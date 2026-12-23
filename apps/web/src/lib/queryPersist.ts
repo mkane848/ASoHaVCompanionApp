@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { persistQueryClient, type PersistedClient, type Persister } from '@tanstack/react-query-persist-client';
-import { QUERY_CACHE_KEY } from './queryCacheGate.js';
+import { QUERY_CACHE_KEY, STRIPPED_MARK } from './queryCacheGate.js';
 import type { CampaignBootstrap } from '@asohav/shared';
 
 /* Saves part of the TanStack Query cache to localStorage so a reload, or a phone coming back to
@@ -23,7 +23,8 @@ export function shouldPersistQuery(query: { queryKey: readonly unknown[]; state:
 }
 
 /** Strips what a GM shouldn't leave lying in localStorage (adventure Secrets, invite codes and
- *  emails) and marks every query invalidated so it refetches on first use. */
+ *  emails), marks a stripped bootstrap so the UI waits for the refetch instead of showing empty
+ *  lists (gmFieldsPending), and marks every query invalidated so it refetches on first use. */
 export function redactPersistedClient(client: PersistedClient): PersistedClient {
   return {
     ...client,
@@ -32,7 +33,7 @@ export function redactPersistedClient(client: PersistedClient): PersistedClient 
       queries: client.clientState.queries.map((q) => {
         let data = q.state.data;
         if (q.queryKey[0] === 'bootstrap' && data && typeof data === 'object') {
-          data = { ...(data as CampaignBootstrap), adventures: [], invites: [] };
+          data = { ...(data as CampaignBootstrap), adventures: [], invites: [], [STRIPPED_MARK]: true };
         }
         return { ...q, state: { ...q.state, data, isInvalidated: true } };
       }),

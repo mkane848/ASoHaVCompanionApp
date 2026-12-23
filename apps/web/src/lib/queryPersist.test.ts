@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import type { PersistedClient } from '@tanstack/react-query-persist-client';
-import { clearUserQueries, QUERY_CACHE_KEY } from './queryCacheGate.js';
+import { clearUserQueries, gmFieldsPending, QUERY_CACHE_KEY } from './queryCacheGate.js';
 import { redactPersistedClient, shouldPersistQuery, storagePersister } from './queryPersist.js';
 
 // What the saved query cache keeps, what it strips, and what sign-out leaves behind (queryPersist.ts).
@@ -39,10 +39,21 @@ describe('redactPersistedClient', () => {
   it('strips GM-only adventures and invites from bootstrap and keeps the rest', () => {
     const boot = { campaign: { Id: 'c1' }, adventures: [{ Id: 'a1', Secrets: 'twist' }], invites: [{ Code: 'X' }], clocks: [1] };
     const out = redactPersistedClient(persisted([{ key: ['bootstrap', 'c1'], data: boot }]));
-    expect(out.clientState.queries[0]!.state.data).toEqual({ campaign: { Id: 'c1' }, adventures: [], invites: [], clocks: [1] });
+    expect(out.clientState.queries[0]!.state.data).toEqual({ campaign: { Id: 'c1' }, adventures: [], invites: [], clocks: [1], restoredWithoutGmFields: true });
     expect(JSON.stringify(out)).not.toContain('twist');
     // The live cache object is untouched; only the saved copy is redacted.
     expect(boot.adventures).toHaveLength(1);
+  });
+
+  it('marks the stripped bootstrap so the UI waits for the refetch (#276)', () => {
+    const boot = { campaign: { Id: 'c1' }, adventures: [{ Id: 'a1' }], invites: [] };
+    const out = redactPersistedClient(persisted([{ key: ['bootstrap', 'c1'], data: boot }]));
+    const restored = JSON.parse(JSON.stringify(out.clientState.queries[0]!.state.data));
+    expect(gmFieldsPending(restored)).toBe(true);
+    expect(gmFieldsPending(boot as never)).toBe(false);
+    expect(gmFieldsPending(undefined)).toBe(false);
+    // An optimistic write spreads the old copy, so the mark stays until the refetch replaces it.
+    expect(gmFieldsPending({ ...restored, adventures: [{ Id: 'a2' }] })).toBe(true);
   });
 
   it('marks every saved query invalidated and drops mutations', () => {
