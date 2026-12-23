@@ -5,6 +5,8 @@ import { useLibrary } from '../lib/useLibrary.js';
 import { AdventuresPanel } from '../features/adventures/AdventuresPanel.js';
 import styles from './AdventuresPage.module.css';
 import { Loading } from '../components/Loading.js';
+import { LoadFailed } from '../components/LoadFailedLazy.js';
+import { gmFieldsPending } from '../lib/queryCacheGate.js';
 
 const GmReferenceDrawer = lazy(() => import('../features/gm/GmReferenceDrawer.js').then((m) => ({ default: m.GmReferenceDrawer })));
 
@@ -19,7 +21,7 @@ const GmReferenceDrawer = lazy(() => import('../features/gm/GmReferenceDrawer.js
  *  page would otherwise just render nothing useful — not the only thing enforcing the boundary. */
 export default function AdventuresPage() {
   const { campaignId } = useParams<{ campaignId: string }>();
-  const { data: boot, isLoading } = useBootstrap(campaignId);
+  const { data: boot, isLoading, isError, refetch } = useBootstrap(campaignId);
   const { data: library, isLoading: libLoading } = useLibrary();
   const [gmReferenceOpen, setGmReferenceOpen] = useState(false);
 
@@ -47,7 +49,13 @@ export default function AdventuresPage() {
         <p className={styles.archivedNote}>This campaign is archived — Adventures are frozen until it's unarchived.</p>
       )}
 
-      <AdventuresPanel campaignId={campaignId} boot={boot} library={library} />
+      {/* A reload restores this campaign without its Adventures (they hold Secrets, so they are
+          never saved to localStorage). Wait for the refetch rather than show "No Adventures". */}
+      {gmFieldsPending(boot) ? (
+        isError ? <LoadFailed what="your Adventures" onRetry={() => void refetch()} /> : <Loading />
+      ) : (
+        <AdventuresPanel campaignId={campaignId} boot={boot} library={library} />
+      )}
 
       {gmReferenceOpen && (
         <Suspense fallback={null}>
