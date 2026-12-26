@@ -35,7 +35,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.19",
+    "@babel/core": "^8.1.9",
     "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@testing-library/dom": "^10.4.2",
