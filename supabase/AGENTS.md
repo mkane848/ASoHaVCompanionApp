@@ -6,9 +6,11 @@ specific rule.
 ## Local commands
 
 There is no local database step in this sandbox, because it has no raw TCP egress. Migrations apply
-on push to `main` through `.github/workflows/apply-migrations.yml` (`supabase db push`). If that
-workflow has not run, or its `SUPABASE_DB_URL` secret is missing, confirm with the Supabase
-`list_migrations` tool and apply by hand.
+during the Render build, through `scripts/migrate-on-deploy.sh` (`supabase db push`), once the
+merge's checks pass. If that deploy failed or the Render service's `SUPABASE_DB_URL` is missing,
+confirm with the Supabase `list_migrations` tool, then run `apply-migrations.yml` by hand or apply
+by hand. Keep a migration backward compatible: the previous build serves against it for a minute
+or two while the new one starts, so add first and drop or rename in a later release.
 
 ## Local conventions
 
@@ -39,5 +41,5 @@ Load the `supabase-postgres-best-practices` skill before writing SQL.
 For a new migration:
 
 1. `npm run check-docs` and the root verification list.
-2. After merge, confirm that `apply-migrations.yml` succeeded and the migration is live, using the
+2. After merge, confirm that the deploy reached `live` and the migration is applied, using the
    `release-reliability-checklist` skill's step 5.

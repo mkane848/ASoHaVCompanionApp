@@ -30,6 +30,17 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.6] — 2026-12-28T16:48:12Z
+
+**Render deploys a merge only after its checks pass, applies its migrations in the same deploy, and skips docs-only commits.** PATCH: deploy config only, no app change. No migration, no seed change. Before merging, the Render service needs a `SUPABASE_DB_URL` env var (see below), or its builds fail.
+
+- **`render.yaml`: `autoDeployTrigger: checksPass`** (was `commit`). Render waits for every GitHub check on a commit to `main` before deploying it, so a red merge never reaches players. A merge now goes live about 25 minutes after it lands (the `responsive` matrix), not about 2. A failed check means no deploy; the dashboard's "Deploy latest commit" still works.
+- **Migrations apply in the Render build, not on push.** `buildCommand` now ends with `scripts/migrate-on-deploy.sh` (`supabase db push`, CLI `3.2.0`), so the database changes only when the code that needs it is about to start: a merge whose CI fails changes neither, and a failed migration fails the build while the previous build keeps serving the unchanged database. Only in the minute or two while the new build starts does the old code see the new schema, so migrations should stay backward compatible. Needs `SUPABASE_DB_URL` (the pooler's session-mode string, same as the GitHub secret) set on the Render service; without it the build fails on purpose. Render's pre-deploy command would be the usual place, but the free instance type doesn't have it.
+- **`apply-migrations.yml` is a manual fallback** (`workflow_dispatch` only). On push, with `checksPass`, it would have left the old code serving a migrated database for about 25 minutes, or for good when CI failed.
+- **`render.yaml`: `buildFilter.ignoredPaths`** for `docs/`, `Planning Docs/`, `.github/`, `.agents/`, `.claude/`, every `AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`, `SECURITY.md`, `LICENSE` and `skills-lock.json`. A commit that changes only these is not deployed. `CHANGELOG.md` still deploys: the About modal bundles it.
+- **`verify-deploy.yml` runs on Render's GitHub deployment status instead of on push.** On push it would be one of the checks Render now waits for, while itself waiting for that deploy. It now starts once Render reports the deploy `in_progress`, treats `deactivated` (went live, since replaced) as reached, files at most one `deploy-failed` issue per commit, and says in that issue how to tell whether the migration step ran. Its manual `workflow_dispatch` trigger is gone for the same deadlock reason.
+- **`perf.yml` no longer cancels an earlier run on `main`.** Two merges within about 13 minutes used to cancel the first one's run. Render would now read that as a check that didn't pass and skip that commit, so a docs-only merge right after a code merge could have left the code undeployed.
+- `docs/operations.md`, `AGENTS.md`, `supabase/AGENTS.md`, `HANDOFF.md`, and the `release-reliability-checklist` and `steward` skills describe the new timing and where migrations apply.
 ## [0.93.5] — 2026-12-23T03:53:12Z
 
 **A GM's Adventures and Invites no longer show as empty for a moment after a reload.** PATCH: a fix. No migration, no seed change. Fixes #276.
