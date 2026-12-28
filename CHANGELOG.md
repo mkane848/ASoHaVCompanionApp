@@ -30,6 +30,13 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.7] — 2026-12-28T23:14:14Z
+
+**Creating the World shows which Step 1 questions belong together.** PATCH: layout only. No migration, no seed change.
+
+- **Famous and infamous, resources and what follows from them, and the nearest town and its relationship with this place are now pairs** (#144). Each pair shares a gold rule down its left side and sits side by side where there is room, stacked on a phone. A screen reader hears each pair as a named group. The one question with no partner, the notable organization, lines up with them without a rule.
+- **Each label sits above its own answer.** On a wide screen the grid counted every label and every answer as its own cell, so a label sat to the left of its answer, and the nearest town and its relationship were split over two rows.
+
 ## [0.93.6] — 2026-12-28T16:48:12Z
 
 **Render deploys a merge only after its checks pass, applies its migrations in the same deploy, and skips docs-only commits.** PATCH: deploy config only, no app change. No migration, no seed change. Before merging, the Render service needs a `SUPABASE_DB_URL` env var (see below), or its builds fail.
