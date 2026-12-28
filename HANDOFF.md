@@ -919,7 +919,12 @@ applies) via `CheckboxRow`, and `apps/server/src/routes/combat.ts`'s `/start` ro
 applies the delta server-side in the same request that creates the Encounter. Nothing further to
 resolve on this item.
 
-### 14. TODO: a full Advancement track silently swallows every further mark
+### 14. RESOLVED (`0.71.0`): a mark on a full track is lost, by rule
+
+**Settled by V0.7 and the owner's rulings D1 and D8 (`docs/decisions.md` items 66 and 71); GitHub
+#161 is closed.** Potential, Rapport and Bond each hold at most 5, and a mark on a full track is lost
+with no prompt: no carry-over and no second advance queued. Rapport's banked overflow is gone, so the
+September notes below about not restoring a cap no longer hold. The rest of this item is history.
 
 Recorded at the repo owner's request in the twenty-ninth session ("we don't currently handle the
 situation where we try to add to something that's already capped"). Confirmed against the code, not
@@ -983,7 +988,12 @@ so the setting is `BondTrackLength`.
 track carry over, queue a second Advancement, or is it lost by rule? V0.5 was silent and V0.6 is
 too. That still needs an answer from the ruleset or the repo owner, not a guess in code.
 
-### 15. TODO: the advancement-options workflow kickoff
+### 15. RESOLVED (`0.71.0`): the advancement-options workflow kickoff
+
+**Both halves are settled; GitHub #167 is closed.** Bullet 1 was resolved in `0.31.0`. For bullet 2,
+nothing pops up when a track fills any more: a full track shows a reminder, and the advances are
+offered as steps of the Make Camp dialog (`CampAdvanceSteps.tsx`), per the owner's rulings D4 and D7.
+The rest of this item is history.
 
 Also recorded at the repo owner's request in the twenty-ninth session, confirmed as covering **both**
 halves below:
