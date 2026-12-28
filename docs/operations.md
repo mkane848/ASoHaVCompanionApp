@@ -20,6 +20,7 @@ npm run test:responsive -w @asohav/web   # Playwright smoke test, see below
 npm run test:interaction -w @asohav/web   # the same checks over interaction-gated states, see below
 npm run test:behavior -w @asohav/web      # what taps DO under latency / refusal / double-tap, see below
 npm run test:contrast -w @asohav/web      # rendered text/placeholder contrast on every route, both appearances (CI: tablets legs)
+npm run test:visual -w @asohav/web        # screenshots of 16 pages compared with committed ones, see below (CI: tablets legs)
 node scripts/check-contrast.mjs           # muted text tones keep 4.5:1 in both appearances (a step in CI's `lint`)
 ```
 
@@ -123,6 +124,22 @@ and it runs against mock data, so server-side races (two concurrent Start Combat
 reach. Add a check here when a fix is about what an input *does*; before trusting a new one, run it
 against the pre-fix source (`git checkout <old tag> -- apps/web/src`) and confirm it fails.
 
+**Visual check** (`apps/web/scripts/visual/`, Playwright Test): the passes above assert layout
+and what taps do, so a page can pass every one of them and still look wrong (a colour on the wrong
+surface, a lost border, a section drawn twice). This takes a full-page screenshot of 16 harness
+routes, one or two per page area (`PAGES` in `pages.visual.mjs`), on a phone (390) and a desktop
+(1440) in both appearances, and compares each with the screenshot committed in
+`scripts/visual/__screenshots__/`; more than 0.1% of the pixels different, or an uncaught page error,
+fails it. The clock is held at a fixed time so relative dates don't drift. In CI it is a step on each
+appearance's `tablets` leg of `responsive-matrix` (so the `responsive` gate requires it), and a
+failure uploads the `visual-report` artifact: Playwright's HTML report with the committed, new and
+difference images side by side. **To accept a change in how a page looks**, add the
+`update-screenshots` label to the PR: `update-screenshots.yml` remakes the screenshots that changed on
+the same runner image, commits them to the PR's branch, starts CI on that commit and removes the
+label, so the new pictures are reviewed in the PR's diff. Screenshots are only made in CI (fonts and
+anti-aliasing differ between machines); locally the check needs Chromium and will report any
+rendering difference from the runner's.
+
 **Performance test** (`apps/web/scripts/perf-test.mjs`, workflow `perf.yml`): loads every page
 (Home, the character sheet, the GM's Campaign page, Combat, Adventure Prep, Content Admin, sign-in,
 Create character, Creating the World, Party, Safety Tools and both print pages) and clicks through a
@@ -214,7 +231,7 @@ never reached the app: it landed in a deploy or restart window at Render's proxy
 
 **A merged PR with green CI is not a shipped change — verify the deploy reached `live`.** Render
 auto-deploys each commit to `main` once every GitHub check on it has passed (`render.yaml`'s
-`autoDeployTrigger: checksPass` since `0.93.5`; before that, at once on every commit), which starts a
+`autoDeployTrigger: checksPass` since `0.93.6`; before that, at once on every commit), which starts a
 deploy but doesn't make it succeed, and **a
 failed deploy leaves the previous build serving**. So the site answers `200`, the PR is merged, CI
 is green, and the new code isn't running anywhere — nothing reports a problem. This is not
@@ -226,11 +243,11 @@ before anyone looked.
 As of the release that ships this line, `.github/workflows/verify-deploy.yml` polls Render once a
 deploy has started and fails (plus files a `deploy-failed`-labeled GitHub issue) if the commit's
 deploy doesn't reach `status: live` within 15 minutes — needs a `RENDER_API_KEY` repository secret
-(Render dashboard → Account Settings → API Keys) to run at all. Since `0.93.5` it runs on Render's
+(Render dashboard → Account Settings → API Keys) to run at all. Since `0.93.6` it runs on Render's
 GitHub deployment status, not on push: Render now waits for every check on the commit, and a
 push-triggered poll would be one of those checks waiting for the deploy it holds back.
 
-**What `checksPass` changes (`0.93.5`).** A merge goes live about 25 minutes after it lands, once
+**What `checksPass` changes (`0.93.6`).** A merge goes live about 25 minutes after it lands, once
 the `responsive` matrix finishes, instead of about 2. Any failed check on the merge commit (CI,
 CodeQL, `tag-release`, Supabase Preview) means Render doesn't deploy it at all, and its migration
 isn't applied either, since the build applies it (below); fix forward, or use the dashboard's
@@ -261,7 +278,7 @@ remember to diff by hand. `normalizeLibrary()` backfills a pre-existing row with
 than silently passing.
 
 **A merged PR that adds a `supabase/migrations/*.sql` file has shipped that migration only once
-the deploy that applies it has built.** Until `0.93.5`, Render's `buildCommand`/`startCommand` only
+the deploy that applies it has built.** Until `0.93.6`, Render's `buildCommand`/`startCommand` only
 built and started the Node server and never ran `supabase db push`, and applying a migration was a
 separate step. That gap caused three real incidents — `20260809124554_combat_encounters.sql` (`0.14.0`, then named
 `0010_combat_encounters.sql` — see the renaming note below), caught and fixed by a dedicated
@@ -275,7 +292,7 @@ database), the deploy reaches `live`, and the feature still breaks — silently 
 staleness case like the library, loudly (but unnoticed until someone reads the logs) for a missing
 table.
 
-This step is automated rather than manual. Since `0.93.5` Render applies migrations itself:
+This step is automated rather than manual. Since `0.93.6` Render applies migrations itself:
 `render.yaml`'s `buildCommand` ends with `scripts/migrate-on-deploy.sh`, which runs
 `supabase db push` against the live project once the app has built. It only applies migrations
 not yet recorded there, so it's a no-op on a release that adds none. Because Render builds a commit
@@ -295,7 +312,7 @@ already works; a replaced policy that narrows access is the case to watch.
 Render's rollback reuses an old build without running the build command, so it never undoes a
 migration.
 
-Until `0.93.5`, `.github/workflows/apply-migrations.yml` ran the push on every push to `main`. With
+Until `0.93.6`, `.github/workflows/apply-migrations.yml` ran the push on every push to `main`. With
 `checksPass` that would have left the old code on a migrated database for about 25 minutes, or for
 good when CI failed, so it's now a manual fallback (`workflow_dispatch`) that files a
 `migration-failed` issue if it fails. The Supabase CLI version is pinned in both places (`3.2.0` as

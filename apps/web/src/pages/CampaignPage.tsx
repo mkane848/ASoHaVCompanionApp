@@ -20,6 +20,7 @@ import styles from './CampaignPage.module.css';
 import { LoadFailed } from '../components/LoadFailedLazy.js';
 import { gmReplacementState, myCurrentCharacter, replacementOpenForMe } from '../lib/replacementHero.js';
 import { Loading } from '../components/Loading.js';
+import { gmFieldsPending } from '../lib/queryCacheGate.js';
 
 // Lazy from here too, not just from CombatPage's own route-level lazy() in App.tsx — CampaignPage
 // is a core route every player loads, so importing CombatPanel (which pulls in EncounterView and
@@ -166,6 +167,7 @@ export default function CampaignPage({ me }: { me: MeResponse }) {
             me={me}
             campaignId={campaignId!}
             archived={isArchived}
+            onRetryInvites={isError ? () => void refetch() : undefined}
             onInvite={(email) => api.campaign.invite(campaignId!, email).then((r) => { invalidate(); return r.delivery; })}
             onResend={(inviteId) => api.campaign.resendInvite(campaignId!, inviteId).then((r) => r.delivery)}
             onRevoke={(id) => api.campaign.revokeInvite(campaignId!, id).then(invalidate).catch((err: unknown) => showToast(err instanceof Error && err.message ? err.message : "Couldn't revoke the invite. Try again."))}
@@ -212,6 +214,7 @@ function GmView({
   me,
   campaignId,
   archived,
+  onRetryInvites,
   onInvite,
   onResend,
   onRevoke,
@@ -221,6 +224,8 @@ function GmView({
   me: MeResponse;
   campaignId: string;
   archived: boolean;
+  /** Set when the last bootstrap refetch failed, so a restored copy's Invites can't arrive yet. */
+  onRetryInvites?: () => void;
   onInvite: (email: string) => Promise<InviteDelivery>;
   onResend: (id: string) => Promise<InviteDelivery>;
   onRevoke: (id: string) => void;
@@ -309,9 +314,15 @@ function GmView({
       </SectionHead>
 
       <SectionHead title="Invites" spaced collapseId="campaign.invites">
-        <Suspense fallback={<Loading variant="inline" />}>
-          <InvitesPanel invites={boot.invites} onSend={onInvite} onResend={onResend} onRevoke={onRevoke} />
-        </Suspense>
+        {/* A reload restores the campaign without its Invites (codes and emails are never saved
+            to localStorage), so wait for the refetch rather than show "No invites outstanding". */}
+        {gmFieldsPending(boot) ? (
+          onRetryInvites ? <LoadFailed what="the invites" onRetry={onRetryInvites} /> : <Loading variant="inline" />
+        ) : (
+          <Suspense fallback={<Loading variant="inline" />}>
+            <InvitesPanel invites={boot.invites} onSend={onInvite} onResend={onResend} onRevoke={onRevoke} />
+          </Suspense>
+        )}
       </SectionHead>
 
       {peekCharacter && peekSheet && (

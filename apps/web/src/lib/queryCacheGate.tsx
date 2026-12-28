@@ -1,10 +1,23 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { IsRestoringProvider, type QueryClient } from '@tanstack/react-query';
+import type { CampaignBootstrap } from '@asohav/shared';
 
 // The small, always-loaded half of the saved query cache. The persister itself (queryPersist.ts)
 // is a lazy chunk, because hydration code would push first-load JavaScript past its 220 kB budget.
 
 export const QUERY_CACHE_KEY = 'asohav:queryCache';
+
+/** Set on a `bootstrap` read back from the saved cache, whose Adventures and Invites were stripped
+ *  before saving (queryPersist.ts). The refetch from Express replaces the whole object, so the mark
+ *  goes with it; an optimistic `{ ...old }` write keeps it until then. Never sent to the server. */
+export const STRIPPED_MARK = 'restoredWithoutGmFields';
+
+/** True while `boot` is the saved copy, whose `adventures` and `invites` are empty because they
+ *  were never saved, not because the campaign has none (GitHub #276). Show a wait there instead of
+ *  an empty list until the refetch lands. */
+export function gmFieldsPending(boot: CampaignBootstrap | undefined): boolean {
+  return !!boot && (boot as CampaignBootstrap & { [STRIPPED_MARK]?: boolean })[STRIPPED_MARK] === true;
+}
 
 function hasSavedCache(): boolean {
   try {

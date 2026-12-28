@@ -1,0 +1,57 @@
+name: Update screenshots
+
+# Adding the `update-screenshots` label to a PR remakes the visual check's screenshots
+# (apps/web/scripts/visual/, docs/operations.md "Visual check") on the same runner image CI
+# compares them on, commits the ones that changed to the PR's branch, and removes the label.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    # Same-repo PRs only: this job can push, and runs the PR's code to make the screenshots.
+    if: >-
+      github.event.label.name == 'update-screenshots' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci && npm run build -w @asohav/shared
+      # Same reason as ci.yml's responsive-matrix job: Google's apt repo can break `apt-get update`.
+      - run: sudo rm -f /etc/apt/sources.list.d/google-chrome* /etc/apt/sources.list.d/google.*
+      - run: npx playwright install --with-deps chromium
+      # Rewrites only the screenshots that changed; a page that throws still fails here.
+      - run: npm run test:visual -w @asohav/web -- --update-snapshots=changed
+      - name: Commit the new screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git add apps/web/scripts/visual/__screenshots__
+          if git diff --cached --quiet; then echo 'Screenshots unchanged.'; else
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update visual check screenshots'
+            git push origin "HEAD:$BRANCH"
+            # A push made with this job's token starts no workflows, so start CI on the new commit.
+            gh workflow run ci.yml --ref "$BRANCH"
+          fi
+      - name: Remove the label
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/update-screenshots" || true

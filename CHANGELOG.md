@@ -30,7 +30,7 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
-## [0.93.5] — 2026-12-18T18:23:43Z
+## [0.93.6] — 2026-12-28T16:48:12Z
 
 **Render deploys a merge only after its checks pass, applies its migrations in the same deploy, and skips docs-only commits.** PATCH: deploy config only, no app change. No migration, no seed change. Before merging, the Render service needs a `SUPABASE_DB_URL` env var (see below), or its builds fail.
 
@@ -40,6 +40,14 @@ worse than leaving it alone.
 - **`render.yaml`: `buildFilter.ignoredPaths`** for `docs/`, `Planning Docs/`, `.github/`, `.agents/`, `.claude/`, every `AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`, `SECURITY.md`, `LICENSE` and `skills-lock.json`. A commit that changes only these is not deployed. `CHANGELOG.md` still deploys: the About modal bundles it.
 - **`verify-deploy.yml` runs on Render's GitHub deployment status instead of on push.** On push it would be one of the checks Render now waits for, while itself waiting for that deploy. It now starts once Render reports the deploy `in_progress`, treats `deactivated` (went live, since replaced) as reached, files at most one `deploy-failed` issue per commit, and says in that issue how to tell whether the migration step ran. Its manual `workflow_dispatch` trigger is gone for the same deadlock reason.
 - `docs/operations.md`, `AGENTS.md`, `supabase/AGENTS.md`, `HANDOFF.md`, and the `release-reliability-checklist` and `steward` skills describe the new timing and where migrations apply.
+## [0.93.5] — 2026-12-23T03:53:12Z
+
+**A GM's Adventures and Invites no longer show as empty for a moment after a reload.** PATCH: a fix. No migration, no seed change. Fixes #276.
+
+- Since `0.93.0` a reload restores the saved `bootstrap` at once, but its Adventures and Invites are never saved (they hold Secrets, codes and emails), so Adventure Prep read "No Adventures right now." and the campaign page "No invites outstanding." until the refetch from Express landed.
+- The saved copy now carries a mark (`restoredWithoutGmFields`), and `gmFieldsPending()` in `queryCacheGate.tsx` reads it. While it is set, both places show "Loading…" instead of the list. If the refetch fails they show "Couldn't load …" with Retry instead of spinning. The refetched `bootstrap` replaces the whole object, so the mark goes with it. Nothing saved changes, and the mark never reaches the server.
+- **Tests:** `AdventuresPage.test.tsx` (new) restores a real saved cache and checks the wait, the list after the refetch, the retry after a failed one, and that a fetched campaign with no Adventures still says so. The first two fail without the fix. `queryPersist.test.ts` gains a test for the mark.
+
 ## [0.93.4] — 2026-12-18T15:41:36Z
 
 **Dependency security fixes: `npm audit` is clean again.** PATCH: no visible change. No migration, no seed change.

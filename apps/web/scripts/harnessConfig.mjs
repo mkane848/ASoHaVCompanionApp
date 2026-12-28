@@ -160,7 +160,8 @@ export const ROUTES = [
  * Starts the same no-server, seed-fixture Vite harness both scripts render
  * through, and returns the resolved base URL plus a close() to tear it down.
  */
-export async function startHarnessServer() {
+/** `port` 0 lets the OS pick; the visual check (scripts/visual/) passes a fixed one. */
+export async function startHarnessServer({ port = 0 } = {}) {
   const server = await createServer({
     // fileURLToPath, not `new URL(...).pathname`: the latter keeps the leading slash of the
     // drive letter on Windows (`/M:/...`), which Vite then re-prefixes into `M:\M:\...`.
@@ -168,7 +169,7 @@ export async function startHarnessServer() {
     // Port 0 lets the OS pick, so this never collides with a dev server. The
     // resolved URL is read back below rather than assumed — apps/web/vite.config.ts
     // pins 5173, and its value wins the config merge.
-    server: { port: 0, strictPort: false },
+    server: { port, strictPort: port !== 0 },
     logLevel: 'error',
     // The harness never reaches Supabase, but supabaseClient.ts throws at import
     // time if these are unset, which would blank the page before anything renders.

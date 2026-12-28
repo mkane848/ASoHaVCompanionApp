@@ -13,6 +13,8 @@ specific rule.
   `SMOKE_GROUP=tablets npm run test:responsive -w @asohav/web` (`phones`, `tablets`, `desktops`).
 - Interaction-gated states: `npm run test:interaction -w @asohav/web`
 - Tap behaviour under latency, refusal and double-tap: `npm run test:behavior -w @asohav/web`
+- Screenshots compared with committed ones: `npm run test:visual -w @asohav/web`. To accept a
+  change in how a page looks, add the `update-screenshots` label to the PR (`docs/operations.md`).
 - Print renders: `npm run print:sheet -w @asohav/web`, `npm run print:gm -w @asohav/web`
 - Bundle budget: `npm run bundle-budget -w @asohav/web`
 
