@@ -62,11 +62,6 @@ describe.skipIf(!testUrl)('withBondLock against a real Postgres', () => {
     repo = await import('./repo.js');
     ({ pgPool } = await import('./pgPool.js'));
     const { bondRouter } = await import('./routes/bond.js');
-    vi.mocked(repo.getCampaign).mockResolvedValue(campaign);
-    vi.mocked(repo.getLibrary).mockResolvedValue({ settings: { BondTrackLength: 5 } } as never);
-    vi.mocked(repo.membershipFor).mockImplementation(
-      async (userId) => ({ Id: `mb-${userId}`, UserId: userId, CampaignId: 'cm-1', Role: 'Player', CharacterId: PLAYERS[userId] }) as Membership,
-    );
     app = express();
     app.use(express.json());
     app.use((req, _res, next) => {
@@ -83,6 +78,11 @@ describe.skipIf(!testUrl)('withBondLock against a real Postgres', () => {
   });
 
   beforeEach(async () => {
+    vi.mocked(repo.getCampaign).mockResolvedValue(campaign);
+    vi.mocked(repo.getLibrary).mockResolvedValue({ settings: { BondTrackLength: 5 } } as never);
+    vi.mocked(repo.membershipFor).mockImplementation(
+      async (_campaignId, userId) => ({ Id: `mb-${userId}`, UserId: userId, CampaignId: 'cm-1', Role: 'Player', CharacterId: PLAYERS[userId] }) as Membership,
+    );
     await db.query('delete from bonds');
   });
 
@@ -103,7 +103,7 @@ describe.skipIf(!testUrl)('withBondLock against a real Postgres', () => {
         );
         expect(rows[0].n).toBe(count);
       },
-      { timeout: 5000, interval: 20 },
+      { timeout: 3000, interval: 20 },
     );
   }
 
@@ -117,7 +117,12 @@ describe.skipIf(!testUrl)('withBondLock against a real Postgres', () => {
       const running = requests.map(({ user, action, body }) =>
         request(app).post(`/campaigns/cm-1/bonds/bd-1/${action}`).set('x-test-user', user).send(body ?? {}).then((res) => res),
       );
-      await untilWaiting(requests.length);
+      // Nothing can answer while the row is held, so an answer here is a refusal to report as such.
+      const early = Promise.race(running).then((res) => {
+        throw new Error(`answered ${res.status} before the row was free: ${res.text}`);
+      });
+      early.catch(() => {});
+      await Promise.race([untilWaiting(requests.length), early]);
       await holder.query('commit');
       return await Promise.all(running);
     } finally {
