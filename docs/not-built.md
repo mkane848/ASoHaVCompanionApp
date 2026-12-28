@@ -58,8 +58,9 @@ One entry sits in neither group, because it is mostly *built* and only its remai
   owner re-affirmed keeping Range bands having actually read it. Not a gap to eventually close; a
   standing choice.
 - **Statuses/Conditions as a real mechanical system** (give, heal, Resist Rolls, opposite-Status
-  cancellation, the Subdued → Scar/Risk Death/Blaze of Glory chain) is built for a character's own
-  sheet. **Targeting another character as a real reference**: still not a generalized feature —
+  cancellation, and Dying → Scar/Risk Death/Blaze of Glory, which replaced a Hero's Subdued in
+  `0.75.0`) is built for a character's own sheet. **Targeting another character as a real
+  reference**: still not a generalized feature —
   `CharacterStatus.LinkedToIds`/`AffectedByIds` remain the stubbed "not yet" placeholders they
   always were (the inert `StatusesPanel.tsx` "Link to…"/"Affected by…" row that used to surface
   them was removed in `0.22.0`; the fields themselves are untouched) — but Combat's
@@ -67,16 +68,16 @@ One entry sits in neither group, because it is mostly *built* and only its remai
   action targeting another's Statuses, worth reusing the pattern from if this generalizes later.
   V0.5 doesn't add a general version either — nothing in its delta (item 12's update, item 29)
   proposes one, so this stays exactly where it was.
-- **Advancement past a full track**: marking Potential, Rapport, or Bond when the track is already
-  at its cap still silently drops the mark today. Recorded as `HANDOFF.md` open issue **14** —
-  needs a rules answer before any code, and V0.5 is silent on it (the cascading-full-track
-  question), so it stays open, now re-pointed at `Planning Docs/Ruleset-V0.6.md`.
-- **The advancement kickoff flow** (open issue 15's UX half — filling a track pops its picker
-  instantly rather than running a real "you've earned something" flow) was never a rules question
-  and is unaffected by slice 4. **Its other half — issue 15's own citation of the Level/Tier-unlock
-  formula — is resolved as of slice 4** (item 30 above, `0.31.0`): gating is DAG-only, no Tier or
-  Level, closing `HANDOFF.md` open issue 12. The UX question itself (instant popup vs. a
-  considered "you've earned something" moment) is untouched and stays open.
+- **Carrying marks past a full track**: settled, no longer an open question. Potential, Rapport and
+  Bond each hold at most 5 (`Planning Docs/Ruleset-V0.7.md` L1999, L2034 and L2086), and a mark on a
+  full track is lost with no prompt: no carry-over, and no second advance queued. Potential always
+  worked this way (`addMotifPotential()`, `packages/shared/src/logic.ts`). Rapport and Bond follow
+  the owner's rulings D1 and D8 (`docs/decisions.md` items 66 and 71), shipped in `0.71.0`.
+- **An announcement when a track fills**: the instant popup this bullet used to describe is gone. As
+  of `0.71.0` a full track only shows a reminder ("Advance this Motif when you Make Camp"), and the
+  Motif, Party and Bond advances are offered as steps of the Make Camp dialog
+  (`CampAdvanceSteps.tsx`), per the owner's rulings D4 and D7. The Level/Tier-unlock formula was
+  resolved earlier, in slice 4 (item 30 above, `0.31.0`): gating is DAG-only, no Tier or Level.
 - **Hero Moves: cut, not deferred — confirmed directly by the repo owner, not inferred.** Blocked
   on Playbooks not existing as a concept since `0.14.0`; the *Party* half of that reason was
   resolved by slice 7 (`0.34.0`, item 37 above), which built real Party identity data (Motif,
