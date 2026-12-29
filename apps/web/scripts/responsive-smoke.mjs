@@ -2,14 +2,16 @@
  * Responsive smoke test.
  *
  * Renders every route through harness.html (real components, seed fixtures, no
- * server) at a spread of viewports and asserts the three things that silently
+ * server) at a spread of viewports and asserts the things that silently
  * regressed before anyone was measuring:
  *
  *   1. no horizontal page overflow, at any width;
  *   2. no interactive element under 44x44 on a touch viewport;
  *   3. no two controls with overlapping hit areas — a bigger target that
  *      overlaps its neighbour is worse than the small one it replaced;
- *   4. no uncaught page errors.
+ *   4. no uncaught page errors;
+ *   5. on Creating the World, each label above its own box (#144 and #301: a grid that counts a
+ *      label and its box as two cells puts them side by side).
  *
  * Hit area means the ::after overlay where one is used, not the painted box:
  * `.tap` and `.pip` grow the touchable region without resizing the control, so
@@ -108,9 +110,18 @@ for (const vp of VIEWPORTS) {
         );
       }
       if (errors.length) failures.push(`${where}: page error — ${errors[0]}`);
+      const beside = await page.evaluate(() =>
+        [...document.querySelectorAll('label[for^="world-"]')]
+          .filter((label) => {
+            const box = document.getElementById(label.htmlFor);
+            return box && box.getBoundingClientRect().top < label.getBoundingClientRect().bottom - 1;
+          })
+          .map((label) => label.textContent.trim()),
+      );
+      if (beside.length) failures.push(`${where}: label not above its box — ${beside.join(', ')}`);
 
       const status =
-        r.overflow || (vp.touch && r.small.length) || r.overlapCount || errors.length || !r.rendered || r.controls === 0 ? 'FAIL' : 'ok';
+        r.overflow || (vp.touch && r.small.length) || r.overlapCount || errors.length || beside.length || !r.rendered || r.controls === 0 ? 'FAIL' : 'ok';
       console.log(`  ${status.padEnd(4)} ${where}`);
       await page.close();
     }
