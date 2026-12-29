@@ -239,8 +239,7 @@ files, each diff reviewed before it was accepted. What shipped and what is still
   to the sheet or Campaign page's eager graph will need to lazy-load something first.
 - **Connection Tags and open issue 2.** Every Bond action now awaits and toasts a failure (it used
   to fail silently while the form reset as if it worked). The only live Bond's History was empty
-  when this shipped, so `withBondLock()` has still never been seen working in production. If a
-  Connection Tag proposal now shows an error toast, issue 2 is the first place to look.
+  when this shipped; a proposal has been saved on it since (open issue 2, resolved).
 
 **Earlier sessions** are in **[`docs/history/sessions.md`](docs/history/sessions.md)** as of
 `0.52.0`. The chained "Previously (Nth session)" log had grown to 2,387 lines and sat *above*
@@ -371,20 +370,25 @@ Fixes applied:
 Not yet done: no automated test covers the seed insert order, so a future edit to `seed.ts` could
 reintroduce an ordering bug silently — worth a lightweight integration test if this recurs.
 
-### 2. Bond handshake row-locking (PR #5) is merged but never runtime-verified
+### 2. Bond handshake row-locking (PR #5). RESOLVED: the race is tested on a real Postgres (#168)
 
 `withBondLock()` (`apps/server/src/repo.ts`) opens a direct `pg` connection and runs
-`SELECT ... FOR UPDATE` inside a transaction for propose/accept/reject. The logic was written and
-reviewed carefully, and the *build* was verified end-to-end locally, but the actual live
-transaction/locking behavior against Supabase's Postgres was never smoke-tested — same sandbox
-networking blocker as above. Worth a real test once someone has network access to the live app:
-in particular, two concurrent requests against the same Bond (e.g. two accepts, or an
-accept + reject race) should serialize correctly rather than one silently overwriting the other.
+`SELECT ... FOR UPDATE` inside a transaction for propose/accept/reject. It is the only code that
+updates a Bond row.
 
-**`0.65.0`:** a failure on this path is now visible. Every caller of `useBondActions` gets a toast
+- **The race.** `apps/server/src/bondLock.test.ts` sends two requests at the same Bond (two accepts,
+  an accept against a withdrawal, two spends) while the row is held, so both are really waiting for
+  it, against the Postgres on CI's runner. One accept wins and the other gets a 409, and two spends
+  both count.
+- **The live connection.** The one live Bond's History holds a proposal saved on 2026-10-01, which
+  only this function can write, so the path works against Supabase's pooler too.
+- **Not done:** two simultaneous requests against the live database itself. That takes two signed-in
+  players on one Bond, and would write to a real campaign.
+
+**`0.65.0`:** a failure on this path is visible. Every caller of `useBondActions` gets a toast
 carrying the server's message, the Party page's Connection Tag form keeps what was typed, and
 `pgPool` has an `'error'` listener, so a dropped idle connection logs `[pg] idle client error`
-instead of crashing the server. It is still unverified against live Postgres.
+instead of crashing the server.
 
 ### 3. Most releases are untagged — but ten tags DO exist, and `git tag` will lie to you about it. RESOLVED going forward at `0.64.2`; the 0.38.0-onward gap itself is not backfilled
 

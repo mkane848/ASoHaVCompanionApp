@@ -420,7 +420,7 @@ Don't assume either direction carries forward — re-probe with both `curl` and 
 
 Raw TCP remains blocked everywhere regardless of the allowlist, so direct `pg`/Postgres
 connections to Supabase fail outright (not proxied HTTP) — that's why `withBondLock`'s row locking
-still has never been runtime-verified (`HANDOFF.md` open issue 2). The Supabase MCP tool works
+is tested against the Postgres on CI's runner instead (`HANDOFF.md` open issue 2). The Supabase MCP tool works
 regardless of any of this, since it runs outside the sandbox's network entirely.
 
 If you do hit a block, say explicitly that the check wasn't possible from the current environment

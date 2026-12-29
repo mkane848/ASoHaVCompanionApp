@@ -98,7 +98,7 @@ green.
   [`docs/operations.md`](docs/operations.md).
 - **Don't push tags from a session**; it fails here. `tag-release.yml` tags merges to `main`.
 - **Don't claim to have verified `withBondLock()` against live Postgres** from a sandbox. Sandboxes
-  have no raw TCP egress.
+  have no raw TCP egress. CI runs it against a real Postgres of its own (`bondLock.test.ts`).
 
 ## Conventions
 
