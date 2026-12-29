@@ -1,7 +1,7 @@
 {
   "name": "asohav",
   "private": true,
-  "version": "0.93.7",
+  "version": "0.93.8",
   "workspaces": [
     "packages/*",
     "apps/*"

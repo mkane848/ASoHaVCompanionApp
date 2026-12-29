@@ -30,6 +30,12 @@ the About modal displays it converted to the viewer's own local time. Entries be
 stay date-only; that's what shipped, and rewriting history to add a fabricated time would be
 worse than leaving it alone.
 
+## [0.93.8] — 2026-12-29T17:08:08Z
+
+**The CATS questions show each label above its box.** PATCH: layout only. No migration, no seed change.
+
+- **Concept, Aim, Tone and Subject Matter each keep their label on top** (#301). Wherever Creating the World was wide enough for two columns, the grid counted a label and its box as separate cells, so the label sat to the left of its box. `0.93.7` fixed the same thing in Step 1.
+
 ## [0.93.7] — 2026-12-28T23:14:14Z
 
 **Creating the World shows which Step 1 questions belong together.** PATCH: layout only. No migration, no seed change.
