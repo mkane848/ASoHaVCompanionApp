@@ -43,11 +43,27 @@
     margin-bottom: 8px;
   }
 
-  .promptGrid {
+  .prompts {
+    display: grid;
+    gap: var(--sp-4);
+    margin: var(--sp-3) 0;
+  }
+
+  /* Two questions that belong together (#144): one gold rule down the side, side by side where
+     there is room and stacked where there isn't. Each question keeps its label above its answer,
+     and the answers' underlines stay level when one label wraps. */
+  .pair {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-    gap: 10px 14px;
-    margin: 10px 0;
+    align-items: end;
+    gap: 0 var(--sp-5);
+    border-left: 3px solid var(--gold);
+    padding-left: var(--sp-3);
+  }
+
+  /* The one question with no partner lines up with the pairs around it, without their rule. */
+  .unpaired {
+    padding-left: calc(3px + var(--sp-3));
   }
 
   .textarea {

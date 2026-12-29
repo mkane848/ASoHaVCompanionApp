@@ -220,28 +220,50 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
           ariaPrefix="Local detail"
           emptyText="No details yet."
         />
-        <div className={styles.promptGrid}>
-          <Field label="This place is famous for">
-            <ShortField label="This place is famous for" value={world.StartingPlace.FamousFor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('FamousFor', next)} />
-          </Field>
-          <Field label="It is infamous for">
-            <ShortField label="It is infamous for" value={world.StartingPlace.InfamousFor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('InfamousFor', next)} />
-          </Field>
-          <Field label="Its resources (natural or economic) are…">
-            <ShortField label="Its resources (natural or economic) are…" value={world.StartingPlace.ResourceSituation} placeholder="Prospering, floundering, etc." readOnly={archived} onCommit={(next) => setStartingPlace('ResourceSituation', next)} />
-          </Field>
-          <Field label="Because of that, one thing happening here is">
-            <ShortField label="Because of that, one thing happening here is" value={world.StartingPlace.ResourceConsequence} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('ResourceConsequence', next)} />
-          </Field>
-          <Field label="A notable organization or group that calls it home">
-            <ShortField label="A notable organization or group that calls it home" value={world.StartingPlace.NotableOrganization} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('NotableOrganization', next)} />
-          </Field>
-          <Field label="The nearest neighboring town">
-            <ShortField label="The nearest neighboring town" value={world.StartingPlace.NearestNeighbor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('NearestNeighbor', next)} />
-          </Field>
-          <Field label="That town's relationship with this place">
-            <ShortField label="That town's relationship with this place" value={world.StartingPlace.NeighborRelationship} placeholder="Amicable, competitive, envious, charitable, etc." readOnly={archived} onCommit={(next) => setStartingPlace('NeighborRelationship', next)} />
-          </Field>
+        {/* Three of the ruleset's questions come in twos, the second answering back to the first
+            (#144): each two share a gold rule and a row. */}
+        <div className={styles.prompts}>
+          <div className={styles.pair} role="group" aria-label="Reputation">
+            <div>
+              <Field label="This place is famous for">
+                <ShortField label="This place is famous for" value={world.StartingPlace.FamousFor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('FamousFor', next)} />
+              </Field>
+            </div>
+            <div>
+              <Field label="It is infamous for">
+                <ShortField label="It is infamous for" value={world.StartingPlace.InfamousFor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('InfamousFor', next)} />
+              </Field>
+            </div>
+          </div>
+          <div className={styles.pair} role="group" aria-label="Resources">
+            <div>
+              <Field label="Its resources (natural or economic) are…">
+                <ShortField label="Its resources (natural or economic) are…" value={world.StartingPlace.ResourceSituation} placeholder="Prospering, floundering, etc." readOnly={archived} onCommit={(next) => setStartingPlace('ResourceSituation', next)} />
+              </Field>
+            </div>
+            <div>
+              <Field label="Because of that, one thing happening here is">
+                <ShortField label="Because of that, one thing happening here is" value={world.StartingPlace.ResourceConsequence} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('ResourceConsequence', next)} />
+              </Field>
+            </div>
+          </div>
+          <div className={styles.unpaired}>
+            <Field label="A notable organization or group that calls it home">
+              <ShortField label="A notable organization or group that calls it home" value={world.StartingPlace.NotableOrganization} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('NotableOrganization', next)} />
+            </Field>
+          </div>
+          <div className={styles.pair} role="group" aria-label="Nearest town">
+            <div>
+              <Field label="The nearest neighboring town">
+                <ShortField label="The nearest neighboring town" value={world.StartingPlace.NearestNeighbor} placeholder="Not answered yet." readOnly={archived} onCommit={(next) => setStartingPlace('NearestNeighbor', next)} />
+              </Field>
+            </div>
+            <div>
+              <Field label="That town's relationship with this place">
+                <ShortField label="That town's relationship with this place" value={world.StartingPlace.NeighborRelationship} placeholder="Amicable, competitive, envious, charitable, etc." readOnly={archived} onCommit={(next) => setStartingPlace('NeighborRelationship', next)} />
+              </Field>
+            </div>
+          </div>
         </div>
         <p className={styles.groupLabel}>Rumors about this place — one per player</p>
         <TagList
