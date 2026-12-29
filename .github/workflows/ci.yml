@@ -39,7 +39,19 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      # bondLock.test.ts runs the Bond row lock against a real database (#168) and is skipped
+      # without BOND_LOCK_DATABASE_URL. The runner image ships Postgres installed but stopped, so
+      # this needs no container; the role and its password exist only on this runner.
+      - name: Start Postgres for the Bond lock tests
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -v ON_ERROR_STOP=1 \
+            -c "create role bond_lock login password 'bond_lock'" \
+            -c 'create database bond_lock owner bond_lock' \
+            -c 'show ssl' -c 'select version()'
       - run: npm test
+        env:
+          BOND_LOCK_DATABASE_URL: postgres://bond_lock:bond_lock@localhost:5432/bond_lock
 
   lint:
     runs-on: ubuntu-latest
