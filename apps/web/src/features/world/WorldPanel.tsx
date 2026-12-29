@@ -191,18 +191,27 @@ export function WorldPanel({ campaignId, boot }: { campaignId: string; boot: Cam
       </p>
       <div className={styles.step}>
         <div className={styles.catsGrid}>
-          <Field label="Concept" htmlFor="world-concept">
-            <ProseField id="world-concept" label="Concept" className={styles.textarea} value={world.Concept} disabled={archived} matcher={matcher} placeholder="What's this game, at a high level?" onCommit={(next) => { if (next !== world.Concept) set('Concept', next); }} />
-          </Field>
-          <Field label="Aim" htmlFor="world-aim">
-            <ProseField id="world-aim" label="Aim" className={styles.textarea} value={world.Aim} disabled={archived} matcher={matcher} placeholder="What kind of story are you trying to tell?" onCommit={(next) => { if (next !== world.Aim) set('Aim', next); }} />
-          </Field>
-          <Field label="Tone" htmlFor="world-tone">
-            <ProseField id="world-tone" label="Tone" className={styles.textarea} value={world.Tone} disabled={archived} matcher={matcher} placeholder="Serious vs. silly, action vs. drama…" onCommit={(next) => { if (next !== world.Tone) set('Tone', next); }} />
-          </Field>
-          <Field label="Subject Matter" htmlFor="world-subject-matter">
-            <ProseField id="world-subject-matter" label="Subject Matter" className={styles.textarea} value={world.SubjectMatter} disabled={archived} matcher={matcher} placeholder="What ideas might come up? Any boundaries?" onCommit={(next) => { if (next !== world.SubjectMatter) set('SubjectMatter', next); }} />
-          </Field>
+          {/* Each question is one grid item, or its label lands in the column beside its box (#301). */}
+          <div>
+            <Field label="Concept" htmlFor="world-concept">
+              <ProseField id="world-concept" label="Concept" className={styles.textarea} value={world.Concept} disabled={archived} matcher={matcher} placeholder="What's this game, at a high level?" onCommit={(next) => { if (next !== world.Concept) set('Concept', next); }} />
+            </Field>
+          </div>
+          <div>
+            <Field label="Aim" htmlFor="world-aim">
+              <ProseField id="world-aim" label="Aim" className={styles.textarea} value={world.Aim} disabled={archived} matcher={matcher} placeholder="What kind of story are you trying to tell?" onCommit={(next) => { if (next !== world.Aim) set('Aim', next); }} />
+            </Field>
+          </div>
+          <div>
+            <Field label="Tone" htmlFor="world-tone">
+              <ProseField id="world-tone" label="Tone" className={styles.textarea} value={world.Tone} disabled={archived} matcher={matcher} placeholder="Serious vs. silly, action vs. drama…" onCommit={(next) => { if (next !== world.Tone) set('Tone', next); }} />
+            </Field>
+          </div>
+          <div>
+            <Field label="Subject Matter" htmlFor="world-subject-matter">
+              <ProseField id="world-subject-matter" label="Subject Matter" className={styles.textarea} value={world.SubjectMatter} disabled={archived} matcher={matcher} placeholder="What ideas might come up? Any boundaries?" onCommit={(next) => { if (next !== world.SubjectMatter) set('SubjectMatter', next); }} />
+            </Field>
+          </div>
         </div>
       </div>
 
